@@ -1,0 +1,407 @@
+[
+  {
+    "studio": "Firaxis Games",
+    "parent": "2K",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Hangar 13",
+    "parent": "2K",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Visual Concepts",
+    "parent": "2K",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Irrational Games",
+    "parent": "2K",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Cat Daddy Games",
+    "parent": "2K",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "DICE",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "BioWare",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Respawn Entertainment",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Maxis",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "PopCap",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Criterion",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Criterion Games",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Motive",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Ghost Games",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Visceral Games",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "id Software",
+    "parent": "Bethesda / B社",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Arkane Studios",
+    "parent": "Bethesda / B社",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "MachineGames",
+    "parent": "Bethesda / B社",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Tango Gameworks",
+    "parent": "Bethesda / B社",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "ZeniMax Online",
+    "parent": "Bethesda / B社",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "ZeniMax Online Studios",
+    "parent": "Bethesda / B社",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Infinity Ward",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Treyarch",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Sledgehammer Games",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Raven Software",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Beenox",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "High Moon Studios",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Toys for Bob",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Vicarious Visions",
+    "parent": "Activision / 动视",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Creative Assembly",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "RGG Studio",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "ATLUS",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Two Point Studios",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Sports Interactive",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Naughty Dog",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Insomniac Games",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Santa Monica Studio",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Guerrilla",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Guerrilla Games",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Sucker Punch",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Sucker Punch Productions",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Bend Studio",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Housemarque",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Nixxes",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Nixxes Software",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Polyphony Digital",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Bluepoint Games",
+    "parent": "Sony PlayStation / 索尼",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Playground Games",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Turn 10",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Ninja Theory",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Undead Labs",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Compulsion Games",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "343 Industries",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Halo Studios",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "The Coalition",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Mojang",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Mojang Studios",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Rocksteady",
+    "parent": "Warner Bros. / 华纳",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "NetherRealm",
+    "parent": "Warner Bros. / 华纳",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Monolith Productions",
+    "parent": "Warner Bros. / 华纳",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "TT Games / Traveller's Tales",
+    "parent": "Warner Bros. / 华纳",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Avalanche Software",
+    "parent": "Warner Bros. / 华纳",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Massive Entertainment",
+    "parent": "Ubisoft / 育碧",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "RedLynx",
+    "parent": "Ubisoft / 育碧",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Blue Byte",
+    "parent": "Ubisoft / 育碧",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Nadeo",
+    "parent": "Ubisoft / 育碧",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Ivory Tower",
+    "parent": "Ubisoft / 育碧",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "DOMO",
+    "parent": "大宇资讯 / Softstar",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "Codemasters",
+    "parent": "EA",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Obsidian / 黑曜石",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "inXile",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "inXile entertainment",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Double Fine",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Double Fine Productions",
+    "parent": "Xbox / 微软",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Relic",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Relic Entertainment",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "AMPLITUDE",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Amplitude Studios",
+    "parent": "SEGA / 世嘉",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Crystal Dynamics",
+    "parent": "Square Enix",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Eidos-Montréal",
+    "parent": "Square Enix",
+    "require_publisher_match": true
+  },
+  {
+    "studio": "Eidos-Montreal",
+    "parent": "Square Enix",
+    "require_publisher_match": true
+  }
+]

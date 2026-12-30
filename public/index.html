@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteamFolio 分类规则库 · 系列词典 / 厂商族谱 / 判定逻辑</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#browse" class="brand" id="brand-home">
+        <img src="/logo.png" alt="SteamFolio Logo" class="brand-logo-img" width="40" height="40" />
+        <div class="brand-text">
+          <div class="brand-title">
+            <span>SteamFolio 分类规则库</span>
+            <span id="catalog-version" class="badge badge-cyan">加载中</span>
+          </div>
+          <div class="brand-sub">系列词典 · 厂商族谱 · 客户端判定逻辑 · AppID 精准纠偏</div>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="主导航">
+        <button class="nav-tab active" data-tab="browse" role="tab" aria-selected="true">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>规则浏览</span>
+        </button>
+        <button class="nav-tab" data-tab="logic" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 6h7M7.2 8.2l3.6 7.6M16.8 8.2l-3.6 7.6"/></svg>
+          <span>判定逻辑 &amp; 诊断</span>
+        </button>
+        <button class="nav-tab" data-tab="submit" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>提交纠偏</span>
+        </button>
+        <button class="nav-tab" data-tab="contributors" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <span>致谢榜</span>
+        </button>
+        <button class="nav-tab hidden" id="tab-admin-btn" data-tab="admin" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          <span>审核队列</span>
+          <span id="admin-badge" class="badge badge-warn">0</span>
+        </button>
+      </nav>
+
+      <div class="auth-area" id="auth-area">
+        <a href="/api/auth/steam" class="btn btn-primary btn-sm">Steam 登录</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero KPI strip (clickable quick-jump) -->
+    <section class="kpi-grid" id="kpi-grid" aria-label="规则库统计概览">
+      <button type="button" class="kpi-card" data-jump="browse:series">
+        <div class="kpi-top">
+          <span class="kpi-label">权威系列 / IP</span>
+          <span class="kpi-dot dot-cyan"></span>
+        </div>
+        <div class="kpi-value" id="kpi-series">-</div>
+        <div class="kpi-sub" id="kpi-series-linked">双向关联厂牌中...</div>
+      </button>
+      <button type="button" class="kpi-card" data-jump="browse:studios">
+        <div class="kpi-top">
+          <span class="kpi-label">精选厂牌与别名</span>
+          <span class="kpi-dot dot-blue"></span>
+        </div>
+        <div class="kpi-value" id="kpi-studios">-</div>
+        <div class="kpi-sub" id="kpi-studios-vn">含主流大厂与 VN 社团</div>
+      </button>
+      <button type="button" class="kpi-card" data-jump="browse:subsidiaries">
+        <div class="kpi-top">
+          <span class="kpi-label">集团与母子公司族谱</span>
+          <span class="kpi-dot dot-indigo"></span>
+        </div>
+        <div class="kpi-value" id="kpi-subsidiaries">-</div>
+        <div class="kpi-sub" id="kpi-groups-count">按母公司聚合展示</div>
+      </button>
+      <button type="button" class="kpi-card" data-jump="browse:overrides">
+        <div class="kpi-top">
+          <span class="kpi-label">AppID 精准纠偏</span>
+          <span class="kpi-dot dot-green"></span>
+        </div>
+        <div class="kpi-value" id="kpi-overrides">-</div>
+        <div class="kpi-sub">最高优先级单作规则</div>
+      </button>
+      <button type="button" class="kpi-card" data-jump="contributors">
+        <div class="kpi-top">
+          <span class="kpi-label">社区贡献者</span>
+          <span class="kpi-dot dot-amber"></span>
+        </div>
+        <div class="kpi-value" id="kpi-contributors">-</div>
+        <div class="kpi-sub">自动同步至仓库致谢</div>
+      </button>
+    </section>
+
+    <div id="toast-bar" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- TAB 1: Browse Rules & Relations -->
+    <section class="tab-panel active" id="panel-browse">
+      <div class="card">
+        <div class="toolbar">
+          <div class="subtabs" id="browse-subtabs" role="tablist">
+            <button class="subtab active" data-sub="series">系列 / IP</button>
+            <button class="subtab" data-sub="studios">厂商 / 厂牌</button>
+            <button class="subtab" data-sub="subsidiaries">集团与母子公司</button>
+            <button class="subtab" data-sub="overrides">AppID 纠偏</button>
+            <button class="subtab" data-sub="blocklists">过滤黑名单</button>
+          </div>
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="browse-search" type="search" class="input input-search" placeholder="搜索系列、厂商、别名、母公司或 AppID..." />
+          </div>
+        </div>
+
+        <div class="filter-bar" id="browse-filters"></div>
+        <div class="meta-bar">
+          <div id="browse-meta" class="muted-line"></div>
+          <div class="meta-hint">点击任意系列或厂商卡片可展开关联图谱与完整规则</div>
+        </div>
+        <div id="browse-list" class="item-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Client Logic & Live 4-Source Diagnostics -->
+    <section class="tab-panel" id="panel-logic">
+      <div class="logic-stack">
+        <!-- Live AppID 4-Source Diagnostic Lab -->
+        <div class="card card-accent">
+          <div class="card-header-row">
+            <div>
+              <h2>AppID 三源实时诊断实验室</h2>
+              <p class="muted">并行查询 Steam 商店、Wikidata 与 VNDB，并按 SteamFolio 客户端当前规则实时模拟最终分类路径。</p>
+            </div>
+            <div class="source-pills">
+              <span class="badge badge-blue">Steam 商店</span>
+              <span class="badge badge-cyan">Wikidata</span>
+              <span class="badge badge-warn">VNDB</span>
+            </div>
+          </div>
+
+          <div class="diag-search-row">
+            <input id="diag-appid" class="input" placeholder="输入纯数字 Steam AppID，例如 1850570" />
+            <button type="button" id="diag-run-btn" class="btn btn-primary">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span>模拟客户端判定</span>
+            </button>
+          </div>
+
+          <div class="sample-row">
+            <span class="sample-label">典型示例：</span>
+            <button type="button" class="sample-chip" data-sample-appid="1850570">1850570 · 死亡搁浅 导剪版</button>
+            <button type="button" class="sample-chip" data-sample-appid="1144400">1144400 · 千恋＊万花（VNDB）</button>
+            <button type="button" class="sample-chip" data-sample-appid="21000">21000 · LEGO Batman（联名优先）</button>
+            <button type="button" class="sample-chip" data-sample-appid="620">620 · Portal 2（权威系列）</button>
+            <button type="button" class="sample-chip" data-sample-appid="289070">289070 · 文明 VI（母子公司归并）</button>
+          </div>
+
+          <div id="diag-output" class="diag-output hidden"></div>
+        </div>
+
+        <!-- Client Engine Pipeline Visualization -->
+        <div class="card">
+          <div class="card-header">
+            <h2>客户端分类判定流水线（与 SteamFolio 桌面端完全一致）</h2>
+            <p class="muted">本规则库不直接取代元数据，而是作为客户端判定引擎的高优先级词典、族谱与纠偏层，客户端启动时自动热更新。</p>
+          </div>
+
+          <div class="pipeline-grid">
+            <!-- Pipeline 1: Series -->
+            <div class="pipeline-block">
+              <div class="pipeline-title-row">
+                <div class="pipeline-icon ico-cyan">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </div>
+                <div>
+                  <h3>一、[系列 / IP] 六级优先级判定</h3>
+                  <p class="muted">按从高到低依次匹配，前级命中即锁定，防止松散关键词误收同名游戏</p>
+                </div>
+              </div>
+
+              <ol class="step-list">
+                <li class="step-item">
+                  <div class="step-num">1</div>
+                  <div class="step-body">
+                    <div class="step-head">
+                      <strong>AppID 精准纠偏</strong>
+                      <span class="badge badge-ok">最高优先级</span>
+                      <button type="button" class="link-inline" data-jump="browse:overrides">查看规则 →</button>
+                    </div>
+                    <p>命中 <code>appid_overrides</code> 时直接采用指定系列，用于修正特殊外传、冷门重制版或元数据错标的个例。</p>
+                  </div>
+                </li>
+                <li class="step-item">
+                  <div class="step-num">2</div>
+                  <div class="step-body">
+                    <div class="step-head">
+                      <strong>标题联名优先前缀（Priority Prefix）</strong>
+                      <span class="badge badge-cyan">联名防分流</span>
+                    </div>
+                    <p>像 <em>LEGO Batman</em>、<em>LEGO Star Wars</em> 这类联名作，若标题以「LEGO / 乐高」开头则优先归入 <strong>乐高 / LEGO</strong>，避免被外部数据库的交叉标签（Batman / Star Wars）拆散。</p>
+                  </div>
+                </li>
+                <li class="step-item">
+                  <div class="step-num">3</div>
+                  <div class="step-body">
+                    <div class="step-head">
+                      <strong>权威外部元数据（IGDB → Wikidata / PCGamingWiki → Steam Franchise）</strong>
+                      <span class="badge badge-blue">结构化优先</span>
+                    </div>
+                    <p>优先采信官方结构化系列标签，自动剔除「发行商主页类假系列」（<button type="button" class="link-inline" data-jump="browse:blocklists">假系列黑名单</button>），并将命中的外文名映射为双语规范名。</p>
+                  </div>
+                </li>
+                <li class="step-item">
+                  <div class="step-num">4</div>
+                  <div class="step-body">
+                    <div class="step-head">
+                      <strong>社区系列词典 + 厂商交叉校验</strong>
+                      <span class="badge badge-indigo">防误收</span>
+                      <button type="button" class="link-inline" data-jump="browse:series">浏览系列 →</button>
+                    </div>
+                    <p>对中英文标题（含简繁自动折叠）匹配系列词典；对易重名系列（如「巫师」「传说」「传送门」）强制核对开发商/发行商，拦截无关蹭名作。</p>
+                  </div>
+                </li>
+                <li class="step-item">
+                  <div class="step-num">5</div>
+                  <div class="step-body">
+                    <div class="step-head">
+                      <strong>Steam 父应用继承（Parent AppID）</strong>
+                      <span class="badge badge-muted">Mod / RTX 重制</span>
+                    </div>
+                    <p>社区 Mod（如 <em>Portal: Revolution</em>）或依赖本体的重制版（如 <em>Portal with RTX</em>）自动继承本体游戏所属系列，无需放宽关键词。</p>
+                  </div>
+                </li>
+                <li class="step-item">
+                  <div class="step-num">6</div>
+                  <div class="step-body">
+                    <div class="step-head">
+                      <strong>标题词干聚类（兜底）</strong>
+                      <span class="badge badge-muted">≥ 2 作自动成组</span>
+                    </div>
+                    <p>自动剥离 <code>Director's Cut / Special Edition / 导演剪辑版</code> 等版本后缀与序号，再过滤泛化词干黑名单，将同前缀多部作品聚成系列。</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Pipeline 2: Studios + R18 -->
+            <div class="pipeline-col-right">
+              <div class="pipeline-block">
+                <div class="pipeline-title-row">
+                  <div class="pipeline-icon ico-indigo">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9h.01M9 12h.01M9 15h.01M9 18h.01"/></svg>
+                  </div>
+                  <div>
+                    <h3>二、[厂商 / 厂牌] 归一化与聚合</h3>
+                    <p class="muted">解决开发商/发行商写法杂乱、简繁重复与移植商污染问题</p>
+                  </div>
+                </div>
+
+                <ol class="step-list compact">
+                  <li class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-body">
+                      <strong>过滤跨平台移植挂名</strong>
+                      <p>当游戏存在主开发商时，自动跳过 <code>Feral Interactive (Mac)</code>、<code>Aspyr (Linux)</code> 等移植署名。</p>
+                    </div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-body">
+                      <strong>别名归一化 &amp; 简繁统一</strong>
+                      <p>通过 <button type="button" class="link-inline" data-jump="browse:studios">厂牌词典</button> 将 <code>YUZUSOFT / Yuzusoft SOUR</code> 统一为 <strong>Yuzusoft / 柚子社</strong>，将 <code>SOFTSTAR / 软星科技 / 大宇資訊</code> 自动折叠。</p>
+                    </div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-body">
+                      <strong>三种聚合模式（客户端可切换）</strong>
+                      <p>默认 <strong>精选厂牌</strong>（仅展示知名大厂、精品独立与 VN 社团，告别数百个杂乱小厂）；也支持切换为「仅开发商」或「全部开发商+发行商」。</p>
+                    </div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-body">
+                      <strong>母子公司族谱归并</strong>
+                      <p>默认按 <button type="button" class="link-inline" data-jump="browse:subsidiaries">母子公司规则</button> 归并（如 <code>Firaxis Games → 2K</code>、<code>Naughty Dog → Sony</code>）；后期收购工作室仅在母公司发行时归并，保护早期独立作品。</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="pipeline-block">
+                <div class="pipeline-title-row">
+                  <div class="pipeline-icon ico-amber">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                  </div>
+                  <div>
+                    <h3>三、全年龄 Galgame 与 R18 判定原则</h3>
+                    <p class="muted">避免 Steam 全年龄视觉小说被误判隔离</p>
+                  </div>
+                </div>
+
+                <ul class="bullet-list">
+                  <li><strong>AppID 纠偏优先</strong>：单作可直接指定 <code>强制全年龄</code> 或 <code>标记 R18</code>。</li>
+                  <li><strong>以 Steam 商店事实为准</strong>：仅当含官方成人色情描述符（<code>Descriptor 3</code>）时直接隔离；常规 <code>Descriptor 1 / 4</code>（部分裸露或性内容，常见于大作与全年龄 Galgame）不会单独触发 R18 隔离。</li>
+                  <li><strong>不因 Wikidata <code>eroge</code> 强行隔离</strong>：若游戏已有正常 Steam 商店元数据且无性内容描述符，即使原版在 Wikidata 标为 <code>eroge</code>，Steam 全年龄版也正常参与 <code>[厂商]</code>（如柚子社）与常规分类。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Submit Contribution -->
+    <section class="tab-panel" id="panel-submit">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>提交规则补充或纠偏</h2>
+            <p class="muted">无需会用 GitHub，通过 Steam 登录即可提交。管理员审核通过后自动合并、推送至客户端热更新并计入致谢榜。</p>
+          </div>
+
+          <div id="submit-login-gate" class="callout callout-info hidden">
+            <div>
+              <strong>需要 Steam 登录</strong>
+              <p>为防止恶意刷提交并精准累计您的贡献致谢，请先通过官方 Steam OpenID 登录。</p>
+            </div>
+            <a href="/api/auth/steam" class="btn btn-primary">使用 Steam 登录</a>
+          </div>
+
+          <div class="subtabs" id="submit-kind-tabs">
+            <button class="subtab active" data-kind="series">系列 / IP</button>
+            <button class="subtab" data-kind="studios">厂商 / 厂牌</button>
+            <button class="subtab" data-kind="subsidiary">母子公司归属</button>
+            <button class="subtab" data-kind="override">AppID 纠偏</button>
+            <button class="subtab" data-kind="blocklist">过滤黑名单</button>
+          </div>
+
+          <form id="submit-form" class="form-stack">
+            <div id="submit-dynamic-fields"></div>
+
+            <div class="divider"></div>
+            <div class="form-section-title">致谢署名信息（可选）</div>
+            <div class="form-row-2">
+              <label class="field">
+                <span>致谢展示昵称</span>
+                <input id="contrib-name" class="input" placeholder="默认使用您的 Steam 昵称" maxlength="40" />
+              </label>
+              <label class="field">
+                <span>GitHub 主页链接或用户名（可选）</span>
+                <input id="contrib-github" class="input" placeholder="例如 https://github.com/yourname" />
+              </label>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="contrib-show-steam" checked />
+              <span>在仓库 README 与本站致谢榜中公开我的 Steam 个人主页链接</span>
+            </label>
+            <label class="field">
+              <span>补充说明 / 参考依据（可选）</span>
+              <input id="contrib-note" class="input" placeholder="例如：Steam 商店页、Wikidata 或 VNDB 链接，说明归类依据..." maxlength="300" />
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">提交至审核队列</button>
+              <button type="button" id="reset-form-btn" class="btn btn-ghost">清空表单</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="side-stack">
+          <!-- 3-Source AppID Lookup Helper -->
+          <div class="card">
+            <div class="card-header">
+              <h3>AppID 三源速查</h3>
+              <p class="muted">并行查询 Steam + Wikidata + VNDB，核对开发商、系列与当前判定结果。</p>
+            </div>
+            <div class="lookup-row">
+              <input id="lookup-appid" class="input" placeholder="输入 AppID，如 1850570 / 1144400" />
+              <button type="button" id="lookup-btn" class="btn btn-secondary">查询</button>
+            </div>
+            <div id="lookup-result" class="lookup-result hidden"></div>
+          </div>
+
+          <!-- User's own recent submissions -->
+          <div class="card">
+            <div class="card-header">
+              <h3>我的提交记录</h3>
+              <p class="muted">实时同步 GitHub 审核状态</p>
+            </div>
+            <div id="my-prs-list" class="pr-mini-list">
+              <div class="empty-hint">登录后可查看您的提交记录</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 4: Contributors -->
+    <section class="tab-panel" id="panel-contributors">
+      <div class="card">
+        <div class="card-header">
+          <h2>社区贡献致谢榜</h2>
+          <p class="muted">每一条被采纳的系列、厂商与 AppID 纠偏都会自动累加计数并同步至仓库 README。</p>
+        </div>
+        <div id="contributors-list" class="contrib-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Admin Review -->
+    <section class="tab-panel" id="panel-admin">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>管理员审核队列</h2>
+            <p class="muted">点击「通过并合并」将自动 squash merge 到 main，并触发 GitHub Actions 打包新版规则库与更新致谢榜。</p>
+          </div>
+          <button type="button" id="refresh-admin-btn" class="btn btn-secondary btn-sm">刷新队列</button>
+        </div>
+        <div id="admin-prs-list" class="admin-pr-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Relationship Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+  <aside id="detail-drawer" class="detail-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-header">
+      <div class="drawer-nav">
+        <button type="button" id="drawer-back-btn" class="btn btn-ghost btn-sm hidden">← 返回上一项</button>
+        <span id="drawer-kind-badge" class="badge badge-cyan">详情</span>
+      </div>
+      <button type="button" id="drawer-close-btn" class="icon-close-btn" aria-label="关闭详情">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="/favicon.png" alt="" width="18" height="18" class="footer-logo" />
+        <span>SteamFolio 分类规则库 · MIT License</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/oXnMe/steamfolio" target="_blank" rel="noopener">SteamFolio 客户端</a>
+        <a href="https://github.com/oXnMe/steamfolio-catalog" target="_blank" rel="noopener">规则库仓库</a>
+        <a href="/data/catalog.v1.json" target="_blank" rel="noopener">catalog.v1.json</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

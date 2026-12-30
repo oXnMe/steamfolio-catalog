@@ -1,0 +1,1879 @@
+const state = {
+  catalog: null,
+  meta: null,
+  contributors: [],
+  user: null,
+  myPrs: [],
+  adminPrs: [],
+  activeTab: "browse",
+  browseSub: "series",
+  browseFilter: "all",
+  submitKind: "series",
+  prefill: null,
+  graph: null,
+  drawerStack: [],
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg, isError = false) {
+  const el = $("#toast-bar");
+  el.textContent = msg;
+  el.className = `toast ${isError ? "toast-err" : "toast-ok"}`;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 6000);
+}
+
+/**
+ * Compile a Rust-style regex string (which may begin with `(?i)`) safely for JS RegExp.
+ */
+function compileCatalogRegex(pattern) {
+  if (!pattern || typeof pattern !== "string") return null;
+  let flags = "";
+  let src = pattern.trim();
+  if (src.startsWith("(?i)")) {
+    flags = "i";
+    src = src.slice(4);
+  }
+  try {
+    return new RegExp(src, flags);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Split bilingual display name like "生化危机 / Resident Evil" into primary & secondary parts.
+ */
+function splitDisplayName(name) {
+  const parts = String(name || "").split(" / ");
+  if (parts.length >= 2) {
+    return { primary: parts[0].trim(), secondary: parts.slice(1).join(" / ").trim() };
+  }
+  return { primary: String(name || "").trim(), secondary: "" };
+}
+
+/**
+ * Extract clean human-readable matching keywords from `pattern` + `aliases`.
+ */
+function extractReadableTerms(pattern, aliases) {
+  const rawTerms = Array.isArray(aliases) ? [...aliases] : [];
+  if (pattern && typeof pattern === "string") {
+    const p = pattern.replace(/^\(\?[a-z]+\)/, "");
+    const parts = [];
+    let depth = 0;
+    let cur = "";
+    let escaped = false;
+    for (let i = 0; i < p.length; i++) {
+      const ch = p[i];
+      if (escaped) {
+        cur += ch;
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        cur += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === "(") {
+        depth++;
+        cur += ch;
+      } else if (ch === ")") {
+        depth = Math.max(0, depth - 1);
+        cur += ch;
+      } else if (ch === "|" && depth === 0) {
+        parts.push(cur);
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur) parts.push(cur);
+
+    for (const part of parts) {
+      let s = part;
+      s = s.replace(/\\b|\^|\$/g, "");
+      s = s.replace(/\\s[*+?]/g, " ").replace(/\\s/g, " ");
+      s = s.replace(/\\([.\-'&:+!])/g, "$1");
+      const trimmed = s.trim();
+      const altMatch = trimmed.match(/^\((?:\?:)?([^()]+)\)$/);
+      if (altMatch && !altMatch[1].includes("[") && !altMatch[1].includes("\\")) {
+        for (const sub of altMatch[1].split("|")) {
+          const cleanSub = sub.trim();
+          if (cleanSub.length >= 2) rawTerms.push(cleanSub);
+        }
+        continue;
+      }
+      s = s.replace(/\[[^\]]*\][?*+]?/g, " ");
+      s = s.replace(/\(\?:[^)]+\)[?*+]?/g, "");
+      s = s.replace(/\([^)]+\)[?*+]?/g, "");
+      s = s.replace(/[\\?*+{}()[\]]/g, "");
+      s = s.replace(/\s+/g, " ").trim();
+      if (s.length >= 2) rawTerms.push(s);
+    }
+  }
+
+  const seen = new Set();
+  const out = [];
+  for (const t of rawTerms) {
+    const clean = String(t || "").trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+/**
+ * Build bidirectional relational graph connecting Series <-> Studios <-> Parent Groups <-> AppID Overrides.
+ */
+function buildCatalogGraph(catalog) {
+  const studioByName = new Map();
+  const studioCompiled = [];
+  const seriesByName = new Map();
+
+  for (const st of catalog.studios || []) {
+    const re = compileCatalogRegex(st.pattern);
+    const terms = extractReadableTerms(st.pattern, st.aliases);
+    const node = {
+      ...st,
+      _re: re,
+      _terms: terms,
+      _parentRule: null,
+      _subsidiaries: [],
+      _directSeries: [],
+      _inheritedSeries: [],
+      _overrides: [],
+    };
+    studioByName.set(st.name, node);
+    studioCompiled.push(node);
+  }
+
+  // Helper: resolve any raw studio string (like "capcom", "ryu ga gotoku", "Firaxis Games") to a canonical studio node
+  function resolveStudioNode(token) {
+    const q = String(token || "").trim();
+    if (!q) return null;
+    if (studioByName.has(q)) return studioByName.get(q);
+    const qLow = q.toLowerCase();
+
+    for (const node of studioCompiled) {
+      if (node.name.toLowerCase() === qLow) return node;
+      if ((node.aliases || []).some((a) => a.toLowerCase() === qLow)) return node;
+    }
+    for (const node of studioCompiled) {
+      if (node._re && node._re.test(q)) return node;
+    }
+    for (const node of studioCompiled) {
+      const parts = node.name.toLowerCase().split(" / ");
+      if (parts.some((p) => p === qLow || (qLow.length >= 4 && p.includes(qLow)))) {
+        return node;
+      }
+    }
+    return null;
+  }
+
+  // Link subsidiary rules -> studios & parent groups
+  const parentGroupsMap = new Map();
+  const subByLowName = new Map();
+  for (const rule of catalog.subsidiary_rules || []) {
+    subByLowName.set(rule.studio.toLowerCase(), rule);
+    const parentNode = resolveStudioNode(rule.parent);
+    const childNode = resolveStudioNode(rule.studio);
+    if (childNode && !childNode._parentRule) {
+      childNode._parentRule = rule;
+    }
+    if (parentNode) {
+      parentNode._subsidiaries.push(rule);
+    }
+    if (!parentGroupsMap.has(rule.parent)) {
+      parentGroupsMap.set(rule.parent, {
+        parent: rule.parent,
+        parentNode,
+        unconditional: [],
+        conditional: [],
+        seriesSet: new Set(),
+      });
+    }
+    const g = parentGroupsMap.get(rule.parent);
+    if (rule.require_publisher_match) {
+      g.conditional.push(rule);
+    } else {
+      g.unconditional.push(rule);
+    }
+  }
+
+  // Build series nodes & link bidirectionally with studios + parent groups
+  const seriesNodes = [];
+  for (const sr of catalog.series || []) {
+    const re = compileCatalogRegex(sr.pattern);
+    const terms = extractReadableTerms(sr.pattern, sr.aliases);
+    const linkedStudios = [];
+    const linkedStudioNames = new Set();
+    const rawOnlyStudios = [];
+
+    for (const tok of sr.studios || []) {
+      const matchedNode = resolveStudioNode(tok);
+      if (matchedNode) {
+        if (!linkedStudioNames.has(matchedNode.name)) {
+          linkedStudioNames.add(matchedNode.name);
+          linkedStudios.push(matchedNode);
+        }
+      } else {
+        // Also check if token matches a subsidiary rule name -> link to its parent!
+        const subRule = subByLowName.get(tok.toLowerCase());
+        if (subRule) {
+          const pNode = resolveStudioNode(subRule.parent);
+          if (pNode && !linkedStudioNames.has(pNode.name)) {
+            linkedStudioNames.add(pNode.name);
+            linkedStudios.push(pNode);
+          }
+        }
+        rawOnlyStudios.push(tok);
+      }
+    }
+
+    const sNode = {
+      ...sr,
+      _re: re,
+      _terms: terms,
+      _linkedStudios: linkedStudios,
+      _rawOnlyStudios: rawOnlyStudios,
+      _overrides: [],
+    };
+    seriesByName.set(sr.name, sNode);
+    seriesNodes.push(sNode);
+
+    for (const stNode of linkedStudios) {
+      stNode._directSeries.push(sNode);
+      if (stNode._parentRule) {
+        const g = parentGroupsMap.get(stNode._parentRule.parent);
+        if (g) g.seriesSet.add(sNode.name);
+      }
+      if (parentGroupsMap.has(stNode.name)) {
+        parentGroupsMap.get(stNode.name).seriesSet.add(sNode.name);
+      }
+    }
+  }
+
+  // Propagate subsidiary series up to parent studio node (`_inheritedSeries`)
+  for (const stNode of studioCompiled) {
+    if (stNode._subsidiaries.length > 0) {
+      const directSet = new Set(stNode._directSeries.map((s) => s.name));
+      const inheritedSet = new Set();
+      for (const subRule of stNode._subsidiaries) {
+        const child = resolveStudioNode(subRule.studio);
+        if (!child) continue;
+        for (const sNode of child._directSeries) {
+          if (!directSet.has(sNode.name) && !inheritedSet.has(sNode.name)) {
+            inheritedSet.add(sNode.name);
+            stNode._inheritedSeries.push(sNode);
+          }
+        }
+      }
+    }
+  }
+
+  // Attach AppID overrides to series & studios
+  for (const [aid, ov] of Object.entries(catalog.appid_overrides || {})) {
+    if (ov.series && seriesByName.has(ov.series)) {
+      seriesByName.get(ov.series)._overrides.push({ app_id: aid, ...ov });
+    }
+    for (const st of ov.studios || []) {
+      const stNode = resolveStudioNode(st);
+      if (stNode) stNode._overrides.push({ app_id: aid, ...ov });
+    }
+  }
+
+  const parentGroups = Array.from(parentGroupsMap.values())
+    .map((g) => ({
+      ...g,
+      series: Array.from(g.seriesSet)
+        .map((n) => seriesByName.get(n))
+        .filter(Boolean),
+    }))
+    .sort(
+      (a, b) =>
+        b.unconditional.length +
+        b.conditional.length -
+        (a.unconditional.length + a.conditional.length)
+    );
+
+  return {
+    studioByName,
+    studioNodes: studioCompiled,
+    seriesByName,
+    seriesNodes,
+    parentGroups,
+    resolveStudioNode,
+  };
+}
+
+async function loadPublicData() {
+  const [catRes, metaRes, contribRes] = await Promise.all([
+    fetch("/data/catalog.v1.json"),
+    fetch("/data/catalog.meta.json"),
+    fetch("/data/contributors.json"),
+  ]);
+  state.catalog = await catRes.json();
+  state.meta = await metaRes.json();
+  state.contributors = await contribRes.json();
+  state.graph = buildCatalogGraph(state.catalog);
+
+  $("#catalog-version").textContent = `v${state.meta.version}`;
+  $("#kpi-series").textContent = state.catalog.series.length;
+  $("#kpi-studios").textContent = state.catalog.studios.length;
+  $("#kpi-subsidiaries").textContent = state.catalog.subsidiary_rules.length;
+  $("#kpi-overrides").textContent = Object.keys(state.catalog.appid_overrides || {}).length;
+  $("#kpi-contributors").textContent = state.contributors.length;
+
+  const linkedSeriesCount = state.graph.seriesNodes.filter((s) => s._linkedStudios.length > 0).length;
+  const vnCount = state.graph.studioNodes.filter((s) => s.category === "vn").length;
+  $("#kpi-series-linked").textContent = `${linkedSeriesCount} 个已双向关联厂牌`;
+  $("#kpi-studios-vn").textContent = `含 ${vnCount} 家 Galgame / VN 社团`;
+  $("#kpi-groups-count").textContent = `涵盖 ${state.graph.parentGroups.length} 大游戏集团`;
+
+  renderBrowseFilters();
+  renderBrowse();
+  renderContributors();
+}
+
+async function loadSession() {
+  try {
+    const res = await fetch("/api/me");
+    if (!res.ok) return;
+    const data = await res.json();
+    state.user = data.user;
+    state.myPrs = data.my_prs || [];
+  } catch {
+    state.user = null;
+  }
+  renderAuth();
+  renderMyPrs();
+  if (state.user?.is_admin) {
+    $("#tab-admin-btn").classList.remove("hidden");
+    loadAdminPrs();
+  }
+}
+
+function renderAuth() {
+  const area = $("#auth-area");
+  const gate = $("#submit-login-gate");
+  const submitBtn = $("#submit-btn");
+
+  if (!state.user) {
+    area.innerHTML = `<a href="/api/auth/steam" class="btn btn-primary btn-sm">Steam 登录</a>`;
+    gate.classList.remove("hidden");
+    submitBtn.disabled = true;
+    return;
+  }
+
+  gate.classList.add("hidden");
+  submitBtn.disabled = false;
+  if (!$("#contrib-name").value) {
+    $("#contrib-name").value = state.user.display_name || "";
+  }
+  area.innerHTML = `
+    <div class="user-chip">
+      ${state.user.avatar ? `<img src="${esc(state.user.avatar)}" alt="" referrerpolicy="no-referrer" />` : ""}
+      <span>${esc(state.user.display_name)}</span>
+      ${state.user.is_admin ? `<span class="badge badge-warn">管理员</span>` : ""}
+    </div>
+    <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">退出</button>
+  `;
+  $("#logout-btn").addEventListener("click", async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    location.reload();
+  });
+}
+
+function switchTab(tab) {
+  state.activeTab = tab;
+  $$(".nav-tab").forEach((b) => {
+    const active = b.dataset.tab === tab;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  $$(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tab}`));
+  if (tab === "admin" && state.user?.is_admin) {
+    loadAdminPrs();
+  }
+}
+
+function jumpTo(target) {
+  if (target.includes(":")) {
+    const [tab, sub] = target.split(":");
+    switchTab(tab);
+    if (tab === "browse" && sub) {
+      state.browseSub = sub;
+      state.browseFilter = "all";
+      $$("#browse-subtabs .subtab").forEach((x) =>
+        x.classList.toggle("active", x.dataset.sub === sub)
+      );
+      renderBrowseFilters();
+      renderBrowse();
+    }
+  } else {
+    switchTab(target);
+  }
+}
+
+function renderBrowseFilters() {
+  const bar = $("#browse-filters");
+  let pills = [];
+  if (state.browseSub === "series") {
+    pills = [
+      { id: "all", label: "全部系列" },
+      { id: "linked", label: "已关联厂牌" },
+      { id: "priority", label: "联名优先前缀" },
+      { id: "strict", label: "严格厂商校验" },
+    ];
+  } else if (state.browseSub === "studios") {
+    pills = [
+      { id: "all", label: "全部厂牌" },
+      { id: "studio", label: "主流 / 精品厂牌" },
+      { id: "vn", label: "Galgame / VN 社团" },
+      { id: "with_series", label: "有关联系列" },
+      { id: "parent", label: "含旗下工作室" },
+      { id: "port", label: "跨平台移植商" },
+    ];
+  }
+
+  if (!pills.length) {
+    bar.innerHTML = "";
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  bar.innerHTML = pills
+    .map(
+      (p) =>
+        `<button type="button" class="filter-pill ${state.browseFilter === p.id ? "active" : ""}" data-filter="${p.id}">${esc(p.label)}</button>`
+    )
+    .join("");
+  bar.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.browseFilter = btn.dataset.filter;
+      renderBrowseFilters();
+      renderBrowse();
+    });
+  });
+}
+
+function renderBrowse() {
+  if (!state.catalog || !state.graph) return;
+  const q = ($("#browse-search").value || "").trim().toLowerCase();
+  const listEl = $("#browse-list");
+  const metaEl = $("#browse-meta");
+  listEl.classList.toggle("group-grid", state.browseSub === "subsidiaries");
+
+  if (state.browseSub === "series") {
+    const items = state.graph.seriesNodes.filter((s) => {
+      if (state.browseFilter === "linked" && s._linkedStudios.length === 0) return false;
+      if (state.browseFilter === "priority" && !s.priority_prefix) return false;
+      if (state.browseFilter === "strict" && !s.strict_studio) return false;
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s._terms.some((t) => t.toLowerCase().includes(q)) ||
+        s._linkedStudios.some((st) => st.name.toLowerCase().includes(q)) ||
+        (s.studios || []).some((st) => st.toLowerCase().includes(q))
+      );
+    });
+    metaEl.textContent = `显示 ${items.length} / ${state.graph.seriesNodes.length} 个权威系列`;
+    listEl.innerHTML = items.length
+      ? items
+          .map((s) => {
+            const { primary, secondary } = splitDisplayName(s.name);
+            const kwShown = s._terms.slice(0, 5);
+            const kwMore = s._terms.length - kwShown.length;
+            const stShown = s._linkedStudios.slice(0, 4);
+            const stMore = s._linkedStudios.length - stShown.length;
+            return `
+            <article class="entry-card clickable" data-open-series="${esc(s.name)}">
+              <div class="entry-head">
+                <div class="entry-title-block">
+                  <div class="entry-title">${esc(primary)}</div>
+                  ${secondary ? `<div class="entry-subtitle">${esc(secondary)}</div>` : ""}
+                </div>
+                <div class="entry-badges">
+                  ${s.priority_prefix ? `<span class="badge badge-cyan">联名优先</span>` : ""}
+                  ${s.strict_studio ? `<span class="badge badge-warn">严格校验</span>` : ""}
+                </div>
+              </div>
+
+              <div>
+                <div class="section-mini-label">匹配关键词</div>
+                <div class="chip-row">
+                  ${kwShown.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}
+                  ${kwMore > 0 ? `<span class="chip chip-muted">+${kwMore}</span>` : ""}
+                </div>
+              </div>
+
+              ${
+                stShown.length || s._rawOnlyStudios.length
+                  ? `<div>
+                      <div class="section-mini-label">关联厂商</div>
+                      <div class="chip-row">
+                        ${stShown
+                          .map(
+                            (st) =>
+                              `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(st.name)}">${esc(splitDisplayName(st.name).primary)}</button>`
+                          )
+                          .join("")}
+                        ${stMore > 0 ? `<span class="chip chip-muted">+${stMore} 厂</span>` : ""}
+                        ${!stShown.length ? s._rawOnlyStudios.slice(0, 3).map((r) => `<span class="chip chip-muted">${esc(r)}</span>`).join("") : ""}
+                      </div>
+                    </div>`
+                  : ""
+              }
+
+              <div class="entry-footer">
+                <span>${s._linkedStudios.length ? `已关联 ${s._linkedStudios.length} 家厂牌` : "通用系列规则"}</span>
+                <button type="button" class="link-inline" data-quick-series="${esc(s.name)}">补充 / 纠错</button>
+              </div>
+            </article>`;
+          })
+          .join("")
+      : `<div class="empty-hint">未找到匹配的系列规则，可在「提交纠偏」中申请新增。</div>`;
+
+    bindBrowseCardEvents(listEl);
+    return;
+  }
+
+  if (state.browseSub === "studios") {
+    const items = state.graph.studioNodes.filter((st) => {
+      const totalSeries = st._directSeries.length + st._inheritedSeries.length;
+      if (state.browseFilter === "studio" && st.category !== "studio") return false;
+      if (state.browseFilter === "vn" && st.category !== "vn") return false;
+      if (state.browseFilter === "port" && st.category !== "port") return false;
+      if (state.browseFilter === "parent" && st._subsidiaries.length === 0) return false;
+      if (state.browseFilter === "with_series" && totalSeries === 0) return false;
+      if (!q) return true;
+      return (
+        st.name.toLowerCase().includes(q) ||
+        st._terms.some((t) => t.toLowerCase().includes(q)) ||
+        (st._parentRule && st._parentRule.parent.toLowerCase().includes(q)) ||
+        st._subsidiaries.some((sub) => sub.studio.toLowerCase().includes(q)) ||
+        st._directSeries.some((s) => s.name.toLowerCase().includes(q)) ||
+        st._inheritedSeries.some((s) => s.name.toLowerCase().includes(q))
+      );
+    });
+    metaEl.textContent = `显示 ${items.length} / ${state.graph.studioNodes.length} 家厂牌`;
+    const catMeta = {
+      vn: { label: "Galgame / VN", cls: "badge-warn" },
+      port: { label: "移植商", cls: "badge-muted" },
+      studio: { label: "主流 / 精品", cls: "badge-ok" },
+    };
+
+    listEl.innerHTML = items.length
+      ? items
+          .map((st) => {
+            const { primary, secondary } = splitDisplayName(st.name);
+            const cm = catMeta[st.category] || { label: "厂牌", cls: "badge-blue" };
+            const allSeries = [...st._directSeries, ...st._inheritedSeries];
+            const sShown = allSeries.slice(0, 4);
+            const sMore = allSeries.length - sShown.length;
+
+            return `
+            <article class="entry-card clickable" data-open-studio="${esc(st.name)}">
+              <div class="entry-head">
+                <div class="entry-title-block">
+                  <div class="entry-title">${esc(primary)}</div>
+                  ${secondary ? `<div class="entry-subtitle">${esc(secondary)}</div>` : ""}
+                </div>
+                <div class="entry-badges">
+                  <span class="badge ${cm.cls}">${esc(cm.label)}</span>
+                </div>
+              </div>
+
+              ${
+                st._parentRule || st._subsidiaries.length
+                  ? `<div class="chip-row">
+                      ${
+                        st._parentRule
+                          ? `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(st._parentRule.parent)}">隶属集团：${esc(splitDisplayName(st._parentRule.parent).primary)}</button>`
+                          : ""
+                      }
+                      ${
+                        st._subsidiaries.length
+                          ? `<span class="badge badge-indigo">旗下 ${st._subsidiaries.length} 家工作室</span>`
+                          : ""
+                      }
+                    </div>`
+                  : ""
+              }
+
+              ${
+                sShown.length
+                  ? `<div>
+                      <div class="section-mini-label">关联系列 / IP (${allSeries.length})</div>
+                      <div class="chip-row">
+                        ${sShown
+                          .map(
+                            (sr) =>
+                              `<button type="button" class="chip chip-link" data-jump-series="${esc(sr.name)}">${esc(splitDisplayName(sr.name).primary)}</button>`
+                          )
+                          .join("")}
+                        ${sMore > 0 ? `<span class="chip chip-muted">+${sMore} 系列</span>` : ""}
+                      </div>
+                    </div>`
+                  : `<div>
+                      <div class="section-mini-label">识别别名</div>
+                      <div class="chip-row">
+                        ${st._terms.slice(0, 4).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+                      </div>
+                    </div>`
+              }
+
+              <div class="entry-footer">
+                <span>${st.curated ? "精选模式默认展示" : "精选模式默认隐藏"}</span>
+                <button type="button" class="link-inline" data-quick-studio="${esc(st.name)}">补充别名</button>
+              </div>
+            </article>`;
+          })
+          .join("")
+      : `<div class="empty-hint">未找到匹配的厂商规则，可在「提交纠偏」中申请新增。</div>`;
+
+    bindBrowseCardEvents(listEl);
+    return;
+  }
+
+  if (state.browseSub === "subsidiaries") {
+    const groups = state.graph.parentGroups.filter((g) => {
+      if (!q) return true;
+      return (
+        g.parent.toLowerCase().includes(q) ||
+        g.unconditional.some((r) => r.studio.toLowerCase().includes(q)) ||
+        g.conditional.some((r) => r.studio.toLowerCase().includes(q)) ||
+        g.series.some((s) => s.name.toLowerCase().includes(q))
+      );
+    });
+    const totalRules = groups.reduce((acc, g) => acc + g.unconditional.length + g.conditional.length, 0);
+    metaEl.textContent = `共 ${groups.length} 大游戏集团 · ${totalRules} 条母子公司归属规则（实线为默认归并，虚线为后期收购·仅母公司发行时归并）`;
+
+    listEl.innerHTML = groups.length
+      ? groups
+          .map((g) => {
+            const { primary, secondary } = splitDisplayName(g.parent);
+            return `
+            <article class="entry-card">
+              <div class="entry-head">
+                <div class="entry-title-block">
+                  <div class="entry-title">
+                    <button type="button" class="link-inline" style="color:var(--text-bright);font-weight:700;" data-jump-studio="${esc(g.parent)}">${esc(primary)}</button>
+                  </div>
+                  ${secondary ? `<div class="entry-subtitle">${esc(secondary)}</div>` : ""}
+                </div>
+                <span class="badge badge-indigo">旗下 ${g.unconditional.length + g.conditional.length} 家</span>
+              </div>
+
+              ${
+                g.unconditional.length
+                  ? `<div>
+                      <div class="section-mini-label">默认归并工作室（客户端可勾选「独立列出」）</div>
+                      <div class="chip-row">
+                        ${g.unconditional
+                          .map((r) => {
+                            const hasNode = state.graph.studioByName.has(r.studio) || state.graph.resolveStudioNode(r.studio);
+                            return hasNode
+                              ? `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(hasNode.name)}">${esc(r.studio)}</button>`
+                              : `<span class="chip">${esc(r.studio)}</span>`;
+                          })
+                          .join("")}
+                      </div>
+                    </div>`
+                  : ""
+              }
+
+              ${
+                g.conditional.length
+                  ? `<div>
+                      <div class="section-mini-label">后期收购（仅母公司发行时归并，保留早期独立归属）</div>
+                      <div class="chip-row">
+                        ${g.conditional
+                          .map((r) => {
+                            const hasNode = state.graph.studioByName.has(r.studio) || state.graph.resolveStudioNode(r.studio);
+                            return hasNode
+                              ? `<button type="button" class="chip chip-link chip-cond" data-jump-studio="${esc(hasNode.name)}">${esc(r.studio)}</button>`
+                              : `<span class="chip chip-cond">${esc(r.studio)}</span>`;
+                          })
+                          .join("")}
+                      </div>
+                    </div>`
+                  : ""
+              }
+
+              ${
+                g.series.length
+                  ? `<div>
+                      <div class="section-mini-label">集团关联系列 / IP (${g.series.length})</div>
+                      <div class="chip-row">
+                        ${g.series
+                          .slice(0, 8)
+                          .map(
+                            (sr) =>
+                              `<button type="button" class="chip chip-link" data-jump-series="${esc(sr.name)}">${esc(splitDisplayName(sr.name).primary)}</button>`
+                          )
+                          .join("")}
+                        ${g.series.length > 8 ? `<span class="chip chip-muted">+${g.series.length - 8}</span>` : ""}
+                      </div>
+                    </div>`
+                  : ""
+              }
+            </article>`;
+          })
+          .join("")
+      : `<div class="empty-hint">未找到匹配的母子公司归属记录</div>`;
+
+    bindBrowseCardEvents(listEl);
+    return;
+  }
+
+  if (state.browseSub === "overrides") {
+    const entries = Object.entries(state.catalog.appid_overrides || {}).filter(([aid, ov]) => {
+      if (!q) return true;
+      return (
+        aid.includes(q) ||
+        String(ov.series || "").toLowerCase().includes(q) ||
+        (ov.studios || []).some((s) => s.toLowerCase().includes(q)) ||
+        String(ov.note || "").toLowerCase().includes(q)
+      );
+    });
+    metaEl.textContent = `共 ${entries.length} 条单作 AppID 精准纠偏（优先级高于自动元数据与词典）`;
+    listEl.innerHTML = entries.length
+      ? entries
+          .map(
+            ([aid, ov]) => `
+        <article class="entry-card">
+          <div class="entry-head">
+            <div class="entry-title">AppID #${esc(aid)}</div>
+            <div class="entry-badges">
+              <button type="button" class="badge badge-cyan" style="cursor:pointer" data-diag-appid="${esc(aid)}">诊断</button>
+              <a href="https://store.steampowered.com/app/${esc(aid)}/" target="_blank" rel="noopener" class="badge badge-blue">Steam 商店</a>
+            </div>
+          </div>
+          <div class="chip-row">
+            ${ov.series ? `<button type="button" class="chip chip-link" data-jump-series="${esc(ov.series)}">系列：${esc(ov.series)}</button>` : ""}
+            ${(ov.studios || []).map((s) => `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(s)}">厂商：${esc(s)}</button>`).join("")}
+            ${ov.is_nsfw === false ? `<span class="badge badge-ok">强制全年龄</span>` : ""}
+            ${ov.is_nsfw === true ? `<span class="badge badge-danger">标记 R18</span>` : ""}
+            ${ov.non_game_kind ? `<span class="badge badge-muted">类型：${esc(ov.non_game_kind)}</span>` : ""}
+          </div>
+          ${ov.note ? `<div class="muted">${esc(ov.note)}</div>` : ""}
+        </article>`
+          )
+          .join("")
+      : `<div class="empty-hint">当前暂无 AppID 精准纠偏记录，遇到单作分类偏差欢迎点击上方「提交纠偏」补充。</div>`;
+
+    bindBrowseCardEvents(listEl);
+    return;
+  }
+
+  if (state.browseSub === "blocklists") {
+    const fr = (state.catalog.franchise_blocklist || []).filter((x) => !q || x.toLowerCase().includes(q));
+    const st = (state.catalog.stem_blacklist || []).filter((x) => !q || x.toLowerCase().includes(q));
+    metaEl.textContent = `假系列黑名单 ${fr.length} 项 · 泛化词干黑名单 ${st.length} 项`;
+    listEl.innerHTML = `
+      <article class="entry-card">
+        <div class="entry-head">
+          <div class="entry-title">Steam 假系列 / 发行商主页黑名单</div>
+          <span class="badge badge-warn">${fr.length} 项</span>
+        </div>
+        <p class="muted">拦截部分发行商把自家商店主页误填为 Steam Franchise 的噪声标签（如 <code>505 Games Official</code>），防止把完全无关的游戏混入同一个系列。</p>
+        <div class="chip-row">${fr.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+      </article>
+      <article class="entry-card">
+        <div class="entry-head">
+          <div class="entry-title">泛化标题词干黑名单</div>
+          <span class="badge badge-muted">${st.length} 项</span>
+        </div>
+        <p class="muted">拦截过于宽泛的英文/中文标题前缀词干（如 <code>hidden object</code>、<code>dark</code>），防止兜底标题聚类误把风马牛不相及的作品强行成组。</p>
+        <div class="chip-row">${st.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+      </article>`;
+  }
+}
+
+function bindBrowseCardEvents(root) {
+  root.querySelectorAll("[data-jump-studio]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDetailDrawer("studio", btn.dataset.jumpStudio, true);
+    });
+  });
+  root.querySelectorAll("[data-jump-series]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openDetailDrawer("series", btn.dataset.jumpSeries, true);
+    });
+  });
+  root.querySelectorAll("[data-open-series]").forEach((card) => {
+    card.addEventListener("click", () => openDetailDrawer("series", card.dataset.openSeries, true));
+  });
+  root.querySelectorAll("[data-open-studio]").forEach((card) => {
+    card.addEventListener("click", () => openDetailDrawer("studio", card.dataset.openStudio, true));
+  });
+  root.querySelectorAll("[data-quick-series]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.prefill = { kind: "series", name: btn.dataset.quickSeries };
+      setSubmitKind("series");
+      switchTab("submit");
+    });
+  });
+  root.querySelectorAll("[data-quick-studio]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.prefill = { kind: "studios", name: btn.dataset.quickStudio };
+      setSubmitKind("studios");
+      switchTab("submit");
+    });
+  });
+  root.querySelectorAll("[data-diag-appid]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      switchTab("logic");
+      $("#diag-appid").value = btn.dataset.diagAppid;
+      runDiagnostic(btn.dataset.diagAppid);
+    });
+  });
+}
+
+/* ==================== Slide-over Relationship Detail Drawer ==================== */
+
+function openDetailDrawer(kind, name, resetStack = false) {
+  if (!state.graph) return;
+  if (resetStack) {
+    state.drawerStack = [{ kind, name }];
+  } else {
+    state.drawerStack.push({ kind, name });
+  }
+  renderDetailDrawer();
+  $("#drawer-backdrop").classList.remove("hidden");
+  $("#detail-drawer").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeDetailDrawer() {
+  state.drawerStack = [];
+  $("#drawer-backdrop").classList.add("hidden");
+  $("#detail-drawer").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function renderDetailDrawer() {
+  const cur = state.drawerStack[state.drawerStack.length - 1];
+  if (!cur) return;
+
+  const backBtn = $("#drawer-back-btn");
+  backBtn.classList.toggle("hidden", state.drawerStack.length <= 1);
+  const body = $("#drawer-body");
+
+  if (cur.kind === "series") {
+    const s = state.graph.seriesByName.get(cur.name);
+    if (!s) {
+      closeDetailDrawer();
+      return;
+    }
+    $("#drawer-kind-badge").textContent = "系列 / IP 详情";
+    $("#drawer-kind-badge").className = "badge badge-cyan";
+    const { primary, secondary } = splitDisplayName(s.name);
+
+    body.innerHTML = `
+      <div>
+        <h2 class="drawer-title" id="drawer-title">${esc(primary)}</h2>
+        ${secondary ? `<div class="drawer-subtitle">${esc(secondary)}</div>` : ""}
+        <div class="chip-row" style="margin-top:10px;">
+          <span class="badge badge-blue">ID: ${esc(s.id)}</span>
+          ${s.priority_prefix ? `<span class="badge badge-cyan">联名优先前缀</span>` : ""}
+          ${s.strict_studio ? `<span class="badge badge-warn">严格厂商交叉校验</span>` : `<span class="badge badge-muted">标准系列校验</span>`}
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>识别关键词与别名</span>
+          <span>${s._terms.length} 项</span>
+        </div>
+        <div class="chip-row">
+          ${s._terms.map((t) => `<span class="chip">${esc(t)}</span>`).join("") || `<span class="muted">无</span>`}
+        </div>
+        ${
+          s.pattern
+            ? `<details class="regex-details">
+                <summary>查看底层匹配正则（开发者参考）</summary>
+                <pre class="regex-code">${esc(s.pattern)}</pre>
+              </details>`
+            : ""
+        }
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>关联厂商 / 厂牌（点击可跳转）</span>
+          <span>${s._linkedStudios.length} 家</span>
+        </div>
+        <div class="chip-row">
+          ${
+            s._linkedStudios.length
+              ? s._linkedStudios
+                  .map(
+                    (st) =>
+                      `<button type="button" class="chip chip-link chip-studio" data-drawer-studio="${esc(st.name)}">${esc(st.name)}</button>`
+                  )
+                  .join("")
+              : `<span class="muted">未限定到特定规范厂牌</span>`
+          }
+        </div>
+        ${
+          s._rawOnlyStudios.length
+            ? `<div style="margin-top:4px;">
+                <div class="section-mini-label">附加开发/发行关键词（用于交叉校验防误收）</div>
+                <div class="chip-row">${s._rawOnlyStudios.map((r) => `<span class="chip chip-muted">${esc(r)}</span>`).join("")}</div>
+              </div>`
+            : ""
+        }
+      </div>
+
+      ${
+        s._overrides.length
+          ? `<div class="drawer-section">
+              <div class="drawer-section-title"><span>指向本系列的 AppID 纠偏</span><span>${s._overrides.length} 条</span></div>
+              <div class="chip-row">
+                ${s._overrides.map((ov) => `<span class="chip">#${esc(ov.app_id)} ${ov.note ? `· ${esc(ov.note)}` : ""}</span>`).join("")}
+              </div>
+            </div>`
+          : ""
+      }
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="drawer-edit-btn">补充别名 / 提交纠错</button>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-drawer-studio]").forEach((btn) => {
+      btn.addEventListener("click", () => openDetailDrawer("studio", btn.dataset.drawerStudio, false));
+    });
+    $("#drawer-edit-btn").addEventListener("click", () => {
+      closeDetailDrawer();
+      state.prefill = { kind: "series", name: s.name };
+      setSubmitKind("series");
+      switchTab("submit");
+    });
+    return;
+  }
+
+  if (cur.kind === "studio") {
+    const st = state.graph.studioByName.get(cur.name) || state.graph.resolveStudioNode(cur.name);
+    if (!st) {
+      closeDetailDrawer();
+      return;
+    }
+    $("#drawer-kind-badge").textContent = "厂商 / 厂牌详情";
+    $("#drawer-kind-badge").className = "badge badge-indigo";
+    const { primary, secondary } = splitDisplayName(st.name);
+    const catLabel = { vn: "Galgame / VN 社团", port: "跨平台移植商", studio: "主流 / 精品厂牌" };
+    const allSeries = [...st._directSeries, ...st._inheritedSeries];
+
+    body.innerHTML = `
+      <div>
+        <h2 class="drawer-title" id="drawer-title">${esc(primary)}</h2>
+        ${secondary ? `<div class="drawer-subtitle">${esc(secondary)}</div>` : ""}
+        <div class="chip-row" style="margin-top:10px;">
+          <span class="badge badge-indigo">${esc(catLabel[st.category] || "厂牌")}</span>
+          <span class="badge ${st.curated ? "badge-ok" : "badge-muted"}">${st.curated ? "精选模式默认展示" : "精选模式默认隐藏"}</span>
+          ${
+            st._parentRule
+              ? `<button type="button" class="chip chip-link chip-studio" data-drawer-studio="${esc(st._parentRule.parent)}">母公司：${esc(st._parentRule.parent)}</button>`
+              : ""
+          }
+        </div>
+      </div>
+
+      ${
+        st._subsidiaries.length
+          ? `<div class="drawer-section">
+              <div class="drawer-section-title">
+                <span>旗下工作室（母子公司族谱）</span>
+                <span>${st._subsidiaries.length} 家</span>
+              </div>
+              <div class="chip-row">
+                ${st._subsidiaries
+                  .map((r) => {
+                    const child = state.graph.resolveStudioNode(r.studio);
+                    const cls = r.require_publisher_match ? "chip-cond" : "chip-studio";
+                    const tip = r.require_publisher_match ? "（仅母公司发行时归并）" : "";
+                    return child
+                      ? `<button type="button" class="chip chip-link ${cls}" data-drawer-studio="${esc(child.name)}" title="${esc(tip)}">${esc(r.studio)}${r.require_publisher_match ? " *" : ""}</button>`
+                      : `<span class="chip ${r.require_publisher_match ? "chip-cond" : ""}" title="${esc(tip)}">${esc(r.studio)}${r.require_publisher_match ? " *" : ""}</span>`;
+                  })
+                  .join("")}
+              </div>
+              <div class="muted" style="font-size:11.5px;">带 * 虚线标签表示后期收购工作室，仅在由母公司发行时归并。</div>
+            </div>`
+          : ""
+      }
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>关联系列 / IP（点击可跳转）</span>
+          <span>${allSeries.length} 个</span>
+        </div>
+        <div class="chip-row">
+          ${
+            allSeries.length
+              ? allSeries
+                  .map(
+                    (sr) =>
+                      `<button type="button" class="chip chip-link" data-drawer-series="${esc(sr.name)}">${esc(sr.name)}</button>`
+                  )
+                  .join("")
+              : `<span class="muted">暂无直接绑定的权威系列（该厂牌下所有游戏仍会归入 [厂商] 分类）</span>`
+          }
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <span>Steam 原名 / 识别别名</span>
+          <span>${st._terms.length} 项</span>
+        </div>
+        <div class="chip-row">
+          ${st._terms.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+        </div>
+        ${
+          st.pattern
+            ? `<details class="regex-details">
+                <summary>查看底层匹配正则（开发者参考）</summary>
+                <pre class="regex-code">${esc(st.pattern)}</pre>
+              </details>`
+            : ""
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="drawer-edit-btn">补充厂商别名</button>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-drawer-studio]").forEach((btn) => {
+      btn.addEventListener("click", () => openDetailDrawer("studio", btn.dataset.drawerStudio, false));
+    });
+    body.querySelectorAll("[data-drawer-series]").forEach((btn) => {
+      btn.addEventListener("click", () => openDetailDrawer("series", btn.dataset.drawerSeries, false));
+    });
+    $("#drawer-edit-btn").addEventListener("click", () => {
+      closeDetailDrawer();
+      state.prefill = { kind: "studios", name: st.name };
+      setSubmitKind("studios");
+      switchTab("submit");
+    });
+  }
+}
+
+/* ==================== Client Classification Simulator ==================== */
+
+function simulateClientClassification(data) {
+  const cat = state.catalog;
+  const g = state.graph;
+  if (!cat || !g) return null;
+
+  const appidStr = String(data.app_id);
+  const st = data.steam;
+  const wd = data.wikidata?.data || null;
+  const vn = data.vndb?.data || null;
+
+  const titles = [st?.english_name, st?.name, vn?.title, vn?.alttitle].filter(Boolean);
+  const creatorsRaw = [
+    ...(st?.developers || []),
+    ...(st?.publishers || []),
+    ...(vn?.developers || []),
+  ];
+  const creatorsLow = creatorsRaw.map((x) => x.toLowerCase());
+
+  // 1. Series simulation
+  let seriesResult = null;
+  let seriesStage = "未命中系列规则（若库中同词干 ≥ 2 作将走阶段 ⑥ 标题词干聚类）";
+  let seriesSuppressedNote = "";
+
+  const ov = (cat.appid_overrides || {})[appidStr];
+  if (ov?.series) {
+    seriesResult = ov.series;
+    seriesStage = "阶段 ① AppID 精准纠偏（最高优先级）";
+  }
+
+  // Stage 2: priority_prefix
+  if (!seriesResult) {
+    for (const sr of g.seriesNodes) {
+      if (!sr.priority_prefix) continue;
+      const prefixes = (sr.aliases || []).filter(Boolean);
+      for (const title of titles) {
+        const hit = prefixes.some((al) => {
+          const re = /^[\x00-\x7F]+$/.test(al)
+            ? new RegExp(`^${al.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[®™©]|\\b)`, "i")
+            : new RegExp(`^${al.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+          return re.test(title.trim());
+        });
+        if (hit) {
+          seriesResult = sr.name;
+          seriesStage = "阶段 ② 联名优先前缀命中";
+          if (wd?.series?.length) {
+            seriesSuppressedNote = `已自动压制外部元数据标签：${wd.series.join(" / ")}`;
+          }
+          break;
+        }
+      }
+      if (seriesResult) break;
+    }
+  }
+
+  const matchKnownSeries = (text, fromStructured) => {
+    for (const sr of g.seriesNodes) {
+      const hitRegex = sr._re && sr._re.test(text);
+      const hitAlias = (sr.aliases || []).some((a) => text.toLowerCase().includes(a.toLowerCase()));
+      if (!hitRegex && !hitAlias) continue;
+      if (!fromStructured && sr.strict_studio && sr.studios?.length) {
+        const okStudio = sr.studios.some((kw) =>
+          creatorsLow.some((c) => c.includes(kw.toLowerCase()))
+        );
+        if (!okStudio) continue;
+      }
+      return sr.name;
+    }
+    return null;
+  };
+
+  // Stage 3: Wikidata
+  if (!seriesResult) {
+    const extSeries = [...(wd?.series || [])];
+    const blockSet = new Set((cat.franchise_blocklist || []).map((x) => x.toLowerCase()));
+    for (const cand of extSeries) {
+      if (blockSet.has(cand.toLowerCase())) continue;
+      const mapped = matchKnownSeries(cand, true);
+      seriesResult = mapped || cand;
+      seriesStage = mapped
+        ? "阶段 ③ Wikidata 权威系列 → 映射为双语规范名"
+        : "阶段 ③ Wikidata 权威系列";
+      break;
+    }
+  }
+
+  // Stage 4: Series dictionary + studio cross-check
+  if (!seriesResult) {
+    for (const title of titles) {
+      const hit = matchKnownSeries(title, false);
+      if (hit) {
+        seriesResult = hit;
+        seriesStage = "阶段 ④ 社区系列词典 + 厂商交叉校验命中";
+        break;
+      }
+    }
+  }
+
+  // 2. Studios simulation
+  const pubNorms = (st?.publishers || []).map((p) => g.resolveStudioNode(p)?.name || p);
+  const studioTrace = [];
+  const finalStudios = new Set();
+
+  for (const raw of [...(st?.developers || []), ...(st?.publishers || [])]) {
+    const matched = g.resolveStudioNode(raw);
+    if (!matched) {
+      studioTrace.push({ raw, canonical: raw, curated: false, mergedTo: null });
+      continue;
+    }
+    let mergedTo = null;
+    if (matched._parentRule) {
+      if (!matched._parentRule.require_publisher_match) {
+        mergedTo = matched._parentRule.parent;
+      } else if (pubNorms.includes(matched._parentRule.parent)) {
+        mergedTo = matched._parentRule.parent;
+      }
+    }
+    const effective = mergedTo || matched.name;
+    if (matched.curated) finalStudios.add(effective);
+    studioTrace.push({
+      raw,
+      canonical: matched.name,
+      curated: matched.curated,
+      category: matched.category,
+      mergedTo,
+    });
+  }
+
+  // 3. R18 / All-ages simulation (matches src/categorizer.rs detect_nsfw_reason)
+  let nsfwLabel = "全年龄 / 常规分级（不隔离）";
+  let nsfwTone = "ok";
+  let nsfwReason = "Steam 商店无成人色情描述符（Descriptor 3）";
+  if (ov?.is_nsfw === false) {
+    nsfwLabel = "全年龄（AppID 纠偏锁定）";
+    nsfwReason = "命中 appid_overrides.is_nsfw = false";
+  } else if (ov?.is_nsfw === true) {
+    nsfwLabel = "R18 / 成人内容（AppID 纠偏）";
+    nsfwTone = "warn";
+    nsfwReason = "命中 appid_overrides.is_nsfw = true";
+  } else if (st?.has_adult_only_descriptor) {
+    nsfwLabel = "R18 / 成人内容";
+    nsfwTone = "warn";
+    nsfwReason = "Steam 商店含官方成人色情描述符（Descriptor 3）";
+  } else if (wd?.has_eroge && st?.has_sexual_descriptor) {
+    nsfwLabel = "R18 / 成人内容";
+    nsfwTone = "warn";
+    nsfwReason = `Steam 含性内容描述符 (${st.content_descriptor_ids.join(", ")}) 且 Wikidata 标有 eroge`;
+  } else if (wd?.has_eroge && st) {
+    nsfwLabel = "全年龄（已保护，不隔离）";
+    nsfwTone = "ok";
+    nsfwReason = "Wikidata 标有 eroge，但 Steam 商店版无性内容描述符，按新版策略不强行隔离";
+  } else if (st?.has_sexual_descriptor) {
+    nsfwLabel = "常规分级（默认不隔离）";
+    nsfwTone = "ok";
+    nsfwReason = `含常规裸露/性内容描述符 (${st.content_descriptor_ids.join(", ")})，仅在同时具备高权重 R18 核心标签时才隔离`;
+  }
+
+  return {
+    seriesResult,
+    seriesStage,
+    seriesSuppressedNote,
+    finalStudios: Array.from(finalStudios),
+    studioTrace,
+    nsfwLabel,
+    nsfwTone,
+    nsfwReason,
+  };
+}
+
+function renderSourceBadge(status) {
+  if (status === "ok") return `<span class="badge badge-ok">命中</span>`;
+  if (status === "blocked") return `<span class="badge badge-warn">防护跳过</span>`;
+  if (status === "not_found") return `<span class="badge badge-muted">未收录</span>`;
+  if (status === "timeout") return `<span class="badge badge-warn">超时</span>`;
+  return `<span class="badge badge-muted">跳过</span>`;
+}
+
+async function runDiagnostic(appidInput) {
+  const appid = String(appidInput ?? $("#diag-appid").value).trim();
+  if (!/^\d+$/.test(appid)) {
+    showToast("请输入纯数字 Steam AppID", true);
+    return;
+  }
+  const out = $("#diag-output");
+  out.classList.remove("hidden");
+  out.innerHTML = `<div class="muted">正在并行查询 Steam 商店、Wikidata 与 VNDB，并模拟客户端规则...</div>`;
+
+  try {
+    const res = await fetch(`/api/lookup?appid=${encodeURIComponent(appid)}`);
+    const data = await res.json();
+    if (!res.ok) {
+      out.innerHTML = `<div class="muted">${esc(data.error || "查询失败")}</div>`;
+      return;
+    }
+
+    const sim = simulateClientClassification(data);
+    const st = data.steam;
+    const wd = data.wikidata;
+    const vn = data.vndb;
+
+    out.innerHTML = `
+      <div class="diag-banner">
+        ${st?.header_image ? `<img class="diag-cover" src="${esc(st.header_image)}" alt="" />` : ""}
+        <div style="flex:1;min-width:220px;">
+          <div class="diag-title">${esc(st?.name || vn?.data?.title || `AppID #${appid}`)}</div>
+          ${st?.english_name && st.english_name !== st.name ? `<div class="diag-en-title">${esc(st.english_name)}</div>` : ""}
+          <div class="chip-row" style="margin-top:8px;">
+            <span class="badge badge-blue">AppID #${esc(appid)}</span>
+            ${st?.release_date ? `<span class="badge badge-muted">${esc(st.release_date)}</span>` : ""}
+            <a href="https://store.steampowered.com/app/${esc(appid)}/" target="_blank" rel="noopener" class="badge badge-cyan">Steam 商店 ↗</a>
+            ${data.pcgamingwiki_url ? `<a href="${esc(data.pcgamingwiki_url)}" target="_blank" rel="noopener" class="badge badge-indigo">PCGamingWiki ↗</a>` : ""}
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="diag-to-override">觉得不对？一键提交纠偏</button>
+      </div>
+
+      ${
+        sim
+          ? `<div class="diag-verdict-grid">
+              <div class="verdict-card ${sim.seriesResult ? "verdict-hit" : ""}">
+                <div class="verdict-label">模拟 [系列 / IP] 归类</div>
+                <div class="verdict-value">${esc(sim.seriesResult || "暂不归入已知系列")}</div>
+                <div class="verdict-reason">${esc(sim.seriesStage)}${sim.seriesSuppressedNote ? `<br/>${esc(sim.seriesSuppressedNote)}` : ""}</div>
+              </div>
+              <div class="verdict-card ${sim.finalStudios.length ? "verdict-hit" : ""}">
+                <div class="verdict-label">模拟 [厂商]（精选模式）</div>
+                <div class="verdict-value">${esc(sim.finalStudios.join(" · ") || "未命中精选厂牌")}</div>
+                <div class="verdict-reason">
+                  ${
+                    sim.studioTrace.length
+                      ? sim.studioTrace
+                          .slice(0, 3)
+                          .map((t) =>
+                            t.mergedTo
+                              ? `${t.raw} → ${t.canonical} → ${t.mergedTo}（默认归并）`
+                              : t.curated
+                              ? `${t.raw} → ${t.canonical}`
+                              : `${t.raw}（非精选）`
+                          )
+                          .join("<br/>")
+                      : "无厂商信息"
+                  }
+                </div>
+              </div>
+              <div class="verdict-card ${sim.nsfwTone === "warn" ? "verdict-warn" : ""}">
+                <div class="verdict-label">R18 / 全年龄判定</div>
+                <div class="verdict-value">${esc(sim.nsfwLabel)}</div>
+                <div class="verdict-reason">${esc(sim.nsfwReason)}</div>
+              </div>
+            </div>`
+          : ""
+      }
+
+      <div class="sources-grid">
+        <div class="source-card">
+          <div class="source-head">
+            <span class="source-name">Steam Store API</span>
+            ${renderSourceBadge(st ? "ok" : "not_found")}
+          </div>
+          ${
+            st
+              ? `<div><strong>开发商：</strong>${esc((st.developers || []).join(" / ") || "-")}</div>
+                 <div><strong>发行商：</strong>${esc((st.publishers || []).join(" / ") || "-")}</div>
+                 <div><strong>题材：</strong>${esc((st.genres || []).join(" / ") || "-")}</div>
+                 <div><strong>内容描述符 ID：</strong>${esc((st.content_descriptor_ids || []).join(", ") || "无")}</div>`
+              : `<div class="muted">未查询到公开商店数据（可能已下架或锁区）</div>`
+          }
+        </div>
+
+        <div class="source-card">
+          <div class="source-head">
+            <span class="source-name">Wikidata（SPARQL）</span>
+            ${renderSourceBadge(wd?.status)}
+          </div>
+          ${
+            wd?.data
+              ? `<div><strong>词条：</strong><a href="${esc(wd.data.url)}" target="_blank" rel="noopener">${esc(wd.data.qid)} ↗</a></div>
+                 <div><strong>官方系列 / IP：</strong>${esc((wd.data.series || []).join(" / ") || "未标注")}</div>
+                 <div><strong>题材：</strong>${esc((wd.data.genres || []).slice(0, 6).join(" / ") || "-")}</div>
+                 ${wd.data.has_eroge ? `<div class="badge badge-warn" style="width:fit-content;">含 eroge 标注（全年龄商店版将自动保护）</div>` : ""}`
+              : `<div class="muted">Wikidata 暂未关联此 Steam AppID（P1733）</div>`
+          }
+        </div>
+
+        <div class="source-card">
+          <div class="source-head">
+            <span class="source-name">VNDB（视觉小说数据库）</span>
+            ${renderSourceBadge(vn?.status)}
+          </div>
+          ${
+            vn?.data
+              ? `<div><strong>条目：</strong><a href="${esc(vn.data.url)}" target="_blank" rel="noopener">${esc(vn.data.vn_id)} · ${esc(vn.data.title)} ↗</a></div>
+                 <div><strong>原名：</strong>${esc(vn.data.alttitle || "-")}</div>
+                 <div><strong>社团 / 制作商：</strong>${esc((vn.data.developers || []).join(" / ") || "-")} ${vn.data.minage != null ? `· 分级 ${vn.data.minage}+` : ""}</div>`
+              : `<div class="muted">非视觉小说或 VNDB 尚未关联此 Steam 链接</div>`
+          }
+        </div>
+      </div>
+    `;
+
+    $("#diag-to-override").addEventListener("click", () => {
+      state.prefill = {
+        kind: "override",
+        app_id: appid,
+        game_name: st?.name || vn?.data?.title || "",
+      };
+      setSubmitKind("override");
+      switchTab("submit");
+    });
+  } catch (e) {
+    out.innerHTML = `<div class="muted">诊断查询失败：${esc(e.message)}</div>`;
+  }
+}
+
+/* ==================== Submit Form & Sidebar Lookup ==================== */
+
+function setSubmitKind(kind) {
+  state.submitKind = kind;
+  $$("#submit-kind-tabs .subtab").forEach((b) =>
+    b.classList.toggle("active", b.dataset.kind === kind)
+  );
+  renderSubmitFields();
+}
+
+function renderSubmitFields() {
+  const box = $("#submit-dynamic-fields");
+  const pre = state.prefill && state.prefill.kind === state.submitKind ? state.prefill : {};
+  state.prefill = null;
+
+  if (state.submitKind === "series") {
+    box.innerHTML = `
+      <label class="field">
+        <span><strong>系列规范名称 *</strong>（若填已有系列名，将自动追加别名）</span>
+        <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：死亡搁浅 / Death Stranding" />
+      </label>
+      <label class="field">
+        <span><strong>匹配别名 / 关键词 *</strong>（逗号或换行分隔，支持简繁/英文/台译）</span>
+        <textarea id="f-aliases" class="textarea" rows="3" required placeholder="例如：Death Stranding, 死亡搁浅, 死亡擱淺"></textarea>
+      </label>
+      <label class="field">
+        <span>关联开发商 / 发行商（可选，用于绑定厂牌并防同名游戏误入）</span>
+        <input id="f-studios" class="input" placeholder="例如：Kojima Productions, 505 Games" />
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f-priority-prefix" />
+        <span>标题前缀联名优先（如 LEGO / 乐高开头优先归入本系列）</span>
+      </label>`;
+    return;
+  }
+
+  if (state.submitKind === "studios") {
+    box.innerHTML = `
+      <label class="field">
+        <span><strong>厂商规范名称 *</strong>（若填已有厂牌名，将自动追加别名）</span>
+        <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：Yuzusoft / 柚子社" />
+      </label>
+      <label class="field">
+        <span><strong>Steam 开发商 / 发行商原名或别名 *</strong>（逗号或换行分隔）</span>
+        <textarea id="f-aliases" class="textarea" rows="3" required placeholder="例如：Yuzusoft, YUZUSOFT, Yuzusoft SOUR, 柚子社"></textarea>
+      </label>
+      <div class="form-row-2">
+        <label class="field">
+          <span>厂牌类别</span>
+          <select id="f-category" class="select">
+            <option value="studio">主流大厂 / 精品独立厂牌</option>
+            <option value="vn">Galgame / 视觉小说社团</option>
+            <option value="port">跨平台移植商（不进精选模式）</option>
+          </select>
+        </label>
+      </div>`;
+    return;
+  }
+
+  if (state.submitKind === "subsidiary") {
+    box.innerHTML = `
+      <div class="form-row-2">
+        <label class="field">
+          <span><strong>子工作室规范名 *</strong></span>
+          <input id="f-studio" class="input" required placeholder="例如：Firaxis Games" />
+        </label>
+        <label class="field">
+          <span><strong>所属母公司名称 *</strong></span>
+          <input id="f-parent" class="input" required placeholder="例如：2K" />
+        </label>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f-req-pub" />
+        <span>属于后期收购工作室（仅当母公司为该游戏发行商时才归并，保留早期独立作品归属）</span>
+      </label>`;
+    return;
+  }
+
+  if (state.submitKind === "override") {
+    box.innerHTML = `
+      <div class="form-row-2">
+        <label class="field">
+          <span><strong>Steam AppID *</strong></span>
+          <input id="f-appid" class="input" required value="${esc(pre.app_id || "")}" placeholder="例如：1850570" />
+        </label>
+        <label class="field">
+          <span>游戏名（仅作 PR 标题参考，可选）</span>
+          <input id="f-gamename" class="input" value="${esc(pre.game_name || "")}" placeholder="例如：DEATH STRANDING DIRECTOR'S CUT" />
+        </label>
+      </div>
+      <div class="form-row-2">
+        <label class="field">
+          <span>强制指定所属系列（可选）</span>
+          <input id="f-series" class="input" placeholder="例如：死亡搁浅 / Death Stranding" />
+        </label>
+        <label class="field">
+          <span>补充 / 指定规范厂商（可选，逗号分隔）</span>
+          <input id="f-studios" class="input" placeholder="例如：Yuzusoft / 柚子社" />
+        </label>
+      </div>
+      <div class="form-row-2">
+        <label class="field">
+          <span>R18 / 全年龄纠偏（可选）</span>
+          <select id="f-nsfw" class="select">
+            <option value="">不修改（沿用自动判定）</option>
+            <option value="false">强制标记为全年龄（不进 R18 隔离）</option>
+            <option value="true">强制标记为 R18 / 成人内容</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>非游戏类型纠偏（可选）</span>
+          <select id="f-nongame" class="select">
+            <option value="">不修改</option>
+            <option value="game">强制视为正式游戏</option>
+            <option value="tool_software">软件 / 工具</option>
+            <option value="media">原声带 / 视频 / 美术集</option>
+            <option value="demo_beta">试玩版 / 测试服</option>
+          </select>
+        </label>
+      </div>`;
+    return;
+  }
+
+  if (state.submitKind === "blocklist") {
+    box.innerHTML = `
+      <label class="field">
+        <span>黑名单类型</span>
+        <select id="f-list-type" class="select">
+          <option value="franchise_blocklist">Steam 假系列 / 发行商主页（如 505 Games Official）</option>
+          <option value="stem_blacklist">泛化标题词干（如 hidden object）</option>
+        </select>
+      </label>
+      <label class="field">
+        <span><strong>要屏蔽的词条 *</strong></span>
+        <input id="f-value" class="input" required placeholder="输入 Steam franchise 名称或泛化词" />
+      </label>`;
+  }
+}
+
+async function handleSubmit(ev) {
+  ev.preventDefault();
+  if (!state.user) {
+    showToast("请先使用 Steam 登录", true);
+    return;
+  }
+  const payload = {
+    kind: state.submitKind,
+    display_name: $("#contrib-name").value.trim(),
+    github_url: $("#contrib-github").value.trim(),
+    show_steam: $("#contrib-show-steam").checked,
+    note: $("#contrib-note").value.trim(),
+  };
+
+  if (state.submitKind === "series") {
+    payload.name = $("#f-name").value.trim();
+    payload.aliases = $("#f-aliases").value;
+    payload.studios = $("#f-studios").value;
+    payload.priority_prefix = $("#f-priority-prefix").checked;
+  } else if (state.submitKind === "studios") {
+    payload.name = $("#f-name").value.trim();
+    payload.aliases = $("#f-aliases").value;
+    payload.category = $("#f-category").value;
+  } else if (state.submitKind === "subsidiary") {
+    payload.studio = $("#f-studio").value.trim();
+    payload.parent = $("#f-parent").value.trim();
+    payload.require_publisher_match = $("#f-req-pub").checked;
+  } else if (state.submitKind === "override") {
+    payload.app_id = $("#f-appid").value.trim();
+    payload.game_name = $("#f-gamename").value.trim();
+    payload.series = $("#f-series").value.trim();
+    payload.studios = $("#f-studios").value;
+    const nsfw = $("#f-nsfw").value;
+    if (nsfw === "true") payload.is_nsfw = true;
+    if (nsfw === "false") payload.is_nsfw = false;
+    payload.non_game_kind = $("#f-nongame").value;
+  } else if (state.submitKind === "blocklist") {
+    payload.list_type = $("#f-list-type").value;
+    payload.value = $("#f-value").value.trim();
+  }
+
+  const btn = $("#submit-btn");
+  btn.disabled = true;
+  btn.textContent = "提交中...";
+  try {
+    const res = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "提交失败", true);
+    } else {
+      showToast(data.message || "提交成功！");
+      renderSubmitFields();
+      $("#contrib-note").value = "";
+      loadSession();
+    }
+  } catch (e) {
+    showToast(`网络异常: ${e.message}`, true);
+  } finally {
+    btn.disabled = !state.user;
+    btn.textContent = "提交至审核队列";
+  }
+}
+
+async function handleLookup() {
+  const appid = ($("#lookup-appid").value || "").trim();
+  if (!/^\d+$/.test(appid)) {
+    showToast("请输入纯数字 Steam AppID", true);
+    return;
+  }
+  const box = $("#lookup-result");
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="muted">正在并行查询 Steam、Wikidata 与 VNDB...</div>`;
+  try {
+    const res = await fetch(`/api/lookup?appid=${encodeURIComponent(appid)}`);
+    const data = await res.json();
+    if (!res.ok) {
+      box.innerHTML = `<div class="muted">${esc(data.error || "查询失败")}</div>`;
+      return;
+    }
+    const st = data.steam;
+    const wd = data.wikidata?.data;
+    const vn = data.vndb?.data;
+    const sim = simulateClientClassification(data);
+
+    box.innerHTML = `
+      ${st?.header_image ? `<img class="lookup-cover" src="${esc(st.header_image)}" alt="" />` : ""}
+      ${st ? `<div><strong>Steam：</strong>${esc(st.name)} (#${appid})</div>
+        <div>开发商：${esc((st.developers || []).join(" / ") || "-")}</div>
+        <div>发行商：${esc((st.publishers || []).join(" / ") || "-")}</div>` : ""}
+      ${wd ? `<div class="divider"></div>
+        <div><strong>Wikidata (${esc(wd.qid)})：</strong>系列 ${esc((wd.series || []).join(" / ") || "无")}</div>` : ""}
+      ${vn ? `<div class="divider"></div>
+        <div><strong>VNDB (${esc(vn.vn_id)})：</strong>${esc(vn.title)} · 社团 ${esc((vn.developers || []).join(" / ") || "-")}</div>` : ""}
+      ${sim ? `<div class="divider"></div>
+        <div><strong>当前模拟归类：</strong>${esc(sim.seriesResult || "未命中系列")} / ${esc(sim.finalStudios.join("、") || "非精选厂")}</div>` : ""}
+      <div class="form-actions">
+        <button type="button" id="fill-override-btn" class="btn btn-secondary btn-sm">填入纠偏表单</button>
+        <button type="button" id="open-full-diag-btn" class="btn btn-ghost btn-sm">查看完整诊断</button>
+      </div>
+    `;
+    $("#fill-override-btn").addEventListener("click", () => {
+      state.prefill = { kind: "override", app_id: appid, game_name: st?.name || vn?.title || "" };
+      setSubmitKind("override");
+    });
+    $("#open-full-diag-btn").addEventListener("click", () => {
+      switchTab("logic");
+      $("#diag-appid").value = appid;
+      runDiagnostic(appid);
+    });
+  } catch (e) {
+    box.innerHTML = `<div class="muted">查询失败: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderMyPrs() {
+  const el = $("#my-prs-list");
+  if (!state.user) {
+    el.innerHTML = `<div class="empty-hint">登录后可查看您的提交记录</div>`;
+    return;
+  }
+  if (!state.myPrs.length) {
+    el.innerHTML = `<div class="empty-hint">暂无提交记录</div>`;
+    return;
+  }
+  const stBadge = {
+    open: `<span class="badge badge-warn">审核中</span>`,
+    merged: `<span class="badge badge-ok">已采纳</span>`,
+    closed: `<span class="badge badge-danger">已关闭</span>`,
+  };
+  el.innerHTML = state.myPrs
+    .map(
+      (p) => `
+    <div class="pr-mini-item">
+      <div class="entry-head">
+        <a href="${esc(p.html_url)}" target="_blank" rel="noopener"><strong>#${p.number} ${esc(p.title)}</strong></a>
+        ${stBadge[p.state] || ""}
+      </div>
+      ${p.summary ? `<div class="muted">${esc(p.summary)}</div>` : ""}
+    </div>`
+    )
+    .join("");
+}
+
+function renderContributors() {
+  const el = $("#contributors-list");
+  if (!state.contributors.length) {
+    el.innerHTML = `<div class="empty-hint">暂无已采纳的社区贡献记录，欢迎成为第一位贡献者！</div>`;
+    return;
+  }
+  el.innerHTML = state.contributors
+    .map((c, idx) => {
+      const rankCls = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+      const bd = c.breakdown || {};
+      const chips = [
+        bd.series ? `系列 ×${bd.series}` : "",
+        bd.studios ? `厂商 ×${bd.studios}` : "",
+        bd.subsidiary ? `母子公司 ×${bd.subsidiary}` : "",
+        bd.override ? `AppID纠偏 ×${bd.override}` : "",
+        bd.blocklist ? `黑名单 ×${bd.blocklist}` : "",
+      ].filter(Boolean);
+      return `
+      <div class="contrib-row">
+        <div class="contrib-left">
+          <div class="rank-pill ${rankCls}">#${idx + 1}</div>
+          <div>
+            <div class="entry-title">${esc(c.display_name || "Steam 玩家")}</div>
+            <div class="chip-row" style="margin-top:4px;">
+              ${chips.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="chip-row" style="align-items:center;">
+          <span class="badge badge-ok">已采纳 ${Number(c.accepted_count || 0)} 次</span>
+          ${c.github_url ? `<a href="${esc(c.github_url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">GitHub</a>` : ""}
+          ${c.steam_url && c.show_steam !== false ? `<a href="${esc(c.steam_url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Steam</a>` : ""}
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+async function loadAdminPrs() {
+  const el = $("#admin-prs-list");
+  el.innerHTML = `<div class="empty-hint">加载待审核队列...</div>`;
+  try {
+    const res = await fetch("/api/admin/prs");
+    const data = await res.json();
+    if (!res.ok) {
+      el.innerHTML = `<div class="empty-hint">${esc(data.error || "加载失败")}</div>`;
+      return;
+    }
+    state.adminPrs = data.prs || [];
+    $("#admin-badge").textContent = state.adminPrs.length;
+    if (!state.adminPrs.length) {
+      el.innerHTML = `<div class="empty-hint">当前没有待审核的社区提交</div>`;
+      return;
+    }
+    el.innerHTML = state.adminPrs
+      .map((pr) => {
+        const c = pr.contrib || {};
+        return `
+        <div class="pr-card" id="admin-pr-${pr.number}">
+          <div class="entry-head">
+            <div>
+              <div class="entry-title">#${pr.number} ${esc(pr.title)}</div>
+              <div class="muted" style="margin-top:2px;">
+                提交者：${esc(c.display_name || "GitHub PR")}
+                ${c.steam_url ? `· <a href="${esc(c.steam_url)}" target="_blank" rel="noopener">Steam</a>` : ""}
+                ${c.github_url ? `· <a href="${esc(c.github_url)}" target="_blank" rel="noopener">GitHub</a>` : ""}
+                · <a href="${esc(pr.html_url)}" target="_blank" rel="noopener">查看 GitHub Diff</a>
+              </div>
+            </div>
+            <span class="badge badge-blue">${esc(c.kind || "PR")}</span>
+          </div>
+          ${c.summary ? `<div>${esc(c.summary)}</div>` : ""}
+          ${c.note ? `<div class="muted">说明：${esc(c.note)}</div>` : ""}
+          ${c.preview ? `<pre class="pr-preview">${esc(JSON.stringify(c.preview, null, 2))}</pre>` : ""}
+          <div class="form-actions">
+            <button type="button" class="btn btn-ok btn-sm" data-review="approve" data-pr="${pr.number}" data-ref="${esc(pr.head_ref)}">通过并合并</button>
+            <button type="button" class="btn btn-danger btn-sm" data-review="reject" data-pr="${pr.number}" data-ref="${esc(pr.head_ref)}">驳回</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+
+    el.querySelectorAll("[data-review]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const action = btn.dataset.review;
+        const prNumber = Number(btn.dataset.pr);
+        const headRef = btn.dataset.ref;
+        let reason = "";
+        if (action === "reject") {
+          reason = prompt("请输入驳回原因（可选，将留言至 PR）：") || "";
+        }
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/admin/review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pr_number: prNumber, action, head_ref: headRef, reason }),
+          });
+          const out = await res.json();
+          if (!res.ok) {
+            showToast(out.error || "操作失败", true);
+            btn.disabled = false;
+          } else {
+            showToast(out.message);
+            loadAdminPrs();
+          }
+        } catch (e) {
+          showToast(`请求失败: ${e.message}`, true);
+          btn.disabled = false;
+        }
+      });
+    });
+  } catch (e) {
+    el.innerHTML = `<div class="empty-hint">加载失败: ${esc(e.message)}</div>`;
+  }
+}
+
+function initEvents() {
+  $("#brand-home").addEventListener("click", (e) => {
+    e.preventDefault();
+    switchTab("browse");
+  });
+  $$(".nav-tab").forEach((b) =>
+    b.addEventListener("click", () => switchTab(b.dataset.tab))
+  );
+  $$("[data-jump]").forEach((el) =>
+    el.addEventListener("click", () => jumpTo(el.dataset.jump))
+  );
+  $$("#browse-subtabs .subtab").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.browseSub = b.dataset.sub;
+      state.browseFilter = "all";
+      $$("#browse-subtabs .subtab").forEach((x) => x.classList.toggle("active", x === b));
+      renderBrowseFilters();
+      renderBrowse();
+    })
+  );
+  $("#browse-search").addEventListener("input", renderBrowse);
+  $$("#submit-kind-tabs .subtab").forEach((b) =>
+    b.addEventListener("click", () => setSubmitKind(b.dataset.kind))
+  );
+  $("#submit-form").addEventListener("submit", handleSubmit);
+  $("#reset-form-btn").addEventListener("click", () => {
+    renderSubmitFields();
+    $("#contrib-note").value = "";
+  });
+  $("#lookup-btn").addEventListener("click", handleLookup);
+  $("#lookup-appid").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleLookup();
+    }
+  });
+  $("#diag-run-btn").addEventListener("click", () => runDiagnostic());
+  $("#diag-appid").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      runDiagnostic();
+    }
+  });
+  $$("[data-sample-appid]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      $("#diag-appid").value = btn.dataset.sampleAppid;
+      runDiagnostic(btn.dataset.sampleAppid);
+    })
+  );
+  $("#refresh-admin-btn").addEventListener("click", loadAdminPrs);
+
+  // Drawer controls
+  $("#drawer-close-btn").addEventListener("click", closeDetailDrawer);
+  $("#drawer-backdrop").addEventListener("click", closeDetailDrawer);
+  $("#drawer-back-btn").addEventListener("click", () => {
+    if (state.drawerStack.length > 1) {
+      state.drawerStack.pop();
+      renderDetailDrawer();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.drawerStack.length > 0) {
+      closeDetailDrawer();
+    }
+  });
+
+  if (new URLSearchParams(location.search).get("auth_error")) {
+    showToast("Steam 登录验证失败，请重试", true);
+    history.replaceState({}, "", "/");
+  }
+}
+
+initEvents();
+renderSubmitFields();
+loadPublicData();
+loadSession();

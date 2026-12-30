@@ -1,0 +1,11 @@
+{
+  "name": "steamfolio-catalog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Community-maintained series, studio & AppID override catalog and Cloudflare Pages portal for SteamFolio",
+  "scripts": {
+    "validate": "python3 scripts/validate.py",
+    "build": "python3 scripts/validate.py && python3 scripts/build_catalog.py",
+    "dev": "npx wrangler pages dev public"
+  }
+}

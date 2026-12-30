@@ -1,0 +1,1583 @@
+[
+  {
+    "id": "valve",
+    "name": "Valve",
+    "pattern": "(?i)^valve\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "fromsoftware",
+    "name": "FromSoftware",
+    "pattern": "(?i)from\\s*software",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "capcom",
+    "name": "Capcom / 卡普空",
+    "pattern": "(?i)\\bcapcom\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "paradox",
+    "name": "Paradox / P社",
+    "pattern": "(?i)\\bparadox\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "square_enix",
+    "name": "Square Enix",
+    "pattern": "(?i)\\bsquare\\s*enix\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "sega",
+    "name": "SEGA / 世嘉",
+    "pattern": "(?i)\\bsega\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "atlus",
+    "name": "ATLUS",
+    "pattern": "(?i)\\batlus\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "ubisoft",
+    "name": "Ubisoft / 育碧",
+    "pattern": "(?i)\\bubisoft\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "bandai_namco",
+    "name": "Bandai Namco / 万代南梦宫",
+    "pattern": "(?i)\\bbandai\\s*namco\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "koei_tecmo",
+    "name": "Koei Tecmo / 光荣特库摩",
+    "pattern": "(?i)\\bkoei\\s*tecmo\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "devolver_digital",
+    "name": "Devolver Digital",
+    "pattern": "(?i)\\bdevolver\\s*digital\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "supergiant_games",
+    "name": "Supergiant Games",
+    "pattern": "(?i)\\bsupergiant\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "klei_entertainment",
+    "name": "Klei Entertainment",
+    "pattern": "(?i)\\bklei\\s*entertainment\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "larian_studios",
+    "name": "Larian Studios",
+    "pattern": "(?i)\\blarian\\s*studios\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "cd_projekt_red",
+    "name": "CD Projekt Red",
+    "pattern": "(?i)\\bcd\\s*projekt\\s*red\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "bethesda",
+    "name": "Bethesda / B社",
+    "pattern": "(?i)\\bbethesda\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "rockstar_games",
+    "name": "Rockstar Games",
+    "pattern": "(?i)\\brockstar\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian / 黑曜石",
+    "pattern": "(?i)\\bobsidian\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "arkane_studios",
+    "name": "Arkane Studios",
+    "pattern": "(?i)\\barkane\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "nihon_falcom",
+    "name": "Nihon Falcom",
+    "pattern": "(?i)\\b(nihon\\s*)?falcom\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "spike_chunsoft",
+    "name": "Spike Chunsoft",
+    "pattern": "(?i)\\bspike\\s*chunsoft\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "annapurna_interactive",
+    "name": "Annapurna Interactive",
+    "pattern": "(?i)\\bannapurna\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "sony_playstation",
+    "name": "Sony PlayStation / 索尼",
+    "pattern": "(?i)\\bplaystation\\b|\\bsony\\s*(?:interactive|computer|online)\\s*entertainment\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "xbox",
+    "name": "Xbox / 微软",
+    "pattern": "(?i)\\bxbox\\s*game\\s*studios\\b|\\bmicrosoft\\s*(?:game\\s*)?studios\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "ea",
+    "name": "EA",
+    "pattern": "(?i)\\belectronic\\s*arts\\b|^ea\\s+(?:sports|games|originals|motive)\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "2k",
+    "name": "2K",
+    "pattern": "(?i)\\b2k\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "firaxis_games",
+    "name": "Firaxis Games",
+    "pattern": "(?i)\\bfiraxis\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "hangar_13",
+    "name": "Hangar 13",
+    "pattern": "(?i)\\bhangar\\s*13\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "visual_concepts",
+    "name": "Visual Concepts",
+    "pattern": "(?i)\\bvisual\\s*concepts\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "irrational_games",
+    "name": "Irrational Games",
+    "pattern": "(?i)\\birrational\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "activision",
+    "name": "Activision / 动视",
+    "pattern": "(?i)\\bactivision\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "warner_bros",
+    "name": "Warner Bros. / 华纳",
+    "pattern": "(?i)\\bwarner\\s*bros\\.?\\b|\\bwb\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "konami",
+    "name": "Konami / 科乐美",
+    "pattern": "(?i)\\bkonami\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "team17",
+    "name": "Team17",
+    "pattern": "(?i)\\bteam17\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "hooded_horse",
+    "name": "Hooded Horse",
+    "pattern": "(?i)\\bhooded\\s*horse\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "chucklefish",
+    "name": "Chucklefish",
+    "pattern": "(?i)\\bchucklefish\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "raw_fury",
+    "name": "Raw Fury",
+    "pattern": "(?i)\\braw\\s*fury\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "focus_entertainment",
+    "name": "Focus Entertainment",
+    "pattern": "(?i)\\bfocus\\s*(entertainment|home)\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "thq_nordic",
+    "name": "THQ Nordic",
+    "pattern": "(?i)\\bthq\\s*nordic\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "creative_assembly",
+    "name": "Creative Assembly",
+    "pattern": "(?i)\\bcreative\\s*assembly\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "id_software",
+    "name": "id Software",
+    "pattern": "(?i)\\bid\\s*software\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "kojima_productions",
+    "name": "Kojima Productions",
+    "pattern": "(?i)\\bkojima\\s*productions\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "remedy",
+    "name": "Remedy",
+    "pattern": "(?i)\\bremedy\\s*entertainment\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "gamera_games",
+    "name": "Gamera Games",
+    "pattern": "(?i)\\bgamera\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "505_games",
+    "name": "505 Games",
+    "pattern": "(?i)\\b505\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "coffee_stain",
+    "name": "Coffee Stain",
+    "pattern": "(?i)\\bcoffee\\s*stain\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "io_interactive",
+    "name": "IO Interactive",
+    "pattern": "(?i)\\bio[\\s\\-]*interactive\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "entry",
+    "name": "大宇资讯 / Softstar",
+    "pattern": "(?i)\\bsoftstar\\b|软星科技|軟星科技|大宇资讯|大宇資訊",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "domo",
+    "name": "DOMO",
+    "pattern": "(?i)\\bdomo\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "tt_games",
+    "name": "TT Games / Traveller's Tales",
+    "pattern": "(?i)\\btraveller'?s\\s+tales\\b|\\btt\\s+(games|fusion|odyssey)\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "feral_interactive",
+    "name": "Feral Interactive",
+    "pattern": "(?i)\\bferal\\s+interactive\\b",
+    "aliases": [],
+    "category": "port",
+    "curated": false
+  },
+  {
+    "id": "aspyr",
+    "name": "Aspyr",
+    "pattern": "(?i)\\baspyr\\b",
+    "aliases": [],
+    "category": "port",
+    "curated": false
+  },
+  {
+    "id": "dice",
+    "name": "DICE",
+    "pattern": "(?i)\\b(?:ea\\s+)?dice\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "bioware",
+    "name": "BioWare",
+    "pattern": "(?i)\\bbioware\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "respawn_entertainment",
+    "name": "Respawn Entertainment",
+    "pattern": "(?i)\\brespawn\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "maxis",
+    "name": "Maxis",
+    "pattern": "(?i)\\bmaxis\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "popcap",
+    "name": "PopCap",
+    "pattern": "(?i)\\bpopcap\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "machinegames",
+    "name": "MachineGames",
+    "pattern": "(?i)\\bmachinegames\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "tango_gameworks",
+    "name": "Tango Gameworks",
+    "pattern": "(?i)\\btango\\s*gameworks\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "infinity_ward",
+    "name": "Infinity Ward",
+    "pattern": "(?i)\\binfinity\\s*ward\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "treyarch",
+    "name": "Treyarch",
+    "pattern": "(?i)\\btreyarch\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "sledgehammer_games",
+    "name": "Sledgehammer Games",
+    "pattern": "(?i)\\bsledgehammer\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "raven_software",
+    "name": "Raven Software",
+    "pattern": "(?i)\\braven\\s*software\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "rgg_studio",
+    "name": "RGG Studio",
+    "pattern": "(?i)\\b(?:ryu\\s+ga\\s+gotoku|rgg)\\s+studio\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "naughty_dog",
+    "name": "Naughty Dog",
+    "pattern": "(?i)\\bnaughty\\s*dog\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "insomniac_games",
+    "name": "Insomniac Games",
+    "pattern": "(?i)\\binsomniac\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "santa_monica_studio",
+    "name": "Santa Monica Studio",
+    "pattern": "(?i)\\bsanta\\s*monica\\s*studio\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "guerrilla_games",
+    "name": "Guerrilla Games",
+    "pattern": "(?i)\\bguerrilla(?:\\s+games)?\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "sucker_punch",
+    "name": "Sucker Punch",
+    "pattern": "(?i)\\bsucker\\s*punch\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "bend_studio",
+    "name": "Bend Studio",
+    "pattern": "(?i)\\bbend\\s*studio\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "housemarque",
+    "name": "Housemarque",
+    "pattern": "(?i)\\bhousemarque\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "nixxes_software",
+    "name": "Nixxes Software",
+    "pattern": "(?i)\\bnixxes\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "polyphony_digital",
+    "name": "Polyphony Digital",
+    "pattern": "(?i)\\bpolyphony\\s*digital\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "bluepoint_games",
+    "name": "Bluepoint Games",
+    "pattern": "(?i)\\bbluepoint\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "playground_games",
+    "name": "Playground Games",
+    "pattern": "(?i)\\bplayground\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "turn_10",
+    "name": "Turn 10",
+    "pattern": "(?i)\\bturn\\s*10\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "ninja_theory",
+    "name": "Ninja Theory",
+    "pattern": "(?i)\\bninja\\s*theory\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "undead_labs",
+    "name": "Undead Labs",
+    "pattern": "(?i)\\bundead\\s*labs\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "compulsion_games",
+    "name": "Compulsion Games",
+    "pattern": "(?i)\\bcompulsion\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "343_industries",
+    "name": "343 Industries",
+    "pattern": "(?i)\\b(?:343\\s*industries|halo\\s*studios)\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "the_coalition",
+    "name": "The Coalition",
+    "pattern": "(?i)\\bthe\\s*coalition\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "mojang_studios",
+    "name": "Mojang Studios",
+    "pattern": "(?i)\\bmojang\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "rocksteady",
+    "name": "Rocksteady",
+    "pattern": "(?i)\\brocksteady\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "netherrealm",
+    "name": "NetherRealm",
+    "pattern": "(?i)\\bnetherrealm\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "monolith_productions",
+    "name": "Monolith Productions",
+    "pattern": "(?i)\\bmonolith\\s*productions\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "gearbox_software",
+    "name": "Gearbox Software",
+    "pattern": "(?i)\\bgearbox\\s*software\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "codemasters",
+    "name": "Codemasters",
+    "pattern": "(?i)\\bcodemasters\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "humble_games",
+    "name": "Humble Games",
+    "pattern": "(?i)\\bhumble\\s*games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "curve_games",
+    "name": "Curve Games",
+    "pattern": "(?i)\\bcurve\\s*(games|digital)\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "nacon",
+    "name": "Nacon",
+    "pattern": "(?i)\\bnacon\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "kalypso_media",
+    "name": "Kalypso Media",
+    "pattern": "(?i)\\bkalypso\\s*media\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "tinybuild",
+    "name": "tinyBuild",
+    "pattern": "(?i)\\btinybuild\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "blizzard_entertainment",
+    "name": "Blizzard Entertainment",
+    "pattern": "(?i)\\bblizzard\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "deep_silver",
+    "name": "Deep Silver",
+    "pattern": "(?i)\\bdeep\\s+silver\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "rebellion",
+    "name": "Rebellion",
+    "pattern": "(?i)\\brebellion\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "techland",
+    "name": "Techland",
+    "pattern": "(?i)\\btechland\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "crytek",
+    "name": "Crytek",
+    "pattern": "(?i)\\bcrytek\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "gsc_game_world",
+    "name": "GSC Game World",
+    "pattern": "(?i)\\bgsc\\s+game\\s+world\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "4a_games",
+    "name": "4A Games",
+    "pattern": "(?i)\\b4a\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "bohemia_interactive",
+    "name": "Bohemia Interactive",
+    "pattern": "(?i)\\bbohemia\\s+interactive\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "frontier_developments",
+    "name": "Frontier Developments",
+    "pattern": "(?i)\\bfrontier\\s+developments\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "relic_entertainment",
+    "name": "Relic Entertainment",
+    "pattern": "(?i)\\brelic\\s+entertainment\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "double_fine",
+    "name": "Double Fine",
+    "pattern": "(?i)\\bdouble\\s+fine\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "inxile",
+    "name": "inXile",
+    "pattern": "(?i)\\binxile\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "nightdive_studios",
+    "name": "Nightdive Studios",
+    "pattern": "(?i)\\bnightdive\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "piranha_bytes",
+    "name": "Piranha Bytes",
+    "pattern": "(?i)\\bpiranha\\s+bytes\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "flying_wild_hog",
+    "name": "Flying Wild Hog",
+    "pattern": "(?i)\\bflying\\s+wild\\s+hog\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "supermassive_games",
+    "name": "Supermassive Games",
+    "pattern": "(?i)\\bsupermassive\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "don_t_nod",
+    "name": "DON'T NOD",
+    "pattern": "(?i)\\bdontnod\\b|\\bdon'?t\\s+nod\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "telltale",
+    "name": "Telltale",
+    "pattern": "(?i)\\btelltale\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "saber_interactive",
+    "name": "Saber Interactive",
+    "pattern": "(?i)\\bsaber\\s+interactive\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "tripwire_interactive",
+    "name": "Tripwire Interactive",
+    "pattern": "(?i)\\btripwire\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "crystal_dynamics",
+    "name": "Crystal Dynamics",
+    "pattern": "(?i)\\bcrystal\\s+dynamics\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "eidos_montr_al",
+    "name": "Eidos-Montréal",
+    "pattern": "(?i)\\beidos[\\s\\-]*montr[eé]al\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "beamdog",
+    "name": "Beamdog",
+    "pattern": "(?i)\\bbeamdog\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "dovetail_games",
+    "name": "Dovetail Games",
+    "pattern": "(?i)\\bdovetail\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "stardock",
+    "name": "Stardock",
+    "pattern": "(?i)\\bstardock\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "microids",
+    "name": "Microids",
+    "pattern": "(?i)\\bmicroids\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "daedalic_entertainment",
+    "name": "Daedalic Entertainment",
+    "pattern": "(?i)\\bdaedalic\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "dotemu",
+    "name": "Dotemu",
+    "pattern": "(?i)\\bdotemu\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "private_division",
+    "name": "Private Division",
+    "pattern": "(?i)\\bprivate\\s+division\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "astragon",
+    "name": "astragon",
+    "pattern": "(?i)\\bastragon\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "11_bit_studios",
+    "name": "11 bit studios",
+    "pattern": "(?i)\\b11\\s*bit\\s*studios\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "frictional_games",
+    "name": "Frictional Games",
+    "pattern": "(?i)\\bfrictional\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "frozenbyte",
+    "name": "Frozenbyte",
+    "pattern": "(?i)\\bfrozenbyte\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "firefly_studios",
+    "name": "Firefly Studios",
+    "pattern": "(?i)\\bfirefly\\s+studios\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "avalanche_studios",
+    "name": "Avalanche Studios",
+    "pattern": "(?i)\\bavalanche\\s+studios\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "red_barrels",
+    "name": "Red Barrels",
+    "pattern": "(?i)\\bred\\s+barrels\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "wargaming",
+    "name": "Wargaming",
+    "pattern": "(?i)\\bwargaming\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "arc_system_works",
+    "name": "Arc System Works",
+    "pattern": "(?i)\\barc\\s+system\\s+works\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "snk",
+    "name": "SNK",
+    "pattern": "(?i)\\bsnk\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "kairosoft",
+    "name": "Kairosoft / 开罗",
+    "pattern": "(?i)\\bkairosoft\\b|开罗|開羅",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "marvelous",
+    "name": "Marvelous",
+    "pattern": "(?i)\\bmarvelous\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "nis_america",
+    "name": "NIS America / 日本一",
+    "pattern": "(?i)\\bnis\\s+america\\b|nippon\\s+ichi",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "idea_factory",
+    "name": "Idea Factory / Compile Heart",
+    "pattern": "(?i)\\bidea\\s+factory\\b|\\bcompile\\s+heart\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "playism",
+    "name": "PLAYISM",
+    "pattern": "(?i)\\bplayism\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "key",
+    "name": "Key / VisualArts",
+    "pattern": "(?i)\\bvisualarts/key\\b|\\bvisual\\s*arts\\b.*\\bkey\\b|\\bkey\\b.*visual\\s*arts",
+    "aliases": [],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "entry_2",
+    "name": "方块游戏 / CubeGame",
+    "pattern": "(?i)方块游戏|方塊遊戲|\\bcubegame\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "entry_3",
+    "name": "帕斯亚科技 / Pathea",
+    "pattern": "(?i)\\bpathea\\b|帕斯亚|帕斯亞",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "entry_4",
+    "name": "心动 / XD",
+    "pattern": "(?i)\\bxd\\s+network\\b|\\bx\\.d\\.\\s*network\\b|心动网络|心動網絡",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "entry_5",
+    "name": "烛龙 / Aurogon",
+    "pattern": "(?i)\\baurogon\\b|烛龙|燭龍",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "indieark",
+    "name": "IndieArk",
+    "pattern": "(?i)\\bindieark\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "2p_games",
+    "name": "2P Games",
+    "pattern": "(?i)\\b2p\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "astrolabe_games",
+    "name": "Astrolabe Games",
+    "pattern": "(?i)\\bastrolabe\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "spiral_up_games",
+    "name": "Spiral Up Games",
+    "pattern": "(?i)\\bspiral\\s+up\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "gamirror_games",
+    "name": "Gamirror Games",
+    "pattern": "(?i)\\bgamirror\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "rusty_lake",
+    "name": "Rusty Lake / 绣湖",
+    "pattern": "(?i)\\brusty\\s+lake\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "zachtronics",
+    "name": "Zachtronics",
+    "pattern": "(?i)\\bzachtronics\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "amanita_design",
+    "name": "Amanita Design",
+    "pattern": "(?i)\\bamanita\\s+design\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "jackbox_games",
+    "name": "Jackbox Games",
+    "pattern": "(?i)\\bjackbox\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "edmund_mcmillen",
+    "name": "Edmund McMillen",
+    "pattern": "(?i)\\bedmund\\s+mcmillen\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "landfall",
+    "name": "Landfall",
+    "pattern": "(?i)\\blandfall\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "artifex_mundi",
+    "name": "Artifex Mundi",
+    "pattern": "(?i)\\bartifex\\s+mundi\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "new_blood_interactive",
+    "name": "New Blood Interactive",
+    "pattern": "(?i)\\bnew\\s+blood\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "fellow_traveller",
+    "name": "Fellow Traveller",
+    "pattern": "(?i)\\bfellow\\s+traveller\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "kepler_interactive",
+    "name": "Kepler Interactive",
+    "pattern": "(?i)\\bkepler\\s+interactive\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "no_more_robots",
+    "name": "No More Robots",
+    "pattern": "(?i)\\bno\\s+more\\s+robots\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "finji",
+    "name": "Finji",
+    "pattern": "(?i)\\bfinji\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "playstack",
+    "name": "Playstack",
+    "pattern": "(?i)\\bplaystack\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "good_shepherd",
+    "name": "Good Shepherd",
+    "pattern": "(?i)\\bgood\\s+shepherd\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "armor_games",
+    "name": "Armor Games",
+    "pattern": "(?i)\\barmor\\s+games\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "motion_twin",
+    "name": "Motion Twin",
+    "pattern": "(?i)\\bmotion\\s+twin\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "re_logic",
+    "name": "Re-Logic",
+    "pattern": "(?i)\\bre[\\s\\-]*logic\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "concernedape",
+    "name": "ConcernedApe",
+    "pattern": "(?i)\\bconcernedape\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "team_cherry",
+    "name": "Team Cherry",
+    "pattern": "(?i)\\bteam\\s+cherry\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "wube_software",
+    "name": "Wube Software",
+    "pattern": "(?i)\\bwube\\s+software\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "ghost_ship_games",
+    "name": "Ghost Ship Games",
+    "pattern": "(?i)\\bghost\\s+ship\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "iron_gate",
+    "name": "Iron Gate",
+    "pattern": "(?i)\\biron\\s+gate\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "mega_crit",
+    "name": "Mega Crit",
+    "pattern": "(?i)\\bmega\\s+crit\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "mimimi_games",
+    "name": "Mimimi Games",
+    "pattern": "(?i)\\bmimimi\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "the_game_kitchen",
+    "name": "The Game Kitchen",
+    "pattern": "(?i)\\bthe\\s+game\\s+kitchen\\b",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "cotton_game",
+    "name": "Cotton Game / 胖布丁",
+    "pattern": "(?i)\\bcotton\\s*game\\b|胖布丁",
+    "aliases": [],
+    "category": "studio",
+    "curated": true
+  },
+  {
+    "id": "yuzusoft",
+    "name": "Yuzusoft / 柚子社",
+    "pattern": "(?i)\\byuzusoft\\b|柚子社",
+    "aliases": [
+      "Yuzusoft",
+      "YUZUSOFT",
+      "Yuzusoft SOUR",
+      "柚子社"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "frontwing",
+    "name": "Frontwing",
+    "pattern": "(?i)\\bfrontwing\\b",
+    "aliases": [
+      "Frontwing"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "nekonyan",
+    "name": "NekoNyan",
+    "pattern": "(?i)\\bnekonyan\\b",
+    "aliases": [
+      "NekoNyan"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "hikari_field",
+    "name": "HIKARI FIELD",
+    "pattern": "(?i)\\bhikari\\s+field\\b",
+    "aliases": [
+      "HIKARI FIELD"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "sekai_project",
+    "name": "Sekai Project",
+    "pattern": "(?i)\\bsekai\\s+project\\b",
+    "aliases": [
+      "Sekai Project"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "shiravune",
+    "name": "Shiravune / 白舟",
+    "pattern": "(?i)\\bshiravune\\b|白舟",
+    "aliases": [
+      "Shiravune",
+      "白舟"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "mages_5pb",
+    "name": "MAGES. / 5pb.",
+    "pattern": "(?i)\\bmages\\.?\\b|\\b5pb\\.?\\b",
+    "aliases": [
+      "MAGES.",
+      "5pb."
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "type_moon",
+    "name": "TYPE-MOON",
+    "pattern": "(?i)\\btype[\\s\\-]*moon\\b",
+    "aliases": [
+      "TYPE-MOON"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "07th_expansion",
+    "name": "07th Expansion",
+    "pattern": "(?i)\\b07th\\s+expansion\\b",
+    "aliases": [
+      "07th Expansion"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "neko_works",
+    "name": "NEKO WORKs",
+    "pattern": "(?i)\\bneko\\s*works\\b",
+    "aliases": [
+      "NEKO WORKs"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "nitroplus",
+    "name": "Nitroplus",
+    "pattern": "(?i)\\bnitroplus\\b",
+    "aliases": [
+      "Nitroplus"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "alicesoft",
+    "name": "AliceSoft",
+    "pattern": "(?i)\\balicesoft\\b",
+    "aliases": [
+      "AliceSoft"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "aquaplus",
+    "name": "AQUAPLUS / Leaf",
+    "pattern": "(?i)\\baquaplus\\b",
+    "aliases": [
+      "AQUAPLUS"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "purple_software",
+    "name": "Purple Software",
+    "pattern": "(?i)\\bpurple\\s+software\\b",
+    "aliases": [
+      "Purple Software"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "smee",
+    "name": "SMEE",
+    "pattern": "(?i)\\bsmee\\b",
+    "aliases": [
+      "SMEE"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "hooksoft",
+    "name": "HOOKSOFT",
+    "pattern": "(?i)\\bhooksoft\\b",
+    "aliases": [
+      "HOOKSOFT"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "asa_project",
+    "name": "ASa Project",
+    "pattern": "(?i)\\basa\\s+project\\b",
+    "aliases": [
+      "ASa Project"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "innocent_grey",
+    "name": "Innocent Grey",
+    "pattern": "(?i)\\binnocent\\s+grey\\b",
+    "aliases": [
+      "Innocent Grey"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "favorite",
+    "name": "FAVORITE",
+    "pattern": "(?i)\\bfavorite\\b",
+    "aliases": [
+      "FAVORITE"
+    ],
+    "category": "vn",
+    "curated": true
+  },
+  {
+    "id": "sprite",
+    "name": "sprite",
+    "pattern": "(?i)^sprite$",
+    "aliases": [
+      "sprite"
+    ],
+    "category": "vn",
+    "curated": true
+  }
+]
