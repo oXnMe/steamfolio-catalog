@@ -8,7 +8,12 @@
       "capcom"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "生化危机 / Resident Evil",
+      "zh_tw": "惡靈古堡 / Resident Evil",
+      "en": "Resident Evil"
+    }
   },
   {
     "id": "final_fantasy",
@@ -21,7 +26,12 @@
       "square"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "最终幻想 / Final Fantasy",
+      "zh_tw": "Final Fantasy / 最終幻想",
+      "en": "Final Fantasy"
+    }
   },
   {
     "id": "dark_souls",
@@ -34,7 +44,12 @@
       "namco"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "黑暗之魂 / Dark Souls",
+      "zh_tw": "黑暗靈魂 / Dark Souls",
+      "en": "Dark Souls"
+    }
   },
   {
     "id": "elden_ring",
@@ -46,7 +61,12 @@
       "bandai namco"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "艾尔登法环 / Elden Ring",
+      "zh_tw": "艾爾登法環 / Elden Ring",
+      "en": "Elden Ring"
+    }
   },
   {
     "id": "like_a_dragon",
@@ -58,7 +78,12 @@
       "ryu ga gotoku"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "如龙 / Like a Dragon",
+      "zh_tw": "人中之龍 / Like a Dragon",
+      "en": "Like a Dragon / Yakuza"
+    }
   },
   {
     "id": "persona",
@@ -71,19 +96,35 @@
       "p-studio"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "女神异闻录 / Persona",
+      "zh_tw": "女神異聞錄 / Persona",
+      "en": "Persona"
+    }
   },
   {
     "id": "smt",
     "name": "真·女神转生 / SMT",
-    "pattern": "(?i)\\bshin\\s*megami\\s*tensei\\b|真[·・\\s]?女神转生",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Shin Megami Tensei",
+      "真·女神转生",
+      "真・女神转生",
+      "真女神转生",
+      "真·女神轉生"
+    ],
     "studios": [
       "atlus",
       "sega"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "真·女神转生 / SMT",
+      "zh_tw": "真·女神轉生 / SMT",
+      "en": "Shin Megami Tensei"
+    }
   },
   {
     "id": "entry",
@@ -100,7 +141,12 @@
       "ph3"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "英雄传说 / 轨迹系列",
+      "zh_tw": "英雄傳說 / 軌跡系列",
+      "en": "The Legend of Heroes / Trails"
+    }
   },
   {
     "id": "ys",
@@ -116,20 +162,35 @@
       "dotemu"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "伊苏 / Ys",
+      "zh_tw": "伊蘇 / Ys",
+      "en": "Ys"
+    }
   },
   {
     "id": "civilization",
     "name": "文明 / Civilization",
-    "pattern": "(?i)\\bcivilization\\b|席德[·・]梅尔的文明|^文明\\s*[IVX\\d]",
-    "aliases": [],
+    "pattern": "(?i)^文明(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Civilization",
+      "席德·梅尔的文明",
+      "席德・梅尔的文明",
+      "席德梅尔的文明"
+    ],
     "studios": [
       "firaxis",
       "2k",
       "aspyr"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "文明 / Civilization",
+      "zh_tw": "文明帝國 / Civilization",
+      "en": "Civilization"
+    }
   },
   {
     "id": "total_war",
@@ -142,18 +203,33 @@
       "feral interactive"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "全面战争 / Total War",
+      "zh_tw": "全軍破敵 / Total War",
+      "en": "Total War"
+    }
   },
   {
     "id": "assassin_s_creed",
     "name": "刺客信条 / Assassin's Creed",
-    "pattern": "(?i)\\bassassin'?s\\s*creed\\b|刺客信条",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Assassin's Creed",
+      "Assassins Creed",
+      "刺客信条",
+      "刺客教條"
+    ],
     "studios": [
       "ubisoft"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "刺客信条 / Assassin's Creed",
+      "zh_tw": "刺客教條 / Assassin's Creed",
+      "en": "Assassin's Creed"
+    }
   },
   {
     "id": "gta",
@@ -164,7 +240,12 @@
       "rockstar"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "侠盗猎车手 / GTA",
+      "zh_tw": "俠盜獵車手 / GTA",
+      "en": "Grand Theft Auto"
+    }
   },
   {
     "id": "elder_scrolls",
@@ -176,7 +257,12 @@
       "zenimax"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "上古卷轴 / Elder Scrolls",
+      "zh_tw": "上古卷軸 / Elder Scrolls",
+      "en": "The Elder Scrolls"
+    }
   },
   {
     "id": "fallout",
@@ -191,7 +277,12 @@
       "behaviour"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "辐射 / Fallout",
+      "zh_tw": "異塵餘生 / Fallout",
+      "en": "Fallout"
+    }
   },
   {
     "id": "monster_hunter",
@@ -202,7 +293,12 @@
       "capcom"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "怪物猎人 / Monster Hunter",
+      "zh_tw": "魔物獵人 / Monster Hunter",
+      "en": "Monster Hunter"
+    }
   },
   {
     "id": "atelier",
@@ -214,7 +310,12 @@
       "gust"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "炼金工房 / Atelier",
+      "zh_tw": "鍊金工房 / Atelier",
+      "en": "Atelier"
+    }
   },
   {
     "id": "tomb_raider",
@@ -230,7 +331,12 @@
       "amazon"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "古墓丽影 / Tomb Raider",
+      "zh_tw": "古墓奇兵 / Tomb Raider",
+      "en": "Tomb Raider"
+    }
   },
   {
     "id": "doom",
@@ -244,26 +350,47 @@
       "nerve"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "毁灭战士 / DOOM",
+      "zh_tw": "毀滅戰士 / DOOM",
+      "en": "DOOM"
+    }
   },
   {
     "id": "half_life",
     "name": "半衰期 / Half-Life",
-    "pattern": "(?i)\\bhalf[\\s\\-]*life\\b|半衰期|半条命|戰慄時空|战栗时空",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Half-Life",
+      "Half Life",
+      "半衰期",
+      "半条命",
+      "戰慄時空"
+    ],
     "studios": [
       "valve",
       "gearbox",
       "crowbar collective"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "半衰期 / Half-Life",
+      "zh_tw": "戰慄時空 / Half-Life",
+      "en": "Half-Life"
+    }
   },
   {
     "id": "f_e_a_r",
     "name": "极度恐慌 / F.E.A.R.",
-    "pattern": "(?i)\\bf\\.e\\.a\\.r\\.?\\b|极度恐慌|極度恐慌|戰慄突擊|战栗突击",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "F.E.A.R.",
+      "F.E.A.R",
+      "极度恐慌",
+      "戰慄突擊"
+    ],
     "studios": [
       "monolith",
       "warner",
@@ -273,7 +400,12 @@
       "vivendi"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "极度恐慌 / F.E.A.R.",
+      "zh_tw": "戰慄突擊 / F.E.A.R.",
+      "en": "F.E.A.R."
+    }
   },
   {
     "id": "portal",
@@ -289,20 +421,36 @@
       "nvidia"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "传送门 / Portal",
+      "zh_tw": "傳送門 / Portal",
+      "en": "Portal"
+    }
   },
   {
     "id": "borderlands",
     "name": "无主之地 / Borderlands",
-    "pattern": "(?i)\\bborderlands\\b|\\btiny\\s*tina'?s\\b|无主之地",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Borderlands",
+      "Tiny Tina's",
+      "Tiny Tinas",
+      "无主之地",
+      "邊緣禁地"
+    ],
     "studios": [
       "gearbox",
       "2k",
       "telltale"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "无主之地 / Borderlands",
+      "zh_tw": "邊緣禁地 / Borderlands",
+      "en": "Borderlands"
+    }
   },
   {
     "id": "bioshock",
@@ -315,20 +463,37 @@
       "blind squirrel"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "生化奇兵 / BioShock",
+      "zh_tw": "生化奇兵 / BioShock",
+      "en": "BioShock"
+    }
   },
   {
     "id": "metro",
     "name": "地铁 / Metro",
-    "pattern": "(?i)^metro$|\\bmetro\\s*(2033|last\\s*light|exodus|redux|awakening)\\b|^地铁[：:]|^地鐵[：:]",
-    "aliases": [],
+    "pattern": "(?i)^地铁(?:\\s*[IVX\\d]+|[：:]|$)|^地鐵(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Metro 2033",
+      "Metro: Last Light",
+      "Metro Last Light",
+      "Metro Exodus",
+      "Metro Redux",
+      "Metro Awakening"
+    ],
     "studios": [
       "4a games",
       "deep silver",
       "vertigo games"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "地铁 / Metro",
+      "zh_tw": "地鐵 / Metro",
+      "en": "Metro"
+    }
   },
   {
     "id": "the_witcher",
@@ -342,7 +507,12 @@
       "atari"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "巫师 / The Witcher",
+      "zh_tw": "巫師 / The Witcher",
+      "en": "The Witcher"
+    }
   },
   {
     "id": "lego",
@@ -355,7 +525,12 @@
     ],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": true
+    "priority_prefix": true,
+    "i18n": {
+      "zh_cn": "乐高 / LEGO",
+      "zh_tw": "樂高 / LEGO",
+      "en": "LEGO"
+    }
   },
   {
     "id": "age_of_empires",
@@ -371,7 +546,12 @@
       "ensemble"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "帝国时代 / Age of Empires",
+      "zh_tw": "世紀帝國 / Age of Empires",
+      "en": "Age of Empires"
+    }
   },
   {
     "id": "star_wars",
@@ -380,7 +560,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "星球大战 / Star Wars",
+      "zh_tw": "星際大戰 / Star Wars",
+      "en": "Star Wars"
+    }
   },
   {
     "id": "batman",
@@ -389,19 +574,32 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "蝙蝠侠 / Batman",
+      "zh_tw": "蝙蝠俠 / Batman",
+      "en": "Batman"
+    }
   },
   {
     "id": "dishonored",
     "name": "耻辱 / Dishonored",
-    "pattern": "(?i)\\bdishonored\\b|^耻辱(?:\\s*[12]|[：:])",
-    "aliases": [],
+    "pattern": "(?i)^耻辱(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Dishonored",
+      "冤罪殺機"
+    ],
     "studios": [
       "arkane",
       "bethesda"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "耻辱 / Dishonored",
+      "zh_tw": "冤罪殺機 / Dishonored",
+      "en": "Dishonored"
+    }
   },
   {
     "id": "hitman",
@@ -416,7 +614,12 @@
       "feral interactive"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "杀手 / Hitman",
+      "zh_tw": "刺客任務 / Hitman",
+      "en": "Hitman"
+    }
   },
   {
     "id": "metal_gear",
@@ -429,7 +632,12 @@
       "platinumgames"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "合金装备 / Metal Gear",
+      "zh_tw": "潛龍諜影 / Metal Gear",
+      "en": "Metal Gear"
+    }
   },
   {
     "id": "devil_may_cry",
@@ -441,7 +649,12 @@
       "ninja theory"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "鬼泣 / Devil May Cry",
+      "zh_tw": "惡魔獵人 / Devil May Cry",
+      "en": "Devil May Cry"
+    }
   },
   {
     "id": "street_fighter",
@@ -452,7 +665,12 @@
       "capcom"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "街头霸王 / Street Fighter",
+      "zh_tw": "快打旋風 / Street Fighter",
+      "en": "Street Fighter"
+    }
   },
   {
     "id": "tekken",
@@ -465,7 +683,12 @@
       "arika"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "铁拳 / Tekken",
+      "zh_tw": "鐵拳 / Tekken",
+      "en": "Tekken"
+    }
   },
   {
     "id": "guilty_gear",
@@ -476,7 +699,12 @@
       "arc system works"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "罪恶装备 / Guilty Gear",
+      "zh_tw": "聖騎士之戰 / Guilty Gear",
+      "en": "Guilty Gear"
+    }
   },
   {
     "id": "mortal_kombat",
@@ -490,24 +718,46 @@
       "shiver"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "真人快打 / Mortal Kombat",
+      "zh_tw": "真人快打 / Mortal Kombat",
+      "en": "Mortal Kombat"
+    }
   },
   {
     "id": "divinity",
     "name": "神界 / Divinity",
-    "pattern": "(?i)\\bdivinity(?:\\s*[2ii]|\\s*[:：]|\\s+original\\s+sin|\\s+dragon\\s+commander)|\\bbeyond\\s+divinity\\b|\\bdivine\\s+divinity\\b|^神界[：:]",
-    "aliases": [],
+    "pattern": "(?i)^divinity(?:\\s*[IVX\\d]+|\\s*[:：]|$)|^神界(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Divinity: Original Sin",
+      "Divinity Original Sin",
+      "Divinity: Dragon Commander",
+      "Divinity II",
+      "Divinity 2",
+      "神諭"
+    ],
     "studios": [
       "larian"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "神界 / Divinity",
+      "zh_tw": "神諭 / Divinity",
+      "en": "Divinity"
+    }
   },
   {
     "id": "baldur_s_gate",
     "name": "博德之门 / Baldur's Gate",
-    "pattern": "(?i)\\bbaldur'?s\\s*gate\\b|博德之门",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Baldur's Gate",
+      "Baldurs Gate",
+      "博德之门",
+      "柏德之門"
+    ],
     "studios": [
       "larian",
       "beamdog",
@@ -516,7 +766,12 @@
       "atari"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "博德之门 / Baldur's Gate",
+      "zh_tw": "柏德之門 / Baldur's Gate",
+      "en": "Baldur's Gate"
+    }
   },
   {
     "id": "hollow_knight",
@@ -527,7 +782,12 @@
       "team cherry"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "空洞骑士 / Hollow Knight",
+      "zh_tw": "空洞騎士 / Hollow Knight",
+      "en": "Hollow Knight"
+    }
   },
   {
     "id": "hades",
@@ -538,13 +798,24 @@
       "supergiant"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "哈迪斯 / Hades",
+      "zh_tw": "黑帝斯 / Hades",
+      "en": "Hades"
+    }
   },
   {
     "id": "ori",
     "name": "奥日 / Ori",
-    "pattern": "(?i)\\bori\\s+and\\s+the\\b|奥日|精灵与(?:萤火意志|黑暗森林)",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Ori and the Blind Forest",
+      "Ori and the Will of the Wisps",
+      "奥日",
+      "精灵与萤火意志",
+      "精灵与黑暗森林"
+    ],
     "studios": [
       "moon studios",
       "xbox game studios",
@@ -552,7 +823,12 @@
       "iam8bit"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "奥日 / Ori",
+      "zh_tw": "聖靈之光 / Ori",
+      "en": "Ori"
+    }
   },
   {
     "id": "subnautica",
@@ -564,7 +840,12 @@
       "krafton"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "深海迷航 / Subnautica",
+      "zh_tw": "深海迷航 / Subnautica",
+      "en": "Subnautica"
+    }
   },
   {
     "id": "danganronpa",
@@ -575,7 +856,12 @@
       "spike chunsoft"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "弹丸论破 / Danganronpa",
+      "zh_tw": "槍彈辯駁 / Danganronpa",
+      "en": "Danganronpa"
+    }
   },
   {
     "id": "ace_attorney",
@@ -586,13 +872,23 @@
       "capcom"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "逆转裁判 / Ace Attorney",
+      "zh_tw": "逆轉裁判 / Ace Attorney",
+      "en": "Ace Attorney"
+    }
   },
   {
     "id": "steins_gate",
     "name": "命运石之门 / Steins;Gate",
-    "pattern": "(?i)\\bsteins;?\\s*gate\\b|命运石之门",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Steins;Gate",
+      "Steins Gate",
+      "命运石之门",
+      "命運石之門"
+    ],
     "studios": [
       "mages",
       "5pb",
@@ -600,7 +896,12 @@
       "nitroplus"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "命运石之门 / Steins;Gate",
+      "zh_tw": "命運石之門 / Steins;Gate",
+      "en": "Steins;Gate"
+    }
   },
   {
     "id": "zero_escape",
@@ -612,7 +913,12 @@
       "chunsoft"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "极限脱出 / Zero Escape",
+      "zh_tw": "極限脫出 / Zero Escape",
+      "en": "Zero Escape"
+    }
   },
   {
     "id": "sonic",
@@ -624,7 +930,12 @@
       "sonic team"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "索尼克 / Sonic",
+      "zh_tw": "音速小子 / Sonic",
+      "en": "Sonic the Hedgehog"
+    }
   },
   {
     "id": "mega_man",
@@ -635,7 +946,12 @@
       "capcom"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "洛克人 / Mega Man",
+      "zh_tw": "洛克人 / Mega Man",
+      "en": "Mega Man"
+    }
   },
   {
     "id": "castlevania",
@@ -649,13 +965,24 @@
       "m2"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "恶魔城 / Castlevania",
+      "zh_tw": "惡魔城 / Castlevania",
+      "en": "Castlevania"
+    }
   },
   {
     "id": "nier",
     "name": "尼尔 / NieR",
-    "pattern": "(?i)\\bnier\\b|尼尔[：:·\\s]|尼尔机械纪元|尼尔人工生命",
-    "aliases": [],
+    "pattern": "(?i)^尼尔(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "NieR",
+      "尼尔：",
+      "尼尔:",
+      "尼尔·",
+      "尼爾"
+    ],
     "studios": [
       "square enix",
       "platinumgames",
@@ -663,7 +990,12 @@
       "cavia"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "尼尔 / NieR",
+      "zh_tw": "尼爾 / NieR",
+      "en": "NieR"
+    }
   },
   {
     "id": "tales_of",
@@ -677,7 +1009,12 @@
       "tales studio"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "传说系列 / Tales of",
+      "zh_tw": "傳奇系列 / Tales of",
+      "en": "Tales of"
+    }
   },
   {
     "id": "tales_of_2",
@@ -691,7 +1028,12 @@
       "tales studio"
     ],
     "strict_studio": true,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "传说系列 / Tales of",
+      "zh_tw": "傳奇系列 / Tales of",
+      "en": "Tales of"
+    }
   },
   {
     "id": "kingdom_hearts",
@@ -702,7 +1044,12 @@
       "square enix"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "王国之心 / Kingdom Hearts",
+      "zh_tw": "王國之心 / Kingdom Hearts",
+      "en": "Kingdom Hearts"
+    }
   },
   {
     "id": "dragon_quest",
@@ -716,7 +1063,12 @@
       "artdink"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "勇者斗恶龙 / Dragon Quest",
+      "zh_tw": "勇者鬥惡龍 / Dragon Quest",
+      "en": "Dragon Quest"
+    }
   },
   {
     "id": "octopath_traveler",
@@ -728,7 +1080,12 @@
       "acquire"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "歧路旅人 / Octopath Traveler",
+      "zh_tw": "歧路旅人 / Octopath Traveler",
+      "en": "Octopath Traveler"
+    }
   },
   {
     "id": "disgaea",
@@ -740,7 +1097,12 @@
       "nis america"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "魔界战记 / Disgaea",
+      "zh_tw": "魔界戰記 / Disgaea",
+      "en": "Disgaea"
+    }
   },
   {
     "id": "xcom",
@@ -753,7 +1115,12 @@
       "microprose"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "幽浮 / XCOM",
+      "zh_tw": "幽浮 / XCOM",
+      "en": "XCOM"
+    }
   },
   {
     "id": "mount_blade",
@@ -764,7 +1131,12 @@
       "taleworlds"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "骑马与砍杀 / Mount & Blade",
+      "zh_tw": "騎馬與砍殺 / Mount & Blade",
+      "en": "Mount & Blade"
+    }
   },
   {
     "id": "crusader_kings",
@@ -775,7 +1147,12 @@
       "paradox"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "王国风云 / Crusader Kings",
+      "zh_tw": "十字軍之王 / Crusader Kings",
+      "en": "Crusader Kings"
+    }
   },
   {
     "id": "europa_universalis",
@@ -786,7 +1163,12 @@
       "paradox"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "欧陆风云 / Europa Universalis",
+      "zh_tw": "歐陸風雲 / Europa Universalis",
+      "en": "Europa Universalis"
+    }
   },
   {
     "id": "hearts_of_iron",
@@ -797,19 +1179,35 @@
       "paradox"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "钢铁雄心 / Hearts of Iron",
+      "zh_tw": "鋼鐵雄心 / Hearts of Iron",
+      "en": "Hearts of Iron"
+    }
   },
   {
     "id": "cities_skylines",
     "name": "城市：天际线 / Cities: Skylines",
-    "pattern": "(?i)\\bcities:\\s*skylines\\b|城市[：:]\\s*天际线",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Cities: Skylines",
+      "城市：天际线",
+      "城市:天际线",
+      "城市: 天际线",
+      "都市：天際線"
+    ],
     "studios": [
       "colossal order",
       "paradox"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "城市：天际线 / Cities: Skylines",
+      "zh_tw": "都市：天際線 / Cities: Skylines",
+      "en": "Cities: Skylines"
+    }
   },
   {
     "id": "two_point",
@@ -821,7 +1219,12 @@
       "sega"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "双点 / Two Point",
+      "zh_tw": "雙點 / Two Point",
+      "en": "Two Point"
+    }
   },
   {
     "id": "payday",
@@ -836,7 +1239,12 @@
       "plaion"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "收获日 / PAYDAY",
+      "zh_tw": "劫薪日 / PAYDAY",
+      "en": "PAYDAY"
+    }
   },
   {
     "id": "left_4_dead",
@@ -847,20 +1255,35 @@
       "valve"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "求生之路 / Left 4 Dead",
+      "zh_tw": "惡靈勢力 / Left 4 Dead",
+      "en": "Left 4 Dead"
+    }
   },
   {
     "id": "counter_strike",
     "name": "反恐精英 / Counter-Strike",
-    "pattern": "(?i)\\bcounter[\\s\\-]*strike\\b|反恐精英",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Counter-Strike",
+      "Counter Strike",
+      "反恐精英",
+      "絕對武力"
+    ],
     "studios": [
       "valve",
       "hidden path",
       "nexon"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "反恐精英 / Counter-Strike",
+      "zh_tw": "絕對武力 / Counter-Strike",
+      "en": "Counter-Strike"
+    }
   },
   {
     "id": "call_of_duty",
@@ -877,20 +1300,34 @@
       "high moon"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "使命召唤 / Call of Duty",
+      "zh_tw": "決勝時刻 / Call of Duty",
+      "en": "Call of Duty"
+    }
   },
   {
     "id": "battlefield",
     "name": "战地 / Battlefield",
-    "pattern": "(?i)\\bbattlefield\\b|战地风云|^战地\\s*\\d",
-    "aliases": [],
+    "pattern": "(?i)^战地(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Battlefield",
+      "战地风云",
+      "戰地風雲"
+    ],
     "studios": [
       "electronic arts",
       "dice",
       "ea"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "战地 / Battlefield",
+      "zh_tw": "戰地風雲 / Battlefield",
+      "en": "Battlefield"
+    }
   },
   {
     "id": "far_cry",
@@ -902,19 +1339,34 @@
       "crytek"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "孤岛惊魂 / Far Cry",
+      "zh_tw": "極地戰嚎 / Far Cry",
+      "en": "Far Cry"
+    }
   },
   {
     "id": "tom_clancy_s",
     "name": "汤姆克兰西 / Tom Clancy's",
-    "pattern": "(?i)\\btom\\s*clancy'?s\\b|汤姆克兰西",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Tom Clancy's",
+      "Tom Clancys",
+      "汤姆克兰西",
+      "湯姆克蘭西"
+    ],
     "studios": [
       "ubisoft",
       "red storm"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "汤姆克兰西 / Tom Clancy's",
+      "zh_tw": "湯姆克蘭西 / Tom Clancy's",
+      "en": "Tom Clancy's"
+    }
   },
   {
     "id": "need_for_speed",
@@ -930,7 +1382,12 @@
       "stellar"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "极品飞车 / Need for Speed",
+      "zh_tw": "極速快感 / Need for Speed",
+      "en": "Need for Speed"
+    }
   },
   {
     "id": "forza",
@@ -944,7 +1401,12 @@
       "microsoft"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "极限竞速 / Forza",
+      "zh_tw": "極限競速 / Forza",
+      "en": "Forza"
+    }
   },
   {
     "id": "warhammer",
@@ -953,7 +1415,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "战锤 / Warhammer",
+      "zh_tw": "戰鎚 / Warhammer",
+      "en": "Warhammer"
+    }
   },
   {
     "id": "touhou",
@@ -962,7 +1429,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "东方Project / Touhou",
+      "zh_tw": "東方Project / Touhou",
+      "en": "Touhou Project"
+    }
   },
   {
     "id": "nekopara",
@@ -974,18 +1446,32 @@
       "sekai project"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "NEKOPARA",
+      "zh_tw": "NEKOPARA / 貓娘樂園",
+      "en": "NEKOPARA"
+    }
   },
   {
     "id": "s_t_a_l_k_e_r",
     "name": "潜行者 / S.T.A.L.K.E.R.",
-    "pattern": "(?i)\\bs\\.t\\.a\\.l\\.k\\.e\\.r\\.?\\b|^潜行者(?:\\s*2|[：:]|$)|^潛行者(?:\\s*2|[：:]|$)",
-    "aliases": [],
+    "pattern": "(?i)^潜行者(?:\\s*[IVX\\d]+|[：:]|$)|^潛行者(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "S.T.A.L.K.E.R.",
+      "S.T.A.L.K.E.R",
+      "浩劫殺陣"
+    ],
     "studios": [
       "gsc game world"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "潜行者 / S.T.A.L.K.E.R.",
+      "zh_tw": "浩劫殺陣 / S.T.A.L.K.E.R.",
+      "en": "S.T.A.L.K.E.R."
+    }
   },
   {
     "id": "mafia",
@@ -999,7 +1485,12 @@
       "2k czech"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "四海兄弟 / Mafia",
+      "zh_tw": "四海兄弟 / Mafia",
+      "en": "Mafia"
+    }
   },
   {
     "id": "saints_row",
@@ -1013,7 +1504,12 @@
       "thq"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "黑道圣徒 / Saints Row",
+      "zh_tw": "黑街聖徒 / Saints Row",
+      "en": "Saints Row"
+    }
   },
   {
     "id": "just_cause",
@@ -1026,7 +1522,12 @@
       "eidos"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "正当防卫 / Just Cause",
+      "zh_tw": "正當防衛 / Just Cause",
+      "en": "Just Cause"
+    }
   },
   {
     "id": "watch_dogs",
@@ -1037,7 +1538,12 @@
       "ubisoft"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "看门狗 / Watch Dogs",
+      "zh_tw": "看門狗 / Watch Dogs",
+      "en": "Watch Dogs"
+    }
   },
   {
     "id": "deus_ex",
@@ -1050,7 +1556,12 @@
       "ion storm"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "杀出重围 / Deus Ex",
+      "zh_tw": "駭客入侵 / Deus Ex",
+      "en": "Deus Ex"
+    }
   },
   {
     "id": "dragon_age",
@@ -1062,7 +1573,12 @@
       "electronic arts"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "龙腾世纪 / Dragon Age",
+      "zh_tw": "闇龍紀元 / Dragon Age",
+      "en": "Dragon Age"
+    }
   },
   {
     "id": "mass_effect",
@@ -1074,7 +1590,12 @@
       "electronic arts"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "质量效应 / Mass Effect",
+      "zh_tw": "質量效應 / Mass Effect",
+      "en": "Mass Effect"
+    }
   },
   {
     "id": "dead_space",
@@ -1087,7 +1608,12 @@
       "electronic arts"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "死亡空间 / Dead Space",
+      "zh_tw": "絕命異次元 / Dead Space",
+      "en": "Dead Space"
+    }
   },
   {
     "id": "silent_hill",
@@ -1100,30 +1626,54 @@
       "neobards"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "寂静岭 / Silent Hill",
+      "zh_tw": "沉默之丘 / Silent Hill",
+      "en": "Silent Hill"
+    }
   },
   {
     "id": "outlast",
     "name": "逃生 / Outlast",
-    "pattern": "(?i)\\boutlast\\b|^逃生(?:\\s*[12]|[：:]|试炼)",
-    "aliases": [],
+    "pattern": "(?i)^逃生(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Outlast",
+      "逃生试炼",
+      "絕命精神病院"
+    ],
     "studios": [
       "red barrels"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "逃生 / Outlast",
+      "zh_tw": "絕命精神病院 / Outlast",
+      "en": "Outlast"
+    }
   },
   {
     "id": "amnesia",
     "name": "失忆症 / Amnesia",
-    "pattern": "(?i)\\bamnesia:\\s*(the\\s+dark\\s+descent|a\\s+machine\\s+for\\s+pigs|rebirth|the\\s+bunker)\\b|^失忆症[：:]",
-    "aliases": [],
+    "pattern": "(?i)^失忆症(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Amnesia: The Dark Descent",
+      "Amnesia: A Machine for Pigs",
+      "Amnesia: Rebirth",
+      "Amnesia: The Bunker"
+    ],
     "studios": [
       "frictional",
       "the chinese room"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "失忆症 / Amnesia",
+      "zh_tw": "失憶症 / Amnesia",
+      "en": "Amnesia"
+    }
   },
   {
     "id": "little_nightmares",
@@ -1136,7 +1686,12 @@
       "bandai namco"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "小小梦魇 / Little Nightmares",
+      "zh_tw": "小小夢魘 / Little Nightmares",
+      "en": "Little Nightmares"
+    }
   },
   {
     "id": "risk_of_rain",
@@ -1148,7 +1703,12 @@
       "gearbox"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "雨中冒险 / Risk of Rain",
+      "zh_tw": "雨中冒險 / Risk of Rain",
+      "en": "Risk of Rain"
+    }
   },
   {
     "id": "darkest_dungeon",
@@ -1159,7 +1719,12 @@
       "red hook"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "暗黑地牢 / Darkest Dungeon",
+      "zh_tw": "暗黑地牢 / Darkest Dungeon",
+      "en": "Darkest Dungeon"
+    }
   },
   {
     "id": "frostpunk",
@@ -1170,7 +1735,12 @@
       "11 bit"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "冰汽时代 / Frostpunk",
+      "zh_tw": "冰封龐克 / Frostpunk",
+      "en": "Frostpunk"
+    }
   },
   {
     "id": "life_is_strange",
@@ -1184,7 +1754,12 @@
       "square enix"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "奇异人生 / Life is Strange",
+      "zh_tw": "奇妙人生 / Life is Strange",
+      "en": "Life is Strange"
+    }
   },
   {
     "id": "trine",
@@ -1197,7 +1772,12 @@
       "modus games"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "三位一体 / Trine",
+      "zh_tw": "三位一體 / Trine",
+      "en": "Trine"
+    }
   },
   {
     "id": "overcooked",
@@ -1209,7 +1789,12 @@
       "team17"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "胡闹厨房 / Overcooked",
+      "zh_tw": "煮過頭 / Overcooked",
+      "en": "Overcooked"
+    }
   },
   {
     "id": "a_plague_tale",
@@ -1221,7 +1806,12 @@
       "focus"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "瘟疫传说 / A Plague Tale",
+      "zh_tw": "瘟疫傳說 / A Plague Tale",
+      "en": "A Plague Tale"
+    }
   },
   {
     "id": "nioh",
@@ -1233,19 +1823,35 @@
       "koei tecmo"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "仁王 / Nioh",
+      "zh_tw": "仁王 / Nioh",
+      "en": "Nioh"
+    }
   },
   {
     "id": "entry_2",
     "name": "真·三国无双",
-    "pattern": "(?i)\\bdynasty\\s*warriors\\b|真[·・\\s]?三国无双",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Dynasty Warriors",
+      "真·三国无双",
+      "真・三国无双",
+      "真三国无双",
+      "真·三國無雙"
+    ],
     "studios": [
       "koei tecmo",
       "omega force"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "真·三国无双",
+      "zh_tw": "真·三國無雙",
+      "en": "Dynasty Warriors"
+    }
   },
   {
     "id": "darksiders",
@@ -1260,7 +1866,12 @@
       "kaiko"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "暗黑血统 / Darksiders",
+      "zh_tw": "末世騎士 / Darksiders",
+      "en": "Darksiders"
+    }
   },
   {
     "id": "wolfenstein",
@@ -1276,7 +1887,12 @@
       "nerve"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "德军总部 / Wolfenstein",
+      "zh_tw": "德軍總部 / Wolfenstein",
+      "en": "Wolfenstein"
+    }
   },
   {
     "id": "quake",
@@ -1293,7 +1909,12 @@
       "saber"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "雷神之锤 / Quake",
+      "zh_tw": "雷神之錘 / Quake",
+      "en": "Quake"
+    }
   },
   {
     "id": "serious_sam",
@@ -1305,7 +1926,12 @@
       "devolver"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "英雄萨姆 / Serious Sam",
+      "zh_tw": "重裝武力 / Serious Sam",
+      "en": "Serious Sam"
+    }
   },
   {
     "id": "alan_wake",
@@ -1317,7 +1943,12 @@
       "epic games"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "心灵杀手 / Alan Wake",
+      "zh_tw": "心靈殺手 / Alan Wake",
+      "en": "Alan Wake"
+    }
   },
   {
     "id": "dying_light",
@@ -1329,13 +1960,23 @@
       "warner bros"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "消逝的光芒 / Dying Light",
+      "zh_tw": "垂死之光 / Dying Light",
+      "en": "Dying Light"
+    }
   },
   {
     "id": "pathfinder",
     "name": "开拓者 / Pathfinder",
-    "pattern": "(?i)\\bpathfinder(?:\\s*[:：]|\\s+kingmaker|\\s+wrath)|\\b开拓者[：:]",
-    "aliases": [],
+    "pattern": "(?i)^pathfinder(?:\\s*[IVX\\d]+|\\s*[:：]|$)|^开拓者(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Pathfinder: Kingmaker",
+      "Pathfinder: Wrath of the Righteous",
+      "开拓者：",
+      "开拓者:"
+    ],
     "studios": [
       "owlcat",
       "paizo",
@@ -1344,7 +1985,12 @@
       "meta publishing"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "开拓者 / Pathfinder",
+      "zh_tw": "開拓者 / Pathfinder",
+      "en": "Pathfinder"
+    }
   },
   {
     "id": "pillars_of_eternity",
@@ -1358,7 +2004,12 @@
       "xbox game studios"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "永恒之柱 / Pillars of Eternity",
+      "zh_tw": "永恆之柱 / Pillars of Eternity",
+      "en": "Pillars of Eternity"
+    }
   },
   {
     "id": "anno",
@@ -1371,7 +2022,12 @@
       "related designs"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "纪元 / Anno",
+      "zh_tw": "美麗新世界 / Anno",
+      "en": "Anno"
+    }
   },
   {
     "id": "tropico",
@@ -1386,7 +2042,12 @@
       "pop top"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "海岛大亨 / Tropico",
+      "zh_tw": "總統萬歲 / Tropico",
+      "en": "Tropico"
+    }
   },
   {
     "id": "c_c",
@@ -1399,7 +2060,12 @@
       "petroglyph"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "命令与征服 / C&C",
+      "zh_tw": "終極動員令 / C&C",
+      "en": "Command & Conquer"
+    }
   },
   {
     "id": "company_of_heroes",
@@ -1413,7 +2079,12 @@
       "thq"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "英雄连 / Company of Heroes",
+      "zh_tw": "英雄連隊 / Company of Heroes",
+      "en": "Company of Heroes"
+    }
   },
   {
     "id": "torchlight",
@@ -1427,7 +2098,12 @@
       "xd"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "火炬之光 / Torchlight",
+      "zh_tw": "火炬之光 / Torchlight",
+      "en": "Torchlight"
+    }
   },
   {
     "id": "we_were_here",
@@ -1438,7 +2114,12 @@
       "total mayhem"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "We Were Here",
+      "zh_tw": "We Were Here",
+      "en": "We Were Here"
+    }
   },
   {
     "id": "monster_train",
@@ -1451,7 +2132,12 @@
       "big fan"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "怪物火车 / Monster Train",
+      "zh_tw": "怪物火車 / Monster Train",
+      "en": "Monster Train"
+    }
   },
   {
     "id": "hotline_miami",
@@ -1463,7 +2149,12 @@
       "devolver"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "迈阿密热线 / Hotline Miami",
+      "zh_tw": "邁阿密熱線 / Hotline Miami",
+      "en": "Hotline Miami"
+    }
   },
   {
     "id": "blasphemous",
@@ -1475,7 +2166,12 @@
       "team17"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "神之亵渎 / Blasphemous",
+      "zh_tw": "瀆神 / Blasphemous",
+      "en": "Blasphemous"
+    }
   },
   {
     "id": "kingdom_rush",
@@ -1486,7 +2182,12 @@
       "ironhide"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "王国保卫战 / Kingdom Rush",
+      "zh_tw": "王國保衛戰 / Kingdom Rush",
+      "en": "Kingdom Rush"
+    }
   },
   {
     "id": "the_room",
@@ -1497,7 +2198,12 @@
       "fireproof"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "未上锁的房间 / The Room",
+      "zh_tw": "未上鎖的房間 / The Room",
+      "en": "The Room"
+    }
   },
   {
     "id": "100_hidden",
@@ -1506,7 +2212,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "100 Hidden 寻物系列",
+      "zh_tw": "100 Hidden 尋物系列",
+      "en": "100 Hidden Series"
+    }
   },
   {
     "id": "hidden_cats",
@@ -1515,7 +2226,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "寻找猫咪 / Hidden Cats",
+      "zh_tw": "尋找貓咪 / Hidden Cats",
+      "en": "Hidden Cats"
+    }
   },
   {
     "id": "zup",
@@ -1524,7 +2240,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "Zup! 系列",
+      "zh_tw": "Zup! 系列",
+      "en": "Zup! Series"
+    }
   },
   {
     "id": "qop",
@@ -1533,7 +2254,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "qop 系列",
+      "zh_tw": "qop 系列",
+      "en": "qop Series"
+    }
   },
   {
     "id": "seek_girl",
@@ -1542,13 +2268,23 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "Seek Girl",
+      "zh_tw": "Seek Girl",
+      "en": "Seek Girl"
+    }
   },
   {
     "id": "fnaf",
     "name": "玩具熊的五夜后宫 / FNAF",
-    "pattern": "(?i)\\bfive\\s+nights\\s+at\\s+freddy'?s\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Five Nights at Freddy's",
+      "Five Nights at Freddys",
+      "FNAF",
+      "玩具熊的五夜后宫"
+    ],
     "studios": [
       "scott cawthon",
       "steel wool",
@@ -1556,7 +2292,12 @@
       "illumix"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "玩具熊的五夜后宫 / FNAF",
+      "zh_tw": "佛萊迪的五夜驚魂 / FNAF",
+      "en": "Five Nights at Freddy's"
+    }
   },
   {
     "id": "fears_to_fathom",
@@ -1567,7 +2308,12 @@
       "rayll"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "Fears to Fathom",
+      "zh_tw": "Fears to Fathom",
+      "en": "Fears to Fathom"
+    }
   },
   {
     "id": "sherlock_holmes",
@@ -1581,7 +2327,12 @@
       "bigben"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "福尔摩斯 / Sherlock Holmes",
+      "zh_tw": "福爾摩斯 / Sherlock Holmes",
+      "en": "Sherlock Holmes"
+    }
   },
   {
     "id": "deponia",
@@ -1592,7 +2343,12 @@
       "daedalic"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "德波尼亚 / Deponia",
+      "zh_tw": "德波尼亞 / Deponia",
+      "en": "Deponia"
+    }
   },
   {
     "id": "syberia",
@@ -1604,7 +2360,12 @@
       "koalabs"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "塞伯利亚 / Syberia",
+      "zh_tw": "西伯利亞 / Syberia",
+      "en": "Syberia"
+    }
   },
   {
     "id": "sniper_elite",
@@ -1615,7 +2376,12 @@
       "rebellion"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "狙击精英 / Sniper Elite",
+      "zh_tw": "狙擊菁英 / Sniper Elite",
+      "en": "Sniper Elite"
+    }
   },
   {
     "id": "worms",
@@ -1626,30 +2392,50 @@
       "team17"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "百战天虫 / Worms",
+      "zh_tw": "百戰天蟲 / Worms",
+      "en": "Worms"
+    }
   },
   {
     "id": "stronghold",
     "name": "要塞 / Stronghold",
-    "pattern": "(?i)\\bstronghold\\b|^要塞(?:\\s*[123]|[：:]|$)",
-    "aliases": [],
+    "pattern": "(?i)^要塞(?:\\s*[IVX\\d]+|[：:]|$)",
+    "aliases": [
+      "Stronghold"
+    ],
     "studios": [
       "firefly"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "要塞 / Stronghold",
+      "zh_tw": "要塞 / Stronghold",
+      "en": "Stronghold"
+    }
   },
   {
     "id": "you_don_t_know_jack",
     "name": "YOU DON'T KNOW JACK",
-    "pattern": "(?i)\\byou\\s+don'?t\\s+know\\s+jack\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "YOU DON'T KNOW JACK",
+      "YOU DONT KNOW JACK"
+    ],
     "studios": [
       "jackbox",
       "jellyvision"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "YOU DON'T KNOW JACK",
+      "zh_tw": "YOU DON'T KNOW JACK",
+      "en": "YOU DON'T KNOW JACK"
+    }
   },
   {
     "id": "sakura",
@@ -1658,7 +2444,12 @@
     "aliases": [],
     "studios": [],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "Sakura 视觉小说系列",
+      "zh_tw": "Sakura 視覺小說系列",
+      "en": "Sakura Visual Novel Series"
+    }
   },
   {
     "id": "death_stranding",
@@ -1676,6 +2467,11 @@
       "playstation"
     ],
     "strict_studio": false,
-    "priority_prefix": false
+    "priority_prefix": false,
+    "i18n": {
+      "zh_cn": "死亡搁浅 / Death Stranding",
+      "zh_tw": "死亡擱淺 / Death Stranding",
+      "en": "Death Stranding"
+    }
   }
 ]

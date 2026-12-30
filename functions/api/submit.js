@@ -173,6 +173,22 @@ const STUDIO_CATEGORY_LABELS = {
   port: "跨平台移植商",
 };
 
+function buildI18nObject(name, body, prevI18n) {
+  const prev = prevI18n && typeof prevI18n === "object" ? prevI18n : {};
+  const zhCn = String(body.name_zh_cn || name || prev.zh_cn || "").trim();
+  const zhTw = String(body.name_zh_tw ?? prev.zh_tw ?? "").trim() || zhCn;
+  let en = String(body.name_en ?? prev.en ?? "").trim();
+  if (!en) {
+    if (zhCn.includes(" / ")) {
+      const parts = zhCn.split(" / ").map((p) => p.trim());
+      en = parts.find((p) => /^[\x00-\x7FéÉ·・'’\-.:!& ]+$/.test(p)) || zhCn;
+    } else {
+      en = zhCn;
+    }
+  }
+  return { zh_cn: zhCn, zh_tw: zhTw, en };
+}
+
 export async function onRequestPost({ request, env }) {
   const user = await getSession(request, env);
   if (!user) {
@@ -305,6 +321,13 @@ export async function onRequestPost({ request, env }) {
           existing.priority_prefix = body.priority_prefix;
           changes.push(`联名优先前缀: ${body.priority_prefix ? "开启" : "关闭"}`);
         }
+        if (body.name_zh_tw !== undefined || body.name_en !== undefined) {
+          const nextI18n = buildI18nObject(existing.name, body, existing.i18n);
+          if (JSON.stringify(nextI18n) !== JSON.stringify(existing.i18n || {})) {
+            existing.i18n = nextI18n;
+            changes.push(`三语名称（繁: ${nextI18n.zh_tw} / EN: ${nextI18n.en}）`);
+          }
+        }
 
         if (changes.length === 0 || JSON.stringify(existing) === beforeSnapshot) {
           return jsonResponse({ error: "未检测到相对现有规则的新变更（请修改匹配规则、厂商或校验选项）" }, 400);
@@ -325,6 +348,7 @@ export async function onRequestPost({ request, env }) {
         const entry = {
           id: sid,
           name,
+          i18n: buildI18nObject(name, body, null),
           pattern: mergePatternFragments("", patternParts),
           aliases,
           studios,
@@ -426,6 +450,13 @@ export async function onRequestPost({ request, env }) {
           existing.curated = body.curated;
           changes.push(`精选展示: ${body.curated ? "开启" : "关闭"}`);
         }
+        if (body.name_zh_tw !== undefined || body.name_en !== undefined) {
+          const nextI18n = buildI18nObject(existing.name, body, existing.i18n);
+          if (JSON.stringify(nextI18n) !== JSON.stringify(existing.i18n || {})) {
+            existing.i18n = nextI18n;
+            changes.push(`三语名称（繁: ${nextI18n.zh_tw} / EN: ${nextI18n.en}）`);
+          }
+        }
         if (changes.length === 0 || JSON.stringify(existing) === beforeSnapshot) {
           return jsonResponse({ error: "未检测到相对现有厂商的新变更（请修改匹配规则或调整类别/精选设置）" }, 400);
         }
@@ -441,6 +472,7 @@ export async function onRequestPost({ request, env }) {
         const entry = {
           id: sid,
           name,
+          i18n: buildI18nObject(name, body, null),
           pattern: mergePatternFragments("", patternParts),
           aliases,
           category,

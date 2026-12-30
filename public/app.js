@@ -1,4 +1,16 @@
+function detectInitialLang() {
+  try {
+    const saved = localStorage.getItem("sf_lang");
+    if (saved && ["zh_cn", "zh_tw", "en"].includes(saved)) return saved;
+  } catch {}
+  const nav = (navigator.language || "zh-CN").toLowerCase();
+  if (nav.startsWith("zh-tw") || nav.startsWith("zh-hk") || nav.startsWith("zh-hant")) return "zh_tw";
+  if (!nav.startsWith("zh")) return "en";
+  return "zh_cn";
+}
+
 const state = {
+  lang: detectInitialLang(),
   catalog: null,
   meta: null,
   contributors: [],
@@ -16,6 +28,69 @@ const state = {
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function t(key) {
+  const dict = (window.SF_I18N && window.SF_I18N[state.lang]) || (window.SF_I18N && window.SF_I18N.zh_cn) || {};
+  return dict[key] ?? key;
+}
+
+function displayEntryName(node) {
+  if (!node) return "";
+  if (node.i18n && node.i18n[state.lang]) return node.i18n[state.lang];
+  return node.name || "";
+}
+
+function matchesAllLangNames(node, q) {
+  if (!node || !q) return false;
+  if (String(node.name || "").toLowerCase().includes(q)) return true;
+  if (node.i18n) {
+    for (const v of Object.values(node.i18n)) {
+      if (String(v || "").toLowerCase().includes(q)) return true;
+    }
+  }
+  return false;
+}
+
+function applyStaticI18n() {
+  document.title = t("page_title");
+  document.documentElement.lang = state.lang === "en" ? "en" : state.lang === "zh_tw" ? "zh-Hant" : "zh-CN";
+  $$("[data-i18n]").forEach((el) => {
+    const k = el.dataset.i18n;
+    if (k) el.textContent = t(k);
+  });
+  $$("#lang-switcher .lang-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.lang === state.lang)
+  );
+  if ($("#browse-search")) $("#browse-search").placeholder = t("search_placeholder");
+  if ($("#diag-appid")) $("#diag-appid").placeholder = t("diag_placeholder");
+  if ($("#contrib-name")) $("#contrib-name").placeholder = t("contrib_name_ph");
+  if ($("#contrib-note")) $("#contrib-note").placeholder = t("contrib_note_ph");
+  const pipeCard = $("#logic-pipelines-card");
+  if (pipeCard && typeof window.renderLogicPipelinesHtml === "function") {
+    pipeCard.innerHTML = window.renderLogicPipelinesHtml(state.lang);
+    pipeCard.querySelectorAll("[data-jump]").forEach((el) =>
+      el.addEventListener("click", () => jumpTo(el.dataset.jump))
+    );
+  }
+}
+
+function setLang(lang) {
+  if (!["zh_cn", "zh_tw", "en"].includes(lang)) return;
+  state.lang = lang;
+  try {
+    localStorage.setItem("sf_lang", lang);
+  } catch {}
+  applyStaticI18n();
+  renderAuth();
+  if (state.catalog && state.graph) {
+    updateKpiSubtitles();
+    renderBrowseFilters();
+    renderBrowse();
+    renderContributors();
+    if (state.drawerStack.length > 0) renderDetailDrawer();
+  }
+  renderSubmitFields();
+}
 
 function esc(str) {
   return String(str ?? "")
@@ -109,7 +184,34 @@ function unescapeSimpleTerm(str) {
 }
 
 function readablePreviewFromRaw(branch) {
-  let s = String(branch || "");
+  const raw = String(branch || "").trim();
+  // Bespoke friendly descriptions for the ~19 remaining precision rules
+  if (/\\d\{4\}/.test(raw)) {
+    const base = unescapeSimpleTerm(raw.replace(/\\b|\^|\$/g, "").replace(/\\s\*\\d\{4\}/g, ""));
+    return `${base} + ${t("lbl_year4")}`;
+  }
+  if (/^\(\?:空\|零\|碧/.test(raw)) return "空/零/碧/闪/创/黎/界/晓之轨迹";
+  if (/^东方\(\?:/.test(raw)) return "东方 + 作品副标题白名单";
+  if (/\\btales\\s\+of\\s\+\(/.test(raw)) return `Tales of + ${t("lbl_wl")}`;
+  if (/\\btrails\\s\+\(/.test(raw)) return `Trails + ${t("lbl_wl")}`;
+  if (/\\bsakura\\s\+\(/.test(raw)) return `Sakura + ${t("lbl_wl")}`;
+  if (/\\bys\\s\*\(/.test(raw)) return `Ys + ${t("lbl_wl")}`;
+  if (/^\^portal\(/.test(raw)) return "Portal 1/2 / RTX / 官方衍生作";
+  if (/^\^传送门\(/.test(raw)) return "开头「传送门」+ 1/2";
+  if (/^\^傳送門\(/.test(raw)) return "開頭「傳送門」+ 1/2";
+  if (/^\^doom\(/.test(raw) || /\\bdoom\\s\+\(/.test(raw)) return "DOOM + 序号/副标题白名单";
+  if (/^\^辐射\(/.test(raw)) return "开头「辐射」+ 序号/避难所/新维加斯";
+  if (/^\^巫师\(/.test(raw)) return "开头「巫师」+ 序号/之/冒号";
+  if (/^\^巫師\(/.test(raw)) return "開頭「巫師」+ 序號/之/冒號";
+  if (/\\batelier\\s\+\\w\+/.test(raw)) return `Atelier + ${t("lbl_sub")}`;
+  if (/\\bzup!\\s\*\\w\*/.test(raw)) return `Zup! + ${t("lbl_sub")}`;
+  if (/visual\\s\*arts.*key|key.*visual\\s\*arts/i.test(raw)) return "Key + VisualArts";
+  if (/100\\s\+\\w\+\\s\+cats/i.test(raw)) return "100 ... Cats / Hidden Cats";
+
+  let s = raw;
+  s = s.replace(/\\d\{4\}/g, ` ${t("lbl_year4")}`);
+  s = s.replace(/\\d\+?/g, ` ${t("lbl_num")}`);
+  s = s.replace(/\\w[*+]/g, ` ${t("lbl_sub")}`);
   s = s.replace(/\\b|\^|\$/g, "");
   s = s.replace(/\\s[*+?]/g, " ").replace(/\\s/g, " ");
   s = s.replace(/\\([.\-'&:+!])/g, "$1");
@@ -118,7 +220,7 @@ function readablePreviewFromRaw(branch) {
   s = s.replace(/\([^)]+\)[?*+]?/g, "");
   s = s.replace(/[\\?*+{}()[\]]/g, "");
   s = s.replace(/\s+/g, " ").trim();
-  return s || branch;
+  return s || raw;
 }
 
 /**
@@ -239,16 +341,16 @@ function decomposeEntryRules(pattern, aliases) {
 
 function renderRuleChip(item) {
   if (item.mode === "prefix") {
-    return `<span class="chip chip-mode-prefix" title="仅匹配以该词开头的标题"><em class="mode-tag">开头</em>${esc(item.term)}</span>`;
+    return `<span class="chip chip-mode-prefix"><em class="mode-tag">${esc(t("mode_prefix"))}</em>${esc(item.term)}</span>`;
   }
   if (item.mode === "prefix_seq") {
-    return `<span class="chip chip-mode-seq" title="仅匹配以该词开头并紧跟序号、冒号或结尾的标题"><em class="mode-tag">开头+序号</em>${esc(item.term)}</span>`;
+    return `<span class="chip chip-mode-seq"><em class="mode-tag">${esc(t("mode_prefix_seq"))}</em>${esc(item.term)}</span>`;
   }
   if (item.mode === "exact") {
-    return `<span class="chip chip-mode-exact" title="仅精确匹配完整标题本身"><em class="mode-tag">精确</em>${esc(item.term)}</span>`;
+    return `<span class="chip chip-mode-exact"><em class="mode-tag">${esc(t("mode_exact"))}</em>${esc(item.term)}</span>`;
   }
   if (item.mode === "raw") {
-    return `<span class="chip chip-mode-raw" title="内置复合规则：${esc(item.raw || "")}"><em class="mode-tag">复合</em>${esc(item.term)}</span>`;
+    return `<span class="chip chip-mode-raw" title="${esc(item.raw || "")}"><em class="mode-tag">${esc(t("mode_raw"))}</em>${esc(item.term)}</span>`;
   }
   return `<span class="chip">${esc(item.term)}</span>`;
 }
@@ -439,6 +541,27 @@ function buildCatalogGraph(catalog) {
   };
 }
 
+function updateKpiSubtitles() {
+  if (!state.graph) return;
+  const linkedSeriesCount = state.graph.seriesNodes.filter((s) => s._linkedStudios.length > 0).length;
+  const nicheCount = state.graph.studioNodes.filter((s) => s.category === "niche").length;
+  const vnCount = state.graph.studioNodes.filter((s) => s.category === "vn").length;
+  const gCount = state.graph.parentGroups.length;
+  if (state.lang === "en") {
+    $("#kpi-series-linked").textContent = `${linkedSeriesCount} linked to studios`;
+    $("#kpi-studios-vn").textContent = `${nicheCount} niche · ${vnCount} VN studios`;
+    $("#kpi-groups-count").textContent = `${gCount} publisher groups`;
+  } else if (state.lang === "zh_tw") {
+    $("#kpi-series-linked").textContent = `${linkedSeriesCount} 個已雙向關聯廠牌`;
+    $("#kpi-studios-vn").textContent = `含 ${nicheCount} 家小眾 · ${vnCount} 家 VN 社團`;
+    $("#kpi-groups-count").textContent = `涵蓋 ${gCount} 大遊戲集團`;
+  } else {
+    $("#kpi-series-linked").textContent = `${linkedSeriesCount} 个已双向关联厂牌`;
+    $("#kpi-studios-vn").textContent = `含 ${nicheCount} 家小众 · ${vnCount} 家 VN 社团`;
+    $("#kpi-groups-count").textContent = `涵盖 ${gCount} 大游戏集团`;
+  }
+}
+
 async function loadPublicData() {
   const [catRes, metaRes, contribRes] = await Promise.all([
     fetch("/data/catalog.v1.json"),
@@ -457,13 +580,7 @@ async function loadPublicData() {
   $("#kpi-overrides").textContent = Object.keys(state.catalog.appid_overrides || {}).length;
   $("#kpi-contributors").textContent = state.contributors.length;
 
-  const linkedSeriesCount = state.graph.seriesNodes.filter((s) => s._linkedStudios.length > 0).length;
-  const nicheCount = state.graph.studioNodes.filter((s) => s.category === "niche").length;
-  const vnCount = state.graph.studioNodes.filter((s) => s.category === "vn").length;
-  $("#kpi-series-linked").textContent = `${linkedSeriesCount} 个已双向关联厂牌`;
-  $("#kpi-studios-vn").textContent = `含 ${nicheCount} 家小众 · ${vnCount} 家 VN 社团`;
-  $("#kpi-groups-count").textContent = `涵盖 ${state.graph.parentGroups.length} 大游戏集团`;
-
+  updateKpiSubtitles();
   renderBrowseFilters();
   renderBrowse();
   renderContributors();
@@ -493,7 +610,7 @@ function renderAuth() {
   const submitBtn = $("#submit-btn");
 
   if (!state.user) {
-    area.innerHTML = `<a href="/api/auth/steam" class="btn btn-primary btn-sm">Steam 登录</a>`;
+    area.innerHTML = `<a href="/api/auth/steam" class="btn btn-primary btn-sm">${esc(t("steam_login"))}</a>`;
     gate.classList.remove("hidden");
     submitBtn.disabled = true;
     return;
@@ -508,9 +625,9 @@ function renderAuth() {
     <div class="user-chip">
       ${state.user.avatar ? `<img src="${esc(state.user.avatar)}" alt="" referrerpolicy="no-referrer" />` : ""}
       <span>${esc(state.user.display_name)}</span>
-      ${state.user.is_admin ? `<span class="badge badge-warn">管理员</span>` : ""}
+      ${state.user.is_admin ? `<span class="badge badge-warn">${esc(t("admin_badge"))}</span>` : ""}
     </div>
-    <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">退出</button>
+    <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">${esc(t("logout"))}</button>
   `;
   $("#logout-btn").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -554,22 +671,22 @@ function renderBrowseFilters() {
   let pills = [];
   if (state.browseSub === "series") {
     pills = [
-      { id: "all", label: "全部系列" },
-      { id: "linked", label: "已关联厂牌" },
-      { id: "anchored", label: "含开头 / 复合限定" },
-      { id: "priority", label: "联名优先前缀" },
-      { id: "strict", label: "严格厂商校验" },
+      { id: "all", label: t("filter_all_series") },
+      { id: "linked", label: t("filter_linked") },
+      { id: "anchored", label: t("filter_anchored") },
+      { id: "priority", label: t("filter_priority") },
+      { id: "strict", label: t("filter_strict") },
     ];
   } else if (state.browseSub === "studios") {
     pills = [
-      { id: "all", label: "全部厂牌" },
-      { id: "aaa", label: "主流大厂" },
-      { id: "indie", label: "精品独立" },
-      { id: "niche", label: "垂直小众" },
-      { id: "vn", label: "Galgame / VN" },
-      { id: "with_series", label: "有关联系列" },
-      { id: "parent", label: "含旗下工作室" },
-      { id: "port", label: "跨平台移植商" },
+      { id: "all", label: t("filter_all_studios") },
+      { id: "aaa", label: t("cat_aaa") },
+      { id: "indie", label: t("cat_indie") },
+      { id: "niche", label: t("cat_niche") },
+      { id: "vn", label: t("cat_vn") },
+      { id: "with_series", label: t("filter_with_series") },
+      { id: "parent", label: t("filter_parent") },
+      { id: "port", label: t("cat_port") },
     ];
   }
 
@@ -614,17 +731,20 @@ function renderBrowse() {
       if (state.browseFilter === "strict" && !s.strict_studio) return false;
       if (!q) return true;
       return (
-        s.name.toLowerCase().includes(q) ||
+        matchesAllLangNames(s, q) ||
         s._terms.some((t) => t.toLowerCase().includes(q)) ||
-        s._linkedStudios.some((st) => st.name.toLowerCase().includes(q)) ||
+        s._linkedStudios.some((st) => matchesAllLangNames(st, q)) ||
         (s.studios || []).some((st) => st.toLowerCase().includes(q))
       );
     });
-    metaEl.textContent = `显示 ${items.length} / ${state.graph.seriesNodes.length} 个权威系列`;
+    metaEl.textContent =
+      state.lang === "en"
+        ? `Showing ${items.length} / ${state.graph.seriesNodes.length} curated franchises`
+        : `显示 ${items.length} / ${state.graph.seriesNodes.length} 个权威系列`;
     listEl.innerHTML = items.length
       ? items
           .map((s) => {
-            const { primary, secondary } = splitDisplayName(s.name);
+            const { primary, secondary } = splitDisplayName(displayEntryName(s));
             const kwShown = s._rules.displayItems.slice(0, 5);
             const kwMore = s._rules.displayItems.length - kwShown.length;
             const stShown = s._linkedStudios.slice(0, 4);
@@ -637,13 +757,13 @@ function renderBrowse() {
                   ${secondary ? `<div class="entry-subtitle">${esc(secondary)}</div>` : ""}
                 </div>
                 <div class="entry-badges">
-                  ${s.priority_prefix ? `<span class="badge badge-cyan">联名优先</span>` : ""}
-                  ${s.strict_studio ? `<span class="badge badge-warn">严格校验</span>` : ""}
+                  ${s.priority_prefix ? `<span class="badge badge-cyan">${esc(t("badge_priority"))}</span>` : ""}
+                  ${s.strict_studio ? `<span class="badge badge-warn">${esc(t("badge_strict"))}</span>` : ""}
                 </div>
               </div>
 
               <div>
-                <div class="section-mini-label">匹配规则</div>
+                <div class="section-mini-label">${esc(t("lbl_rules"))}</div>
                 <div class="chip-row">
                   ${kwShown.map((item) => renderRuleChip(item)).join("")}
                   ${kwMore > 0 ? `<span class="chip chip-muted">+${kwMore}</span>` : ""}
@@ -653,15 +773,15 @@ function renderBrowse() {
               ${
                 stShown.length || s._rawOnlyStudios.length
                   ? `<div>
-                      <div class="section-mini-label">关联厂商</div>
+                      <div class="section-mini-label">${esc(t("lbl_studios"))}</div>
                       <div class="chip-row">
                         ${stShown
                           .map(
                             (st) =>
-                              `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(st.name)}">${esc(splitDisplayName(st.name).primary)}</button>`
+                              `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(st.name)}">${esc(splitDisplayName(displayEntryName(st)).primary)}</button>`
                           )
                           .join("")}
-                        ${stMore > 0 ? `<span class="chip chip-muted">+${stMore} 厂</span>` : ""}
+                        ${stMore > 0 ? `<span class="chip chip-muted">+${stMore}</span>` : ""}
                         ${!stShown.length ? s._rawOnlyStudios.slice(0, 3).map((r) => `<span class="chip chip-muted">${esc(r)}</span>`).join("") : ""}
                       </div>
                     </div>`
@@ -669,13 +789,21 @@ function renderBrowse() {
               }
 
               <div class="entry-footer">
-                <span>${s._linkedStudios.length ? `已关联 ${s._linkedStudios.length} 家厂牌` : "通用系列规则"}</span>
-                <button type="button" class="link-inline" data-quick-series="${esc(s.name)}">补充 / 纠错</button>
+                <span>${
+                  state.lang === "en"
+                    ? s._linkedStudios.length
+                      ? `${s._linkedStudios.length} linked studios`
+                      : "General rule"
+                    : s._linkedStudios.length
+                    ? `已关联 ${s._linkedStudios.length} 家厂牌`
+                    : "通用系列规则"
+                }</span>
+                <button type="button" class="link-inline" data-quick-series="${esc(s.name)}">${esc(t("lbl_edit"))}</button>
               </div>
             </article>`;
           })
           .join("")
-      : `<div class="empty-hint">未找到匹配的系列规则，可在「提交纠偏」中申请新增。</div>`;
+      : `<div class="empty-hint">${state.lang === "en" ? "No matching franchises found." : "未找到匹配的系列规则，可在「提交纠偏」中申请新增。"}</div>`;
 
     bindBrowseCardEvents(listEl);
     return;
@@ -694,29 +822,32 @@ function renderBrowse() {
       if (state.browseFilter === "with_series" && totalSeries === 0) return false;
       if (!q) return true;
       return (
-        st.name.toLowerCase().includes(q) ||
+        matchesAllLangNames(st, q) ||
         st._terms.some((t) => t.toLowerCase().includes(q)) ||
         (st._parentRule && st._parentRule.parent.toLowerCase().includes(q)) ||
         st._subsidiaries.some((sub) => sub.studio.toLowerCase().includes(q)) ||
-        st._directSeries.some((s) => s.name.toLowerCase().includes(q)) ||
-        st._inheritedSeries.some((s) => s.name.toLowerCase().includes(q))
+        st._directSeries.some((s) => matchesAllLangNames(s, q)) ||
+        st._inheritedSeries.some((s) => matchesAllLangNames(s, q))
       );
     });
-    metaEl.textContent = `显示 ${items.length} / ${state.graph.studioNodes.length} 家厂牌`;
+    metaEl.textContent =
+      state.lang === "en"
+        ? `Showing ${items.length} / ${state.graph.studioNodes.length} studios`
+        : `显示 ${items.length} / ${state.graph.studioNodes.length} 家厂牌`;
     const catMeta = {
-      aaa: { label: "主流大厂", cls: "badge-blue" },
-      indie: { label: "精品独立", cls: "badge-ok" },
-      niche: { label: "垂直小众", cls: "badge-indigo" },
-      vn: { label: "Galgame / VN", cls: "badge-warn" },
-      port: { label: "移植商", cls: "badge-muted" },
-      studio: { label: "主流大厂", cls: "badge-blue" },
+      aaa: { label: t("cat_aaa"), cls: "badge-blue" },
+      indie: { label: t("cat_indie"), cls: "badge-ok" },
+      niche: { label: t("cat_niche"), cls: "badge-indigo" },
+      vn: { label: t("cat_vn"), cls: "badge-warn" },
+      port: { label: t("cat_port"), cls: "badge-muted" },
+      studio: { label: t("cat_aaa"), cls: "badge-blue" },
     };
 
     listEl.innerHTML = items.length
       ? items
           .map((st) => {
-            const { primary, secondary } = splitDisplayName(st.name);
-            const cm = catMeta[st.category] || { label: "厂牌", cls: "badge-blue" };
+            const { primary, secondary } = splitDisplayName(displayEntryName(st));
+            const cm = catMeta[st.category] || { label: t("cat_aaa"), cls: "badge-blue" };
             const allSeries = [...st._directSeries, ...st._inheritedSeries];
             const sShown = allSeries.slice(0, 4);
             const sMore = allSeries.length - sShown.length;
@@ -738,12 +869,12 @@ function renderBrowse() {
                   ? `<div class="chip-row">
                       ${
                         st._parentRule
-                          ? `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(st._parentRule.parent)}">隶属集团：${esc(splitDisplayName(st._parentRule.parent).primary)}</button>`
+                          ? `<button type="button" class="chip chip-link chip-studio" data-jump-studio="${esc(st._parentRule.parent)}">${esc(t("lbl_parent_prefix"))}${esc(splitDisplayName(displayEntryName(state.graph.studioByName.get(st._parentRule.parent) || { name: st._parentRule.parent })).primary)}</button>`
                           : ""
                       }
                       ${
                         st._subsidiaries.length
-                          ? `<span class="badge badge-indigo">旗下 ${st._subsidiaries.length} 家工作室</span>`
+                          ? `<span class="badge badge-indigo">${state.lang === "en" ? `${st._subsidiaries.length} studios` : `旗下 ${st._subsidiaries.length} 家工作室`}</span>`
                           : ""
                       }
                     </div>`
@@ -753,19 +884,19 @@ function renderBrowse() {
               ${
                 sShown.length
                   ? `<div>
-                      <div class="section-mini-label">关联系列 / IP (${allSeries.length})</div>
+                      <div class="section-mini-label">${esc(t("lbl_series"))} (${allSeries.length})</div>
                       <div class="chip-row">
                         ${sShown
                           .map(
                             (sr) =>
-                              `<button type="button" class="chip chip-link" data-jump-series="${esc(sr.name)}">${esc(splitDisplayName(sr.name).primary)}</button>`
+                              `<button type="button" class="chip chip-link" data-jump-series="${esc(sr.name)}">${esc(splitDisplayName(displayEntryName(sr)).primary)}</button>`
                           )
                           .join("")}
-                        ${sMore > 0 ? `<span class="chip chip-muted">+${sMore} 系列</span>` : ""}
+                        ${sMore > 0 ? `<span class="chip chip-muted">+${sMore}</span>` : ""}
                       </div>
                     </div>`
                   : `<div>
-                      <div class="section-mini-label">识别规则</div>
+                      <div class="section-mini-label">${esc(t("lbl_rules"))}</div>
                       <div class="chip-row">
                         ${st._rules.displayItems.slice(0, 4).map((item) => renderRuleChip(item)).join("")}
                       </div>
@@ -773,13 +904,13 @@ function renderBrowse() {
               }
 
               <div class="entry-footer">
-                <span>${st.curated ? "精选模式默认展示" : "精选模式默认隐藏"}</span>
-                <button type="button" class="link-inline" data-quick-studio="${esc(st.name)}">补充别名</button>
+                <span>${st.curated ? esc(t("lbl_curated_on")) : esc(t("lbl_curated_off"))}</span>
+                <button type="button" class="link-inline" data-quick-studio="${esc(st.name)}">${esc(t("lbl_edit_studio"))}</button>
               </div>
             </article>`;
           })
           .join("")
-      : `<div class="empty-hint">未找到匹配的厂商规则，可在「提交纠偏」中申请新增。</div>`;
+      : `<div class="empty-hint">${state.lang === "en" ? "No matching studios found." : "未找到匹配的厂商规则，可在「提交纠偏」中申请新增。"}</div>`;
 
     bindBrowseCardEvents(listEl);
     return;
@@ -789,19 +920,22 @@ function renderBrowse() {
     const groups = state.graph.parentGroups.filter((g) => {
       if (!q) return true;
       return (
-        g.parent.toLowerCase().includes(q) ||
+        matchesAllLangNames(g.parentNode || { name: g.parent }, q) ||
         g.unconditional.some((r) => r.studio.toLowerCase().includes(q)) ||
         g.conditional.some((r) => r.studio.toLowerCase().includes(q)) ||
-        g.series.some((s) => s.name.toLowerCase().includes(q))
+        g.series.some((s) => matchesAllLangNames(s, q))
       );
     });
     const totalRules = groups.reduce((acc, g) => acc + g.unconditional.length + g.conditional.length, 0);
-    metaEl.textContent = `共 ${groups.length} 大游戏集团 · ${totalRules} 条母子公司归属规则（实线为默认归并，虚线为后期收购·仅母公司发行时归并）`;
+    metaEl.textContent =
+      state.lang === "en"
+        ? `${groups.length} publisher groups · ${totalRules} subsidiary rules (solid: default merge; dashed: acquired, merged only when published by parent)`
+        : `共 ${groups.length} 大游戏集团 · ${totalRules} 条母子公司归属规则（实线为默认归并，虚线为后期收购·仅母公司发行时归并）`;
 
     listEl.innerHTML = groups.length
       ? groups
           .map((g) => {
-            const { primary, secondary } = splitDisplayName(g.parent);
+            const { primary, secondary } = splitDisplayName(displayEntryName(g.parentNode || { name: g.parent }));
             return `
             <article class="entry-card">
               <div class="entry-head">
@@ -1017,18 +1151,26 @@ function renderDetailDrawer() {
       closeDetailDrawer();
       return;
     }
-    $("#drawer-kind-badge").textContent = "系列 / IP 详情";
+    $("#drawer-kind-badge").textContent = state.lang === "en" ? "Franchise Details" : "系列 / IP 详情";
     $("#drawer-kind-badge").className = "badge badge-cyan";
-    const { primary, secondary } = splitDisplayName(s.name);
+    const { primary, secondary } = splitDisplayName(displayEntryName(s));
+    const i18nBadges = s.i18n
+      ? `<div class="chip-row" style="margin-top:6px;">
+          <span class="chip chip-muted">简：${esc(s.i18n.zh_cn || s.name)}</span>
+          <span class="chip chip-muted">繁：${esc(s.i18n.zh_tw || s.name)}</span>
+          <span class="chip chip-muted">EN：${esc(s.i18n.en || s.name)}</span>
+        </div>`
+      : "";
 
     body.innerHTML = `
       <div>
         <h2 class="drawer-title" id="drawer-title">${esc(primary)}</h2>
         ${secondary ? `<div class="drawer-subtitle">${esc(secondary)}</div>` : ""}
+        ${i18nBadges}
         <div class="chip-row" style="margin-top:10px;">
           <span class="badge badge-blue">ID: ${esc(s.id)}</span>
-          ${s.priority_prefix ? `<span class="badge badge-cyan">联名优先前缀</span>` : ""}
-          ${s.strict_studio ? `<span class="badge badge-warn">严格厂商交叉校验</span>` : `<span class="badge badge-muted">标准系列校验</span>`}
+          ${s.priority_prefix ? `<span class="badge badge-cyan">${esc(t("badge_priority"))}</span>` : ""}
+          ${s.strict_studio ? `<span class="badge badge-warn">${esc(t("badge_strict"))}</span>` : `<span class="badge badge-muted">${state.lang === "en" ? "Standard check" : "标准系列校验"}</span>`}
         </div>
       </div>
 
@@ -1109,23 +1251,31 @@ function renderDetailDrawer() {
       closeDetailDrawer();
       return;
     }
-    $("#drawer-kind-badge").textContent = "厂商 / 厂牌详情";
+    $("#drawer-kind-badge").textContent = state.lang === "en" ? "Studio Details" : "厂商 / 厂牌详情";
     $("#drawer-kind-badge").className = "badge badge-indigo";
-    const { primary, secondary } = splitDisplayName(st.name);
+    const { primary, secondary } = splitDisplayName(displayEntryName(st));
     const catLabel = {
-      aaa: "主流大厂 / 发行巨头",
-      indie: "知名独立 / 精品工作室",
-      niche: "垂直小众 / 特色厂牌",
-      vn: "Galgame / VN 社团",
-      port: "跨平台移植商",
-      studio: "主流大厂",
+      aaa: t("cat_aaa"),
+      indie: t("cat_indie"),
+      niche: t("cat_niche"),
+      vn: t("cat_vn"),
+      port: t("cat_port"),
+      studio: t("cat_aaa"),
     };
     const allSeries = [...st._directSeries, ...st._inheritedSeries];
+    const i18nBadges = st.i18n
+      ? `<div class="chip-row" style="margin-top:6px;">
+          <span class="chip chip-muted">简：${esc(st.i18n.zh_cn || st.name)}</span>
+          <span class="chip chip-muted">繁：${esc(st.i18n.zh_tw || st.name)}</span>
+          <span class="chip chip-muted">EN：${esc(st.i18n.en || st.name)}</span>
+        </div>`
+      : "";
 
     body.innerHTML = `
       <div>
         <h2 class="drawer-title" id="drawer-title">${esc(primary)}</h2>
         ${secondary ? `<div class="drawer-subtitle">${esc(secondary)}</div>` : ""}
+        ${i18nBadges}
         <div class="chip-row" style="margin-top:10px;">
           <span class="badge badge-indigo">${esc(catLabel[st.category] || "厂牌")}</span>
           <span class="badge ${st.curated ? "badge-ok" : "badge-muted"}">${st.curated ? "精选模式默认展示" : "精选模式默认隐藏"}</span>
@@ -1541,6 +1691,8 @@ function buildSeriesPrefill(name) {
     is_existing: true,
     existing_id: s.id,
     name: s.name,
+    name_zh_tw: s.i18n?.zh_tw || "",
+    name_en: s.i18n?.en || "",
     studios: (s.studios || []).join(", "),
     strict_studio: Boolean(s.strict_studio),
     priority_prefix: Boolean(s.priority_prefix),
@@ -1558,6 +1710,8 @@ function buildStudioPrefill(name) {
     is_existing: true,
     existing_id: st.id,
     name: st.name,
+    name_zh_tw: st.i18n?.zh_tw || "",
+    name_en: st.i18n?.en || "",
     category: rawCat,
     curated: st.curated !== false,
     editable_rows: st._rules.editableRows.length ? st._rules.editableRows : [{ mode: "contains", terms: "" }],
@@ -1753,9 +1907,19 @@ function renderSubmitFields() {
           : ""
       }
       <label class="field">
-        <span><strong>系列规范名称 *</strong>（输入已有系列名将自动回填原规则进入编辑模式）</span>
+        <span><strong>系列规范名称（简体中文 / 默认主名）*</strong>（输入已有系列名将自动回填原规则进入编辑模式）</span>
         <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：死亡搁浅 / Death Stranding" />
       </label>
+      <div class="form-row-2">
+        <label class="field">
+          <span>繁體中文展示名（可选，如台港常用译名）</span>
+          <input id="f-name-tw" class="input" value="${esc(pre.name_zh_tw || "")}" placeholder="例如：惡靈古堡 / Resident Evil" />
+        </label>
+        <label class="field">
+          <span>English Display Name（可选）</span>
+          <input id="f-name-en" class="input" value="${esc(pre.name_en || "")}" placeholder="e.g. Resident Evil" />
+        </label>
+      </div>
       <div class="field">
         <span><strong>${isExisting ? "匹配规则（已回填，可直接修改、切换模式或删除）*" : "匹配规则 *"}</strong></span>
         ${createRuleBuilderMarkup(true, "例如：Death Stranding, 死亡搁浅, 死亡擱淺")}
@@ -1808,9 +1972,19 @@ function renderSubmitFields() {
           : ""
       }
       <label class="field">
-        <span><strong>厂商规范名称 *</strong>（输入已有厂牌名将自动回填原规则进入编辑模式）</span>
+        <span><strong>厂商规范名称（简体中文 / 默认主名）*</strong>（输入已有厂牌名将自动回填原规则进入编辑模式）</span>
         <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：Kairosoft / 开罗" />
       </label>
+      <div class="form-row-2">
+        <label class="field">
+          <span>繁體中文展示名（可选）</span>
+          <input id="f-name-tw" class="input" value="${esc(pre.name_zh_tw || "")}" placeholder="例如：Kairosoft / 開羅" />
+        </label>
+        <label class="field">
+          <span>English Display Name（可选）</span>
+          <input id="f-name-en" class="input" value="${esc(pre.name_en || "")}" placeholder="e.g. Kairosoft" />
+        </label>
+      </div>
       <div class="field">
         <span><strong>${isExisting ? "Steam 厂商匹配规则（已回填，可直接修改或删除）*" : "Steam 开发商 / 发行商匹配规则 *"}</strong></span>
         ${createRuleBuilderMarkup(false, "例如：Yuzusoft, YUZUSOFT, Yuzusoft SOUR, 柚子社")}
@@ -1954,6 +2128,8 @@ async function handleSubmit(ev) {
     payload.replace_existing = $("#f-replace-existing")?.value === "1";
     payload.kept_raw_patterns = collectKeptRawPatterns();
     payload.name = $("#f-name").value.trim();
+    payload.name_zh_tw = ($("#f-name-tw")?.value || "").trim();
+    payload.name_en = ($("#f-name-en")?.value || "").trim();
     payload.rules = collectRuleRows();
     payload.studios = $("#f-studios").value;
     payload.strict_studio = $("#f-strict-studio").checked;
@@ -1963,6 +2139,8 @@ async function handleSubmit(ev) {
     payload.replace_existing = $("#f-replace-existing")?.value === "1";
     payload.kept_raw_patterns = collectKeptRawPatterns();
     payload.name = $("#f-name").value.trim();
+    payload.name_zh_tw = ($("#f-name-tw")?.value || "").trim();
+    payload.name_en = ($("#f-name-en")?.value || "").trim();
     payload.rules = collectRuleRows();
     payload.category = $("#f-category").value;
     payload.curated = $("#f-curated").checked;
@@ -2208,6 +2386,9 @@ async function loadAdminPrs() {
 }
 
 function initEvents() {
+  $$("#lang-switcher .lang-btn").forEach((b) =>
+    b.addEventListener("click", () => setLang(b.dataset.lang))
+  );
   $("#brand-home").addEventListener("click", (e) => {
     e.preventDefault();
     switchTab("browse");
@@ -2279,6 +2460,7 @@ function initEvents() {
   }
 }
 
+applyStaticI18n();
 initEvents();
 renderSubmitFields();
 loadPublicData();

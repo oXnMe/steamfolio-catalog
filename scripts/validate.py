@@ -64,6 +64,8 @@ def main() -> None:
         check_regex(pat, f"series[{sid}]")
         if not isinstance(item.get("studios", []), list):
             fail(f"series[{sid}].studios must be an array")
+        if "i18n" in item and not isinstance(item["i18n"], dict):
+            fail(f"series[{sid}].i18n must be an object")
 
     if not isinstance(studios, list) or len(studios) < 20:
         fail("studios.json must be a non-empty array with at least 20 entries")
@@ -88,6 +90,8 @@ def main() -> None:
         cat = str(item.get("category", "aaa")).strip()
         if cat not in {"aaa", "indie", "niche", "vn", "port", "studio"}:
             fail(f"studios[{sid}] has invalid category: {cat!r}")
+        if "i18n" in item and not isinstance(item["i18n"], dict):
+            fail(f"studios[{sid}].i18n must be an object")
 
     if not isinstance(subsidiaries, list):
         fail("subsidiary_rules.json must be an array")

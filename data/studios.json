@@ -5,7 +5,12 @@
     "pattern": "(?i)^valve\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Valve",
+      "zh_tw": "Valve",
+      "en": "Valve"
+    }
   },
   {
     "id": "fromsoftware",
@@ -13,7 +18,12 @@
     "pattern": "(?i)from\\s*software",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "FromSoftware",
+      "zh_tw": "FromSoftware",
+      "en": "FromSoftware"
+    }
   },
   {
     "id": "capcom",
@@ -21,7 +31,12 @@
     "pattern": "(?i)\\bcapcom\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Capcom / 卡普空",
+      "zh_tw": "Capcom / 卡普空",
+      "en": "Capcom"
+    }
   },
   {
     "id": "paradox",
@@ -29,7 +44,12 @@
     "pattern": "(?i)\\bparadox\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Paradox / P社",
+      "zh_tw": "Paradox / P社",
+      "en": "Paradox Interactive"
+    }
   },
   {
     "id": "square_enix",
@@ -37,7 +57,12 @@
     "pattern": "(?i)\\bsquare\\s*enix\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Square Enix",
+      "zh_tw": "Square Enix",
+      "en": "Square Enix"
+    }
   },
   {
     "id": "sega",
@@ -45,7 +70,12 @@
     "pattern": "(?i)\\bsega\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "SEGA / 世嘉",
+      "zh_tw": "SEGA / 世嘉",
+      "en": "SEGA"
+    }
   },
   {
     "id": "atlus",
@@ -53,7 +83,12 @@
     "pattern": "(?i)\\batlus\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "ATLUS",
+      "zh_tw": "ATLUS",
+      "en": "ATLUS"
+    }
   },
   {
     "id": "ubisoft",
@@ -61,7 +96,12 @@
     "pattern": "(?i)\\bubisoft\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Ubisoft / 育碧",
+      "zh_tw": "Ubisoft / 育碧",
+      "en": "Ubisoft"
+    }
   },
   {
     "id": "bandai_namco",
@@ -69,7 +109,12 @@
     "pattern": "(?i)\\bbandai\\s*namco\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Bandai Namco / 万代南梦宫",
+      "zh_tw": "Bandai Namco / 萬代南夢宮",
+      "en": "Bandai Namco"
+    }
   },
   {
     "id": "koei_tecmo",
@@ -77,7 +122,12 @@
     "pattern": "(?i)\\bkoei\\s*tecmo\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Koei Tecmo / 光荣特库摩",
+      "zh_tw": "Koei Tecmo / 光榮特庫摩",
+      "en": "Koei Tecmo"
+    }
   },
   {
     "id": "devolver_digital",
@@ -85,7 +135,12 @@
     "pattern": "(?i)\\bdevolver\\s*digital\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Devolver Digital",
+      "zh_tw": "Devolver Digital",
+      "en": "Devolver Digital"
+    }
   },
   {
     "id": "supergiant_games",
@@ -93,7 +148,12 @@
     "pattern": "(?i)\\bsupergiant\\s*games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Supergiant Games",
+      "zh_tw": "Supergiant Games",
+      "en": "Supergiant Games"
+    }
   },
   {
     "id": "klei_entertainment",
@@ -101,7 +161,12 @@
     "pattern": "(?i)\\bklei\\s*entertainment\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Klei Entertainment",
+      "zh_tw": "Klei Entertainment",
+      "en": "Klei Entertainment"
+    }
   },
   {
     "id": "larian_studios",
@@ -109,7 +174,12 @@
     "pattern": "(?i)\\blarian\\s*studios\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Larian Studios",
+      "zh_tw": "Larian Studios",
+      "en": "Larian Studios"
+    }
   },
   {
     "id": "cd_projekt_red",
@@ -117,7 +187,12 @@
     "pattern": "(?i)\\bcd\\s*projekt\\s*red\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "CD Projekt Red",
+      "zh_tw": "CD Projekt Red",
+      "en": "CD Projekt Red"
+    }
   },
   {
     "id": "bethesda",
@@ -125,7 +200,12 @@
     "pattern": "(?i)\\bbethesda\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Bethesda / B社",
+      "zh_tw": "Bethesda / B社",
+      "en": "Bethesda"
+    }
   },
   {
     "id": "rockstar_games",
@@ -133,7 +213,12 @@
     "pattern": "(?i)\\brockstar\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Rockstar Games",
+      "zh_tw": "Rockstar Games",
+      "en": "Rockstar Games"
+    }
   },
   {
     "id": "obsidian",
@@ -141,7 +226,12 @@
     "pattern": "(?i)\\bobsidian\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Obsidian / 黑曜石",
+      "zh_tw": "Obsidian / 黑曜石",
+      "en": "Obsidian Entertainment"
+    }
   },
   {
     "id": "arkane_studios",
@@ -149,15 +239,28 @@
     "pattern": "(?i)\\barkane\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Arkane Studios",
+      "zh_tw": "Arkane Studios",
+      "en": "Arkane Studios"
+    }
   },
   {
     "id": "nihon_falcom",
     "name": "Nihon Falcom",
-    "pattern": "(?i)\\b(nihon\\s*)?falcom\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Nihon Falcom",
+      "Falcom"
+    ],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Nihon Falcom",
+      "zh_tw": "Nihon Falcom",
+      "en": "Nihon Falcom"
+    }
   },
   {
     "id": "spike_chunsoft",
@@ -165,7 +268,12 @@
     "pattern": "(?i)\\bspike\\s*chunsoft\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Spike Chunsoft",
+      "zh_tw": "Spike Chunsoft",
+      "en": "Spike Chunsoft"
+    }
   },
   {
     "id": "annapurna_interactive",
@@ -173,31 +281,73 @@
     "pattern": "(?i)\\bannapurna\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Annapurna Interactive",
+      "zh_tw": "Annapurna Interactive",
+      "en": "Annapurna Interactive"
+    }
   },
   {
     "id": "sony_playstation",
     "name": "Sony PlayStation / 索尼",
-    "pattern": "(?i)\\bplaystation\\b|\\bsony\\s*(?:interactive|computer|online)\\s*entertainment\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "PlayStation PC",
+      "PlayStation Publishing",
+      "PlayStation Mobile",
+      "PlayStation Studios",
+      "Sony Interactive Entertainment",
+      "Sony Computer Entertainment",
+      "Sony Online Entertainment",
+      "索尼互动娱乐",
+      "索尼電腦娛樂"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Sony PlayStation / 索尼",
+      "zh_tw": "Sony PlayStation / 索尼",
+      "en": "Sony PlayStation"
+    }
   },
   {
     "id": "xbox",
     "name": "Xbox / 微软",
-    "pattern": "(?i)\\bxbox\\s*game\\s*studios\\b|\\bmicrosoft\\s*(?:game\\s*)?studios\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Xbox Game Studios",
+      "Microsoft Studios",
+      "Microsoft Game Studios",
+      "Microsoft Corporation",
+      "微软游戏工作室"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Xbox / 微软",
+      "zh_tw": "Xbox / 微軟",
+      "en": "Xbox Game Studios"
+    }
   },
   {
     "id": "ea",
     "name": "EA",
-    "pattern": "(?i)\\belectronic\\s*arts\\b|^ea\\s+(?:sports|games|originals|motive)\\b",
-    "aliases": [],
+    "pattern": "(?i)^ea$",
+    "aliases": [
+      "Electronic Arts",
+      "EA Sports",
+      "EA Games",
+      "EA Originals",
+      "EA Motive"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "EA",
+      "zh_tw": "EA",
+      "en": "EA"
+    }
   },
   {
     "id": "2k",
@@ -205,7 +355,12 @@
     "pattern": "(?i)\\b2k\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "2K",
+      "zh_tw": "2K",
+      "en": "2K"
+    }
   },
   {
     "id": "firaxis_games",
@@ -213,7 +368,12 @@
     "pattern": "(?i)\\bfiraxis\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Firaxis Games",
+      "zh_tw": "Firaxis Games",
+      "en": "Firaxis Games"
+    }
   },
   {
     "id": "hangar_13",
@@ -221,7 +381,12 @@
     "pattern": "(?i)\\bhangar\\s*13\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Hangar 13",
+      "zh_tw": "Hangar 13",
+      "en": "Hangar 13"
+    }
   },
   {
     "id": "visual_concepts",
@@ -229,7 +394,12 @@
     "pattern": "(?i)\\bvisual\\s*concepts\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Visual Concepts",
+      "zh_tw": "Visual Concepts",
+      "en": "Visual Concepts"
+    }
   },
   {
     "id": "irrational_games",
@@ -237,7 +407,12 @@
     "pattern": "(?i)\\birrational\\s*games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Irrational Games",
+      "zh_tw": "Irrational Games",
+      "en": "Irrational Games"
+    }
   },
   {
     "id": "activision",
@@ -245,15 +420,31 @@
     "pattern": "(?i)\\bactivision\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Activision / 动视",
+      "zh_tw": "Activision / 動視",
+      "en": "Activision"
+    }
   },
   {
     "id": "warner_bros",
     "name": "Warner Bros. / 华纳",
-    "pattern": "(?i)\\bwarner\\s*bros\\.?\\b|\\bwb\\s+games\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Warner Bros.",
+      "Warner Bros",
+      "WB Games",
+      "Warner Bros. Interactive Entertainment",
+      "Warner Bros. Games"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Warner Bros. / 华纳",
+      "zh_tw": "Warner Bros. / 華納",
+      "en": "Warner Bros. Games"
+    }
   },
   {
     "id": "konami",
@@ -261,7 +452,12 @@
     "pattern": "(?i)\\bkonami\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Konami / 科乐美",
+      "zh_tw": "Konami / 科樂美",
+      "en": "Konami"
+    }
   },
   {
     "id": "team17",
@@ -269,7 +465,12 @@
     "pattern": "(?i)\\bteam17\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Team17",
+      "zh_tw": "Team17",
+      "en": "Team17"
+    }
   },
   {
     "id": "hooded_horse",
@@ -277,7 +478,12 @@
     "pattern": "(?i)\\bhooded\\s*horse\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Hooded Horse",
+      "zh_tw": "Hooded Horse",
+      "en": "Hooded Horse"
+    }
   },
   {
     "id": "chucklefish",
@@ -285,7 +491,12 @@
     "pattern": "(?i)\\bchucklefish\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Chucklefish",
+      "zh_tw": "Chucklefish",
+      "en": "Chucklefish"
+    }
   },
   {
     "id": "raw_fury",
@@ -293,15 +504,29 @@
     "pattern": "(?i)\\braw\\s*fury\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Raw Fury",
+      "zh_tw": "Raw Fury",
+      "en": "Raw Fury"
+    }
   },
   {
     "id": "focus_entertainment",
     "name": "Focus Entertainment",
-    "pattern": "(?i)\\bfocus\\s*(entertainment|home)\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Focus Entertainment",
+      "Focus Home Interactive",
+      "Focus Home"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Focus Entertainment",
+      "zh_tw": "Focus Entertainment",
+      "en": "Focus Entertainment"
+    }
   },
   {
     "id": "thq_nordic",
@@ -309,7 +534,12 @@
     "pattern": "(?i)\\bthq\\s*nordic\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "THQ Nordic",
+      "zh_tw": "THQ Nordic",
+      "en": "THQ Nordic"
+    }
   },
   {
     "id": "creative_assembly",
@@ -317,7 +547,12 @@
     "pattern": "(?i)\\bcreative\\s*assembly\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Creative Assembly",
+      "zh_tw": "Creative Assembly",
+      "en": "Creative Assembly"
+    }
   },
   {
     "id": "id_software",
@@ -325,7 +560,12 @@
     "pattern": "(?i)\\bid\\s*software\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "id Software",
+      "zh_tw": "id Software",
+      "en": "id Software"
+    }
   },
   {
     "id": "kojima_productions",
@@ -333,7 +573,12 @@
     "pattern": "(?i)\\bkojima\\s*productions\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Kojima Productions",
+      "zh_tw": "Kojima Productions",
+      "en": "Kojima Productions"
+    }
   },
   {
     "id": "remedy",
@@ -341,7 +586,12 @@
     "pattern": "(?i)\\bremedy\\s*entertainment\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Remedy",
+      "zh_tw": "Remedy",
+      "en": "Remedy"
+    }
   },
   {
     "id": "gamera_games",
@@ -349,7 +599,12 @@
     "pattern": "(?i)\\bgamera\\s*games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Gamera Games",
+      "zh_tw": "Gamera Games",
+      "en": "Gamera Games"
+    }
   },
   {
     "id": "505_games",
@@ -357,7 +612,12 @@
     "pattern": "(?i)\\b505\\s*games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "505 Games",
+      "zh_tw": "505 Games",
+      "en": "505 Games"
+    }
   },
   {
     "id": "coffee_stain",
@@ -365,15 +625,28 @@
     "pattern": "(?i)\\bcoffee\\s*stain\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Coffee Stain",
+      "zh_tw": "Coffee Stain",
+      "en": "Coffee Stain"
+    }
   },
   {
     "id": "io_interactive",
     "name": "IO Interactive",
-    "pattern": "(?i)\\bio[\\s\\-]*interactive\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "IO Interactive",
+      "IO-Interactive"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "IO Interactive",
+      "zh_tw": "IO Interactive",
+      "en": "IO Interactive"
+    }
   },
   {
     "id": "entry",
@@ -381,7 +654,12 @@
     "pattern": "(?i)\\bsoftstar\\b|软星科技|軟星科技|大宇资讯|大宇資訊",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "大宇资讯 / Softstar",
+      "zh_tw": "大宇資訊 / Softstar",
+      "en": "Softstar"
+    }
   },
   {
     "id": "domo",
@@ -389,15 +667,31 @@
     "pattern": "(?i)\\bdomo\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "DOMO",
+      "zh_tw": "DOMO",
+      "en": "DOMO"
+    }
   },
   {
     "id": "tt_games",
     "name": "TT Games / Traveller's Tales",
-    "pattern": "(?i)\\btraveller'?s\\s+tales\\b|\\btt\\s+(games|fusion|odyssey)\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "TT Games",
+      "TT Fusion",
+      "TT Odyssey",
+      "Traveller's Tales",
+      "Travellers Tales"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "TT Games / Traveller's Tales",
+      "zh_tw": "TT Games / Traveller's Tales",
+      "en": "TT Games / Traveller's Tales"
+    }
   },
   {
     "id": "feral_interactive",
@@ -405,7 +699,12 @@
     "pattern": "(?i)\\bferal\\s+interactive\\b",
     "aliases": [],
     "category": "port",
-    "curated": false
+    "curated": false,
+    "i18n": {
+      "zh_cn": "Feral Interactive",
+      "zh_tw": "Feral Interactive",
+      "en": "Feral Interactive"
+    }
   },
   {
     "id": "aspyr",
@@ -413,15 +712,28 @@
     "pattern": "(?i)\\baspyr\\b",
     "aliases": [],
     "category": "port",
-    "curated": false
+    "curated": false,
+    "i18n": {
+      "zh_cn": "Aspyr",
+      "zh_tw": "Aspyr",
+      "en": "Aspyr"
+    }
   },
   {
     "id": "dice",
     "name": "DICE",
-    "pattern": "(?i)\\b(?:ea\\s+)?dice\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "DICE",
+      "EA DICE"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "DICE",
+      "zh_tw": "DICE",
+      "en": "DICE"
+    }
   },
   {
     "id": "bioware",
@@ -429,7 +741,12 @@
     "pattern": "(?i)\\bbioware\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "BioWare",
+      "zh_tw": "BioWare",
+      "en": "BioWare"
+    }
   },
   {
     "id": "respawn_entertainment",
@@ -437,7 +754,12 @@
     "pattern": "(?i)\\brespawn\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Respawn Entertainment",
+      "zh_tw": "Respawn Entertainment",
+      "en": "Respawn Entertainment"
+    }
   },
   {
     "id": "maxis",
@@ -445,7 +767,12 @@
     "pattern": "(?i)\\bmaxis\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Maxis",
+      "zh_tw": "Maxis",
+      "en": "Maxis"
+    }
   },
   {
     "id": "popcap",
@@ -453,7 +780,12 @@
     "pattern": "(?i)\\bpopcap\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "PopCap",
+      "zh_tw": "PopCap",
+      "en": "PopCap"
+    }
   },
   {
     "id": "machinegames",
@@ -461,7 +793,12 @@
     "pattern": "(?i)\\bmachinegames\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "MachineGames",
+      "zh_tw": "MachineGames",
+      "en": "MachineGames"
+    }
   },
   {
     "id": "tango_gameworks",
@@ -469,7 +806,12 @@
     "pattern": "(?i)\\btango\\s*gameworks\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Tango Gameworks",
+      "zh_tw": "Tango Gameworks",
+      "en": "Tango Gameworks"
+    }
   },
   {
     "id": "infinity_ward",
@@ -477,7 +819,12 @@
     "pattern": "(?i)\\binfinity\\s*ward\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Infinity Ward",
+      "zh_tw": "Infinity Ward",
+      "en": "Infinity Ward"
+    }
   },
   {
     "id": "treyarch",
@@ -485,7 +832,12 @@
     "pattern": "(?i)\\btreyarch\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Treyarch",
+      "zh_tw": "Treyarch",
+      "en": "Treyarch"
+    }
   },
   {
     "id": "sledgehammer_games",
@@ -493,7 +845,12 @@
     "pattern": "(?i)\\bsledgehammer\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Sledgehammer Games",
+      "zh_tw": "Sledgehammer Games",
+      "en": "Sledgehammer Games"
+    }
   },
   {
     "id": "raven_software",
@@ -501,15 +858,28 @@
     "pattern": "(?i)\\braven\\s*software\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Raven Software",
+      "zh_tw": "Raven Software",
+      "en": "Raven Software"
+    }
   },
   {
     "id": "rgg_studio",
     "name": "RGG Studio",
-    "pattern": "(?i)\\b(?:ryu\\s+ga\\s+gotoku|rgg)\\s+studio\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Ryu Ga Gotoku Studio",
+      "RGG Studio"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "RGG Studio",
+      "zh_tw": "RGG Studio",
+      "en": "RGG Studio"
+    }
   },
   {
     "id": "naughty_dog",
@@ -517,7 +887,12 @@
     "pattern": "(?i)\\bnaughty\\s*dog\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Naughty Dog",
+      "zh_tw": "Naughty Dog",
+      "en": "Naughty Dog"
+    }
   },
   {
     "id": "insomniac_games",
@@ -525,7 +900,12 @@
     "pattern": "(?i)\\binsomniac\\s*games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Insomniac Games",
+      "zh_tw": "Insomniac Games",
+      "en": "Insomniac Games"
+    }
   },
   {
     "id": "santa_monica_studio",
@@ -533,15 +913,28 @@
     "pattern": "(?i)\\bsanta\\s*monica\\s*studio\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Santa Monica Studio",
+      "zh_tw": "Santa Monica Studio",
+      "en": "Santa Monica Studio"
+    }
   },
   {
     "id": "guerrilla_games",
     "name": "Guerrilla Games",
-    "pattern": "(?i)\\bguerrilla(?:\\s+games)?\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Guerrilla Games",
+      "Guerrilla"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Guerrilla Games",
+      "zh_tw": "Guerrilla Games",
+      "en": "Guerrilla Games"
+    }
   },
   {
     "id": "sucker_punch",
@@ -549,7 +942,12 @@
     "pattern": "(?i)\\bsucker\\s*punch\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Sucker Punch",
+      "zh_tw": "Sucker Punch",
+      "en": "Sucker Punch"
+    }
   },
   {
     "id": "bend_studio",
@@ -557,7 +955,12 @@
     "pattern": "(?i)\\bbend\\s*studio\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Bend Studio",
+      "zh_tw": "Bend Studio",
+      "en": "Bend Studio"
+    }
   },
   {
     "id": "housemarque",
@@ -565,7 +968,12 @@
     "pattern": "(?i)\\bhousemarque\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Housemarque",
+      "zh_tw": "Housemarque",
+      "en": "Housemarque"
+    }
   },
   {
     "id": "nixxes_software",
@@ -573,7 +981,12 @@
     "pattern": "(?i)\\bnixxes\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Nixxes Software",
+      "zh_tw": "Nixxes Software",
+      "en": "Nixxes Software"
+    }
   },
   {
     "id": "polyphony_digital",
@@ -581,7 +994,12 @@
     "pattern": "(?i)\\bpolyphony\\s*digital\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Polyphony Digital",
+      "zh_tw": "Polyphony Digital",
+      "en": "Polyphony Digital"
+    }
   },
   {
     "id": "bluepoint_games",
@@ -589,7 +1007,12 @@
     "pattern": "(?i)\\bbluepoint\\s*games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Bluepoint Games",
+      "zh_tw": "Bluepoint Games",
+      "en": "Bluepoint Games"
+    }
   },
   {
     "id": "playground_games",
@@ -597,7 +1020,12 @@
     "pattern": "(?i)\\bplayground\\s*games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Playground Games",
+      "zh_tw": "Playground Games",
+      "en": "Playground Games"
+    }
   },
   {
     "id": "turn_10",
@@ -605,7 +1033,12 @@
     "pattern": "(?i)\\bturn\\s*10\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Turn 10",
+      "zh_tw": "Turn 10",
+      "en": "Turn 10"
+    }
   },
   {
     "id": "ninja_theory",
@@ -613,7 +1046,12 @@
     "pattern": "(?i)\\bninja\\s*theory\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Ninja Theory",
+      "zh_tw": "Ninja Theory",
+      "en": "Ninja Theory"
+    }
   },
   {
     "id": "undead_labs",
@@ -621,7 +1059,12 @@
     "pattern": "(?i)\\bundead\\s*labs\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Undead Labs",
+      "zh_tw": "Undead Labs",
+      "en": "Undead Labs"
+    }
   },
   {
     "id": "compulsion_games",
@@ -629,7 +1072,12 @@
     "pattern": "(?i)\\bcompulsion\\s*games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Compulsion Games",
+      "zh_tw": "Compulsion Games",
+      "en": "Compulsion Games"
+    }
   },
   {
     "id": "343_industries",
@@ -637,7 +1085,12 @@
     "pattern": "(?i)\\b(?:343\\s*industries|halo\\s*studios)\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "343 Industries",
+      "zh_tw": "343 Industries",
+      "en": "343 Industries"
+    }
   },
   {
     "id": "the_coalition",
@@ -645,7 +1098,12 @@
     "pattern": "(?i)\\bthe\\s*coalition\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "The Coalition",
+      "zh_tw": "The Coalition",
+      "en": "The Coalition"
+    }
   },
   {
     "id": "mojang_studios",
@@ -653,7 +1111,12 @@
     "pattern": "(?i)\\bmojang\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Mojang Studios",
+      "zh_tw": "Mojang Studios",
+      "en": "Mojang Studios"
+    }
   },
   {
     "id": "rocksteady",
@@ -661,7 +1124,12 @@
     "pattern": "(?i)\\brocksteady\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Rocksteady",
+      "zh_tw": "Rocksteady",
+      "en": "Rocksteady"
+    }
   },
   {
     "id": "netherrealm",
@@ -669,7 +1137,12 @@
     "pattern": "(?i)\\bnetherrealm\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "NetherRealm",
+      "zh_tw": "NetherRealm",
+      "en": "NetherRealm"
+    }
   },
   {
     "id": "monolith_productions",
@@ -677,7 +1150,12 @@
     "pattern": "(?i)\\bmonolith\\s*productions\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Monolith Productions",
+      "zh_tw": "Monolith Productions",
+      "en": "Monolith Productions"
+    }
   },
   {
     "id": "gearbox_software",
@@ -685,7 +1163,12 @@
     "pattern": "(?i)\\bgearbox\\s*software\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Gearbox Software",
+      "zh_tw": "Gearbox Software",
+      "en": "Gearbox Software"
+    }
   },
   {
     "id": "codemasters",
@@ -693,7 +1176,12 @@
     "pattern": "(?i)\\bcodemasters\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Codemasters",
+      "zh_tw": "Codemasters",
+      "en": "Codemasters"
+    }
   },
   {
     "id": "humble_games",
@@ -701,15 +1189,28 @@
     "pattern": "(?i)\\bhumble\\s*games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Humble Games",
+      "zh_tw": "Humble Games",
+      "en": "Humble Games"
+    }
   },
   {
     "id": "curve_games",
     "name": "Curve Games",
-    "pattern": "(?i)\\bcurve\\s*(games|digital)\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Curve Games",
+      "Curve Digital"
+    ],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Curve Games",
+      "zh_tw": "Curve Games",
+      "en": "Curve Games"
+    }
   },
   {
     "id": "nacon",
@@ -717,7 +1218,12 @@
     "pattern": "(?i)\\bnacon\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Nacon",
+      "zh_tw": "Nacon",
+      "en": "Nacon"
+    }
   },
   {
     "id": "kalypso_media",
@@ -725,7 +1231,12 @@
     "pattern": "(?i)\\bkalypso\\s*media\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Kalypso Media",
+      "zh_tw": "Kalypso Media",
+      "en": "Kalypso Media"
+    }
   },
   {
     "id": "tinybuild",
@@ -733,7 +1244,12 @@
     "pattern": "(?i)\\btinybuild\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "tinyBuild",
+      "zh_tw": "tinyBuild",
+      "en": "tinyBuild"
+    }
   },
   {
     "id": "blizzard_entertainment",
@@ -741,7 +1257,12 @@
     "pattern": "(?i)\\bblizzard\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Blizzard Entertainment",
+      "zh_tw": "Blizzard Entertainment",
+      "en": "Blizzard Entertainment"
+    }
   },
   {
     "id": "deep_silver",
@@ -749,7 +1270,12 @@
     "pattern": "(?i)\\bdeep\\s+silver\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Deep Silver",
+      "zh_tw": "Deep Silver",
+      "en": "Deep Silver"
+    }
   },
   {
     "id": "rebellion",
@@ -757,7 +1283,12 @@
     "pattern": "(?i)\\brebellion\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Rebellion",
+      "zh_tw": "Rebellion",
+      "en": "Rebellion"
+    }
   },
   {
     "id": "techland",
@@ -765,7 +1296,12 @@
     "pattern": "(?i)\\btechland\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Techland",
+      "zh_tw": "Techland",
+      "en": "Techland"
+    }
   },
   {
     "id": "crytek",
@@ -773,7 +1309,12 @@
     "pattern": "(?i)\\bcrytek\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Crytek",
+      "zh_tw": "Crytek",
+      "en": "Crytek"
+    }
   },
   {
     "id": "gsc_game_world",
@@ -781,7 +1322,12 @@
     "pattern": "(?i)\\bgsc\\s+game\\s+world\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "GSC Game World",
+      "zh_tw": "GSC Game World",
+      "en": "GSC Game World"
+    }
   },
   {
     "id": "4a_games",
@@ -789,7 +1335,12 @@
     "pattern": "(?i)\\b4a\\s+games\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "4A Games",
+      "zh_tw": "4A Games",
+      "en": "4A Games"
+    }
   },
   {
     "id": "bohemia_interactive",
@@ -797,7 +1348,12 @@
     "pattern": "(?i)\\bbohemia\\s+interactive\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Bohemia Interactive",
+      "zh_tw": "Bohemia Interactive",
+      "en": "Bohemia Interactive"
+    }
   },
   {
     "id": "frontier_developments",
@@ -805,7 +1361,12 @@
     "pattern": "(?i)\\bfrontier\\s+developments\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Frontier Developments",
+      "zh_tw": "Frontier Developments",
+      "en": "Frontier Developments"
+    }
   },
   {
     "id": "relic_entertainment",
@@ -813,7 +1374,12 @@
     "pattern": "(?i)\\brelic\\s+entertainment\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Relic Entertainment",
+      "zh_tw": "Relic Entertainment",
+      "en": "Relic Entertainment"
+    }
   },
   {
     "id": "double_fine",
@@ -821,7 +1387,12 @@
     "pattern": "(?i)\\bdouble\\s+fine\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Double Fine",
+      "zh_tw": "Double Fine",
+      "en": "Double Fine"
+    }
   },
   {
     "id": "inxile",
@@ -829,7 +1400,12 @@
     "pattern": "(?i)\\binxile\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "inXile",
+      "zh_tw": "inXile",
+      "en": "inXile"
+    }
   },
   {
     "id": "nightdive_studios",
@@ -837,7 +1413,12 @@
     "pattern": "(?i)\\bnightdive\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Nightdive Studios",
+      "zh_tw": "Nightdive Studios",
+      "en": "Nightdive Studios"
+    }
   },
   {
     "id": "piranha_bytes",
@@ -845,7 +1426,12 @@
     "pattern": "(?i)\\bpiranha\\s+bytes\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Piranha Bytes",
+      "zh_tw": "Piranha Bytes",
+      "en": "Piranha Bytes"
+    }
   },
   {
     "id": "flying_wild_hog",
@@ -853,7 +1439,12 @@
     "pattern": "(?i)\\bflying\\s+wild\\s+hog\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Flying Wild Hog",
+      "zh_tw": "Flying Wild Hog",
+      "en": "Flying Wild Hog"
+    }
   },
   {
     "id": "supermassive_games",
@@ -861,15 +1452,29 @@
     "pattern": "(?i)\\bsupermassive\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Supermassive Games",
+      "zh_tw": "Supermassive Games",
+      "en": "Supermassive Games"
+    }
   },
   {
     "id": "don_t_nod",
     "name": "DON'T NOD",
-    "pattern": "(?i)\\bdontnod\\b|\\bdon'?t\\s+nod\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "DON'T NOD",
+      "DONTNOD",
+      "DONT NOD"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "DON'T NOD",
+      "zh_tw": "DON'T NOD",
+      "en": "DON'T NOD"
+    }
   },
   {
     "id": "telltale",
@@ -877,7 +1482,12 @@
     "pattern": "(?i)\\btelltale\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Telltale",
+      "zh_tw": "Telltale",
+      "en": "Telltale"
+    }
   },
   {
     "id": "saber_interactive",
@@ -885,7 +1495,12 @@
     "pattern": "(?i)\\bsaber\\s+interactive\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Saber Interactive",
+      "zh_tw": "Saber Interactive",
+      "en": "Saber Interactive"
+    }
   },
   {
     "id": "tripwire_interactive",
@@ -893,7 +1508,12 @@
     "pattern": "(?i)\\btripwire\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Tripwire Interactive",
+      "zh_tw": "Tripwire Interactive",
+      "en": "Tripwire Interactive"
+    }
   },
   {
     "id": "crystal_dynamics",
@@ -901,15 +1521,30 @@
     "pattern": "(?i)\\bcrystal\\s+dynamics\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Crystal Dynamics",
+      "zh_tw": "Crystal Dynamics",
+      "en": "Crystal Dynamics"
+    }
   },
   {
     "id": "eidos_montr_al",
     "name": "Eidos-Montréal",
-    "pattern": "(?i)\\beidos[\\s\\-]*montr[eé]al\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Eidos-Montréal",
+      "Eidos Montreal",
+      "Eidos-Montreal",
+      "Eidos Montréal"
+    ],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Eidos-Montréal",
+      "zh_tw": "Eidos-Montréal",
+      "en": "Eidos-Montréal"
+    }
   },
   {
     "id": "beamdog",
@@ -917,7 +1552,12 @@
     "pattern": "(?i)\\bbeamdog\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Beamdog",
+      "zh_tw": "Beamdog",
+      "en": "Beamdog"
+    }
   },
   {
     "id": "dovetail_games",
@@ -925,7 +1565,12 @@
     "pattern": "(?i)\\bdovetail\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Dovetail Games",
+      "zh_tw": "Dovetail Games",
+      "en": "Dovetail Games"
+    }
   },
   {
     "id": "stardock",
@@ -933,7 +1578,12 @@
     "pattern": "(?i)\\bstardock\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Stardock",
+      "zh_tw": "Stardock",
+      "en": "Stardock"
+    }
   },
   {
     "id": "microids",
@@ -941,7 +1591,12 @@
     "pattern": "(?i)\\bmicroids\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Microids",
+      "zh_tw": "Microids",
+      "en": "Microids"
+    }
   },
   {
     "id": "daedalic_entertainment",
@@ -949,7 +1604,12 @@
     "pattern": "(?i)\\bdaedalic\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Daedalic Entertainment",
+      "zh_tw": "Daedalic Entertainment",
+      "en": "Daedalic Entertainment"
+    }
   },
   {
     "id": "dotemu",
@@ -957,7 +1617,12 @@
     "pattern": "(?i)\\bdotemu\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Dotemu",
+      "zh_tw": "Dotemu",
+      "en": "Dotemu"
+    }
   },
   {
     "id": "private_division",
@@ -965,7 +1630,12 @@
     "pattern": "(?i)\\bprivate\\s+division\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Private Division",
+      "zh_tw": "Private Division",
+      "en": "Private Division"
+    }
   },
   {
     "id": "astragon",
@@ -973,7 +1643,12 @@
     "pattern": "(?i)\\bastragon\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "astragon",
+      "zh_tw": "astragon",
+      "en": "astragon"
+    }
   },
   {
     "id": "11_bit_studios",
@@ -981,7 +1656,12 @@
     "pattern": "(?i)\\b11\\s*bit\\s*studios\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "11 bit studios",
+      "zh_tw": "11 bit studios",
+      "en": "11 bit studios"
+    }
   },
   {
     "id": "frictional_games",
@@ -989,7 +1669,12 @@
     "pattern": "(?i)\\bfrictional\\s+games\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Frictional Games",
+      "zh_tw": "Frictional Games",
+      "en": "Frictional Games"
+    }
   },
   {
     "id": "frozenbyte",
@@ -997,7 +1682,12 @@
     "pattern": "(?i)\\bfrozenbyte\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Frozenbyte",
+      "zh_tw": "Frozenbyte",
+      "en": "Frozenbyte"
+    }
   },
   {
     "id": "firefly_studios",
@@ -1005,7 +1695,12 @@
     "pattern": "(?i)\\bfirefly\\s+studios\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Firefly Studios",
+      "zh_tw": "Firefly Studios",
+      "en": "Firefly Studios"
+    }
   },
   {
     "id": "avalanche_studios",
@@ -1013,7 +1708,12 @@
     "pattern": "(?i)\\bavalanche\\s+studios\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Avalanche Studios",
+      "zh_tw": "Avalanche Studios",
+      "en": "Avalanche Studios"
+    }
   },
   {
     "id": "red_barrels",
@@ -1021,7 +1721,12 @@
     "pattern": "(?i)\\bred\\s+barrels\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Red Barrels",
+      "zh_tw": "Red Barrels",
+      "en": "Red Barrels"
+    }
   },
   {
     "id": "wargaming",
@@ -1029,7 +1734,12 @@
     "pattern": "(?i)\\bwargaming\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Wargaming",
+      "zh_tw": "Wargaming",
+      "en": "Wargaming"
+    }
   },
   {
     "id": "arc_system_works",
@@ -1037,7 +1747,12 @@
     "pattern": "(?i)\\barc\\s+system\\s+works\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Arc System Works",
+      "zh_tw": "Arc System Works",
+      "en": "Arc System Works"
+    }
   },
   {
     "id": "snk",
@@ -1045,7 +1760,12 @@
     "pattern": "(?i)\\bsnk\\b",
     "aliases": [],
     "category": "aaa",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "SNK",
+      "zh_tw": "SNK",
+      "en": "SNK"
+    }
   },
   {
     "id": "kairosoft",
@@ -1053,7 +1773,12 @@
     "pattern": "(?i)\\bkairosoft\\b|开罗|開羅",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Kairosoft / 开罗",
+      "zh_tw": "Kairosoft / 開羅",
+      "en": "Kairosoft"
+    }
   },
   {
     "id": "marvelous",
@@ -1061,7 +1786,12 @@
     "pattern": "(?i)\\bmarvelous\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Marvelous",
+      "zh_tw": "Marvelous",
+      "en": "Marvelous"
+    }
   },
   {
     "id": "nis_america",
@@ -1069,7 +1799,12 @@
     "pattern": "(?i)\\bnis\\s+america\\b|nippon\\s+ichi",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "NIS America / 日本一",
+      "zh_tw": "NIS America / 日本一",
+      "en": "NIS America / Nippon Ichi"
+    }
   },
   {
     "id": "idea_factory",
@@ -1077,7 +1812,12 @@
     "pattern": "(?i)\\bidea\\s+factory\\b|\\bcompile\\s+heart\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Idea Factory / Compile Heart",
+      "zh_tw": "Idea Factory / Compile Heart",
+      "en": "Idea Factory"
+    }
   },
   {
     "id": "playism",
@@ -1085,7 +1825,12 @@
     "pattern": "(?i)\\bplayism\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "PLAYISM",
+      "zh_tw": "PLAYISM",
+      "en": "PLAYISM"
+    }
   },
   {
     "id": "key",
@@ -1093,7 +1838,12 @@
     "pattern": "(?i)\\bvisualarts/key\\b|\\bvisual\\s*arts\\b.*\\bkey\\b|\\bkey\\b.*visual\\s*arts",
     "aliases": [],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Key / VisualArts",
+      "zh_tw": "Key / VisualArts",
+      "en": "Key"
+    }
   },
   {
     "id": "entry_2",
@@ -1101,7 +1851,12 @@
     "pattern": "(?i)方块游戏|方塊遊戲|\\bcubegame\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "方块游戏 / CubeGame",
+      "zh_tw": "方塊遊戲 / CubeGame",
+      "en": "CubeGame"
+    }
   },
   {
     "id": "entry_3",
@@ -1109,7 +1864,12 @@
     "pattern": "(?i)\\bpathea\\b|帕斯亚|帕斯亞",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "帕斯亚科技 / Pathea",
+      "zh_tw": "帕斯亞科技 / Pathea",
+      "en": "Pathea Games"
+    }
   },
   {
     "id": "entry_4",
@@ -1117,7 +1877,12 @@
     "pattern": "(?i)\\bxd\\s+network\\b|\\bx\\.d\\.\\s*network\\b|心动网络|心動網絡",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "心动 / XD",
+      "zh_tw": "心動 / XD",
+      "en": "XD"
+    }
   },
   {
     "id": "entry_5",
@@ -1125,7 +1890,12 @@
     "pattern": "(?i)\\baurogon\\b|烛龙|燭龍",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "烛龙 / Aurogon",
+      "zh_tw": "燭龍 / Aurogon",
+      "en": "Aurogon"
+    }
   },
   {
     "id": "indieark",
@@ -1133,7 +1903,12 @@
     "pattern": "(?i)\\bindieark\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "IndieArk",
+      "zh_tw": "IndieArk",
+      "en": "IndieArk"
+    }
   },
   {
     "id": "2p_games",
@@ -1141,7 +1916,12 @@
     "pattern": "(?i)\\b2p\\s+games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "2P Games",
+      "zh_tw": "2P Games",
+      "en": "2P Games"
+    }
   },
   {
     "id": "astrolabe_games",
@@ -1149,7 +1929,12 @@
     "pattern": "(?i)\\bastrolabe\\s+games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Astrolabe Games",
+      "zh_tw": "Astrolabe Games",
+      "en": "Astrolabe Games"
+    }
   },
   {
     "id": "spiral_up_games",
@@ -1157,7 +1942,12 @@
     "pattern": "(?i)\\bspiral\\s+up\\s+games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Spiral Up Games",
+      "zh_tw": "Spiral Up Games",
+      "en": "Spiral Up Games"
+    }
   },
   {
     "id": "gamirror_games",
@@ -1165,7 +1955,12 @@
     "pattern": "(?i)\\bgamirror\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Gamirror Games",
+      "zh_tw": "Gamirror Games",
+      "en": "Gamirror Games"
+    }
   },
   {
     "id": "rusty_lake",
@@ -1173,7 +1968,12 @@
     "pattern": "(?i)\\brusty\\s+lake\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Rusty Lake / 绣湖",
+      "zh_tw": "Rusty Lake / 鏽湖",
+      "en": "Rusty Lake"
+    }
   },
   {
     "id": "zachtronics",
@@ -1181,7 +1981,12 @@
     "pattern": "(?i)\\bzachtronics\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Zachtronics",
+      "zh_tw": "Zachtronics",
+      "en": "Zachtronics"
+    }
   },
   {
     "id": "amanita_design",
@@ -1189,7 +1994,12 @@
     "pattern": "(?i)\\bamanita\\s+design\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Amanita Design",
+      "zh_tw": "Amanita Design",
+      "en": "Amanita Design"
+    }
   },
   {
     "id": "jackbox_games",
@@ -1197,7 +2007,12 @@
     "pattern": "(?i)\\bjackbox\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Jackbox Games",
+      "zh_tw": "Jackbox Games",
+      "en": "Jackbox Games"
+    }
   },
   {
     "id": "edmund_mcmillen",
@@ -1205,7 +2020,12 @@
     "pattern": "(?i)\\bedmund\\s+mcmillen\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Edmund McMillen",
+      "zh_tw": "Edmund McMillen",
+      "en": "Edmund McMillen"
+    }
   },
   {
     "id": "landfall",
@@ -1213,7 +2033,12 @@
     "pattern": "(?i)\\blandfall\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Landfall",
+      "zh_tw": "Landfall",
+      "en": "Landfall"
+    }
   },
   {
     "id": "artifex_mundi",
@@ -1221,7 +2046,12 @@
     "pattern": "(?i)\\bartifex\\s+mundi\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Artifex Mundi",
+      "zh_tw": "Artifex Mundi",
+      "en": "Artifex Mundi"
+    }
   },
   {
     "id": "new_blood_interactive",
@@ -1229,7 +2059,12 @@
     "pattern": "(?i)\\bnew\\s+blood\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "New Blood Interactive",
+      "zh_tw": "New Blood Interactive",
+      "en": "New Blood Interactive"
+    }
   },
   {
     "id": "fellow_traveller",
@@ -1237,7 +2072,12 @@
     "pattern": "(?i)\\bfellow\\s+traveller\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Fellow Traveller",
+      "zh_tw": "Fellow Traveller",
+      "en": "Fellow Traveller"
+    }
   },
   {
     "id": "kepler_interactive",
@@ -1245,7 +2085,12 @@
     "pattern": "(?i)\\bkepler\\s+interactive\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Kepler Interactive",
+      "zh_tw": "Kepler Interactive",
+      "en": "Kepler Interactive"
+    }
   },
   {
     "id": "no_more_robots",
@@ -1253,7 +2098,12 @@
     "pattern": "(?i)\\bno\\s+more\\s+robots\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "No More Robots",
+      "zh_tw": "No More Robots",
+      "en": "No More Robots"
+    }
   },
   {
     "id": "finji",
@@ -1261,7 +2111,12 @@
     "pattern": "(?i)\\bfinji\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Finji",
+      "zh_tw": "Finji",
+      "en": "Finji"
+    }
   },
   {
     "id": "playstack",
@@ -1269,7 +2124,12 @@
     "pattern": "(?i)\\bplaystack\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Playstack",
+      "zh_tw": "Playstack",
+      "en": "Playstack"
+    }
   },
   {
     "id": "good_shepherd",
@@ -1277,7 +2137,12 @@
     "pattern": "(?i)\\bgood\\s+shepherd\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Good Shepherd",
+      "zh_tw": "Good Shepherd",
+      "en": "Good Shepherd"
+    }
   },
   {
     "id": "armor_games",
@@ -1285,7 +2150,12 @@
     "pattern": "(?i)\\barmor\\s+games\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Armor Games",
+      "zh_tw": "Armor Games",
+      "en": "Armor Games"
+    }
   },
   {
     "id": "motion_twin",
@@ -1293,15 +2163,28 @@
     "pattern": "(?i)\\bmotion\\s+twin\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Motion Twin",
+      "zh_tw": "Motion Twin",
+      "en": "Motion Twin"
+    }
   },
   {
     "id": "re_logic",
     "name": "Re-Logic",
-    "pattern": "(?i)\\bre[\\s\\-]*logic\\b",
-    "aliases": [],
+    "pattern": "",
+    "aliases": [
+      "Re-Logic",
+      "Re Logic"
+    ],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Re-Logic",
+      "zh_tw": "Re-Logic",
+      "en": "Re-Logic"
+    }
   },
   {
     "id": "concernedape",
@@ -1309,7 +2192,12 @@
     "pattern": "(?i)\\bconcernedape\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "ConcernedApe",
+      "zh_tw": "ConcernedApe",
+      "en": "ConcernedApe"
+    }
   },
   {
     "id": "team_cherry",
@@ -1317,7 +2205,12 @@
     "pattern": "(?i)\\bteam\\s+cherry\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Team Cherry",
+      "zh_tw": "Team Cherry",
+      "en": "Team Cherry"
+    }
   },
   {
     "id": "wube_software",
@@ -1325,7 +2218,12 @@
     "pattern": "(?i)\\bwube\\s+software\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Wube Software",
+      "zh_tw": "Wube Software",
+      "en": "Wube Software"
+    }
   },
   {
     "id": "ghost_ship_games",
@@ -1333,7 +2231,12 @@
     "pattern": "(?i)\\bghost\\s+ship\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Ghost Ship Games",
+      "zh_tw": "Ghost Ship Games",
+      "en": "Ghost Ship Games"
+    }
   },
   {
     "id": "iron_gate",
@@ -1341,7 +2244,12 @@
     "pattern": "(?i)\\biron\\s+gate\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Iron Gate",
+      "zh_tw": "Iron Gate",
+      "en": "Iron Gate"
+    }
   },
   {
     "id": "mega_crit",
@@ -1349,7 +2257,12 @@
     "pattern": "(?i)\\bmega\\s+crit\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Mega Crit",
+      "zh_tw": "Mega Crit",
+      "en": "Mega Crit"
+    }
   },
   {
     "id": "mimimi_games",
@@ -1357,7 +2270,12 @@
     "pattern": "(?i)\\bmimimi\\b",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Mimimi Games",
+      "zh_tw": "Mimimi Games",
+      "en": "Mimimi Games"
+    }
   },
   {
     "id": "the_game_kitchen",
@@ -1365,7 +2283,12 @@
     "pattern": "(?i)\\bthe\\s+game\\s+kitchen\\b",
     "aliases": [],
     "category": "indie",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "The Game Kitchen",
+      "zh_tw": "The Game Kitchen",
+      "en": "The Game Kitchen"
+    }
   },
   {
     "id": "cotton_game",
@@ -1373,7 +2296,12 @@
     "pattern": "(?i)\\bcotton\\s*game\\b|胖布丁",
     "aliases": [],
     "category": "niche",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Cotton Game / 胖布丁",
+      "zh_tw": "Cotton Game / 胖布丁",
+      "en": "Cotton Game"
+    }
   },
   {
     "id": "yuzusoft",
@@ -1386,7 +2314,12 @@
       "柚子社"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Yuzusoft / 柚子社",
+      "zh_tw": "Yuzusoft / 柚子社",
+      "en": "Yuzusoft"
+    }
   },
   {
     "id": "frontwing",
@@ -1396,7 +2329,12 @@
       "Frontwing"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Frontwing",
+      "zh_tw": "Frontwing",
+      "en": "Frontwing"
+    }
   },
   {
     "id": "nekonyan",
@@ -1406,7 +2344,12 @@
       "NekoNyan"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "NekoNyan",
+      "zh_tw": "NekoNyan",
+      "en": "NekoNyan"
+    }
   },
   {
     "id": "hikari_field",
@@ -1416,7 +2359,12 @@
       "HIKARI FIELD"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "HIKARI FIELD",
+      "zh_tw": "HIKARI FIELD",
+      "en": "HIKARI FIELD"
+    }
   },
   {
     "id": "sekai_project",
@@ -1426,7 +2374,12 @@
       "Sekai Project"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Sekai Project",
+      "zh_tw": "Sekai Project",
+      "en": "Sekai Project"
+    }
   },
   {
     "id": "shiravune",
@@ -1437,28 +2390,46 @@
       "白舟"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Shiravune / 白舟",
+      "zh_tw": "Shiravune / 白舟",
+      "en": "Shiravune"
+    }
   },
   {
     "id": "mages_5pb",
     "name": "MAGES. / 5pb.",
-    "pattern": "(?i)\\bmages\\.?\\b|\\b5pb\\.?\\b",
+    "pattern": "",
     "aliases": [
       "MAGES.",
-      "5pb."
+      "MAGES",
+      "5pb.",
+      "5pb"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "MAGES. / 5pb.",
+      "zh_tw": "MAGES. / 5pb.",
+      "en": "MAGES. / 5pb."
+    }
   },
   {
     "id": "type_moon",
     "name": "TYPE-MOON",
-    "pattern": "(?i)\\btype[\\s\\-]*moon\\b",
+    "pattern": "",
     "aliases": [
-      "TYPE-MOON"
+      "TYPE-MOON",
+      "TYPE MOON"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "TYPE-MOON",
+      "zh_tw": "TYPE-MOON",
+      "en": "TYPE-MOON"
+    }
   },
   {
     "id": "07th_expansion",
@@ -1468,7 +2439,12 @@
       "07th Expansion"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "07th Expansion",
+      "zh_tw": "07th Expansion",
+      "en": "07th Expansion"
+    }
   },
   {
     "id": "neko_works",
@@ -1478,7 +2454,12 @@
       "NEKO WORKs"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "NEKO WORKs",
+      "zh_tw": "NEKO WORKs",
+      "en": "NEKO WORKs"
+    }
   },
   {
     "id": "nitroplus",
@@ -1488,7 +2469,12 @@
       "Nitroplus"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Nitroplus",
+      "zh_tw": "Nitroplus",
+      "en": "Nitroplus"
+    }
   },
   {
     "id": "alicesoft",
@@ -1498,7 +2484,12 @@
       "AliceSoft"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "AliceSoft",
+      "zh_tw": "AliceSoft",
+      "en": "AliceSoft"
+    }
   },
   {
     "id": "aquaplus",
@@ -1508,7 +2499,12 @@
       "AQUAPLUS"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "AQUAPLUS / Leaf",
+      "zh_tw": "AQUAPLUS / Leaf",
+      "en": "AQUAPLUS"
+    }
   },
   {
     "id": "purple_software",
@@ -1518,7 +2514,12 @@
       "Purple Software"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Purple Software",
+      "zh_tw": "Purple Software",
+      "en": "Purple Software"
+    }
   },
   {
     "id": "smee",
@@ -1528,7 +2529,12 @@
       "SMEE"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "SMEE",
+      "zh_tw": "SMEE",
+      "en": "SMEE"
+    }
   },
   {
     "id": "hooksoft",
@@ -1538,7 +2544,12 @@
       "HOOKSOFT"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "HOOKSOFT",
+      "zh_tw": "HOOKSOFT",
+      "en": "HOOKSOFT"
+    }
   },
   {
     "id": "asa_project",
@@ -1548,7 +2559,12 @@
       "ASa Project"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "ASa Project",
+      "zh_tw": "ASa Project",
+      "en": "ASa Project"
+    }
   },
   {
     "id": "innocent_grey",
@@ -1558,7 +2574,12 @@
       "Innocent Grey"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "Innocent Grey",
+      "zh_tw": "Innocent Grey",
+      "en": "Innocent Grey"
+    }
   },
   {
     "id": "favorite",
@@ -1568,7 +2589,12 @@
       "FAVORITE"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "FAVORITE",
+      "zh_tw": "FAVORITE",
+      "en": "FAVORITE"
+    }
   },
   {
     "id": "sprite",
@@ -1578,6 +2604,11 @@
       "sprite"
     ],
     "category": "vn",
-    "curated": true
+    "curated": true,
+    "i18n": {
+      "zh_cn": "sprite",
+      "zh_tw": "sprite",
+      "en": "sprite"
+    }
   }
 ]
