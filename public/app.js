@@ -231,8 +231,7 @@ const SPECIAL_TOKEN_LABELS = {
   __YEAR4__: "4位年份",
   __NUM__: "数字/序号",
   __WORD__: "任意副标题",
-  __COLON_OR_END__: "冒号/结尾",
-  __END__: "完整标题",
+  __COLON__: "冒号",
 };
 
 function labelRuleToken(tok) {
@@ -243,6 +242,7 @@ function parseStemOrOptions(inner) {
   // Split top-level | inside an alternation group and map safe regex tokens to structured tokens
   const parts = splitTopLevelBranches(inner);
   const out = [];
+  let allowBare = false;
   const push = (v) => {
     if (v && !out.includes(v)) out.push(v);
   };
@@ -250,9 +250,9 @@ function parseStemOrOptions(inner) {
     const t = p.trim();
     if (!t) continue;
     if (t === "$") {
-      push("__END__");
+      allowBare = true;
     } else if (/^\[：:\]$|^\\s\*\[:：\]$/.test(t)) {
-      push("__COLON_OR_END__");
+      push("__COLON__");
     } else if (/^\\s\*\\d\{4\}$|^\\d\{4\}$/.test(t)) {
       push("__YEAR4__");
     } else if (/^\\s\*\[IVX\\d\]\+?$|^\\s\*\[[0-9]+\]$|^\\s\*\\d\+?$/.test(t)) {
@@ -277,12 +277,7 @@ function parseStemOrOptions(inner) {
       }
     }
   }
-  // Collapse redundant __END__ when __COLON_OR_END__ is already present
-  if (out.includes("__COLON_OR_END__")) {
-    const idx = out.indexOf("__END__");
-    if (idx >= 0) out.splice(idx, 1);
-  }
-  return out.length ? out : null;
+  return out.length || allowBare ? { options: out, allowBare } : null;
 }
 
 /**
@@ -433,16 +428,14 @@ function decomposeEntryRules(pattern, aliases) {
       // Unwrap outer \s*(?:...) inside DOOM pattern
       const unwrapSpace = inner.match(/^\\s\*\(\?:(.+)\)$/);
       if (unwrapSpace) inner = unwrapSpace[1];
-      const parsedOpts = stem && !hasMetaChars(stem) ? parseStemOrOptions(inner) : null;
-      if (parsedOpts) {
-        if (optionalGroup && !parsedOpts.includes("__END__") && !parsedOpts.includes("__COLON_OR_END__")) {
-          parsedOpts.push("__END__");
-        }
+      const parsed = stem && !hasMetaChars(stem) ? parseStemOrOptions(inner) : null;
+      if (parsed) {
         complexBlocks.push({
           mode: "stem_or",
           anchor_start: anchorStart,
+          allow_bare: Boolean(optionalGroup || parsed.allowBare),
           stem,
-          options: parsedOpts,
+          options: parsed.options,
         });
         continue;
       }
@@ -476,7 +469,7 @@ function decomposeEntryRules(pattern, aliases) {
         const more = blk.options.length > 3 ? ` 等${blk.options.length}项` : "";
         return {
           mode: blk.anchor_start ? "prefix" : "raw",
-          term: `${blk.stem} + ${preview}${more}`,
+          term: preview ? `${blk.stem} + ${preview}${more}` : blk.stem,
           raw: "",
         };
       }
@@ -1942,6 +1935,7 @@ function normalizeRuleRowObj(r) {
     return {
       mode: "stem_or",
       anchor_start: Boolean(r.anchor_start),
+      allow_bare: Boolean(r.allow_bare),
       stem: String(r.stem || "").trim(),
       options: toArr(r.options),
     };
@@ -2080,8 +2074,7 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
         ["__YEAR4__", "+ 4位年份"],
         ["__NUM__", "+ 数字/序号"],
         ["__WORD__", "+ 任意副标题"],
-        ["__COLON_OR_END__", "+ 冒号/结尾"],
-        ["__END__", "+ 完整标题"],
+        ["__COLON__", "+ 冒号"],
       ];
       for (const [code, label] of presets) {
         const b = document.createElement("button");
@@ -2106,9 +2099,10 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
     const rows = collectRuleRows();
     const pills = [];
     for (const r of rows) {
-      if (r.mode === "stem_or" && r.stem && r.options.length) {
+      if (r.mode === "stem_or" && r.stem && (r.options.length || r.allow_bare)) {
         const opts = r.options.map(labelRuleToken).join(" 或 ");
-        pills.push(`${r.anchor_start ? "开头" : ""}「${r.stem}」+ (${opts})`);
+        const bareTxt = r.allow_bare ? `（或单独匹配「${r.stem}」本身）` : "";
+        pills.push(`${r.anchor_start ? "开头" : ""}「${r.stem}」${opts ? ` + (${opts})` : ""}${bareTxt}`);
       } else if (r.mode === "or_suffix" && r.suffix && r.options.length) {
         pills.push(`(${r.options.join(" 或 ")}) +「${r.suffix}」`);
       } else if (r.mode === "all_contains" && r.terms.length >= 2) {
@@ -2172,6 +2166,7 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
           rowModels[idx] = {
             mode: "stem_or",
             anchor_start: Boolean(model.anchor_start),
+            allow_bare: Boolean(model.allow_bare),
             stem: model.stem || prevTokens[0] || "",
             options: model.options || prevTokens.slice(1),
           };
@@ -2201,6 +2196,17 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
           updatePreview();
         });
         headLeft.appendChild(anch);
+      }
+      if (model.mode === "stem_or") {
+        const bare = document.createElement("label");
+        bare.className = "rule-anchor-lbl";
+        bare.title = "勾选后，无任何后缀的主词本身（如初代 Portal、DOOM、辐射）也会命中";
+        bare.innerHTML = `<input type="checkbox" ${model.allow_bare ? "checked" : ""} /><span>允许无后缀（单独匹配主词本身）</span>`;
+        bare.querySelector("input").addEventListener("change", (e) => {
+          model.allow_bare = e.target.checked;
+          updatePreview();
+        });
+        headLeft.appendChild(bare);
       }
 
       const delBtn = document.createElement("button");
@@ -2332,7 +2338,7 @@ function collectRuleRows() {
   const builder = $("#rule-builder");
   const raw = builder && typeof builder._getRows === "function" ? builder._getRows() : [];
   return raw.filter((r) => {
-    if (r.mode === "stem_or") return r.stem && Array.isArray(r.options) && r.options.length > 0;
+    if (r.mode === "stem_or") return r.stem && ((Array.isArray(r.options) && r.options.length > 0) || Boolean(r.allow_bare));
     if (r.mode === "or_suffix") return r.suffix && Array.isArray(r.options) && r.options.length > 0;
     if (r.mode === "all_contains") return Array.isArray(r.terms) && r.terms.length >= 2;
     return Array.isArray(r.terms) && r.terms.length > 0;

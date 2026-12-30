@@ -49,6 +49,7 @@ function compileSafeOptionToken(tok) {
   if (tok === "__YEAR4__") return "\\s*\\d{4}";
   if (tok === "__NUM__") return "\\s*[IVX\\d]+";
   if (tok === "__WORD__") return "\\s+\\w+";
+  if (tok === "__COLON__") return "\\s*[:：]";
   if (tok === "__COLON_OR_END__") return "[：:]|$";
   if (tok === "__END__") return "$";
   const esc = escapeRegex(tok).replace(/\s+/g, "\\s+");
@@ -57,10 +58,11 @@ function compileSafeOptionToken(tok) {
 
 function labelSafeOptionToken(tok) {
   if (tok === "__YEAR4__") return "[4位年份]";
-  if (tok === "__NUM__") return "[数字/罗马序号]";
+  if (tok === "__NUM__") return "[数字/序号]";
   if (tok === "__WORD__") return "[任意副标题]";
+  if (tok === "__COLON__") return "[冒号]";
   if (tok === "__COLON_OR_END__") return "[冒号/结尾]";
-  if (tok === "__END__") return "[完整标题]";
+  if (tok === "__END__") return "[无后缀]";
   return tok;
 }
 
@@ -90,7 +92,8 @@ function compileStructuredRules(rawRules, fallbackAliases, allowSeq = true) {
       const stem = String(row?.stem || "").trim();
       const opts = splitList(row?.options || []);
       const anchorStart = Boolean(row?.anchor_start);
-      if (!stem || opts.length === 0) continue;
+      const allowBare = Boolean(row?.allow_bare);
+      if (!stem || (opts.length === 0 && !allowBare)) continue;
       const stemEsc = escapeRegex(stem).replace(/\s+/g, "\\s+");
       const stemPrefix = anchorStart
         ? `^${stemEsc}`
@@ -103,26 +106,37 @@ function compileStructuredRules(rawRules, fallbackAliases, allowSeq = true) {
         const c = compileSafeOptionToken(o);
         if (c && !compiledOpts.includes(c)) compiledOpts.push(c);
       }
-      if (!compiledOpts.length) continue;
 
-      // Clean separator handling when ASCII stem precedes ASCII literal options
-      const allPlainAscii =
-        isAsciiText(stem) &&
-        opts.every((o) => !o.startsWith("__") && isAsciiText(o));
       let frag;
-      if (allPlainAscii) {
-        const alts = opts.map((o) => escapeRegex(o).replace(/\s+/g, "\\s+")).join("|");
-        frag = `${stemPrefix}\\s+(?:${alts})\\b`;
-      } else if (compiledOpts.length === 1) {
-        frag = `${stemPrefix}${compiledOpts[0]}`;
+      if (compiledOpts.length === 0 && allowBare) {
+        frag = `^${stemEsc}$`;
       } else {
-        frag = `${stemPrefix}(?:${compiledOpts.join("|")})`;
+        const allPlainAscii =
+          !allowBare &&
+          isAsciiText(stem) &&
+          opts.every((o) => !o.startsWith("__") && isAsciiText(o));
+        if (allPlainAscii) {
+          const alts = opts.map((o) => escapeRegex(o).replace(/\s+/g, "\\s+")).join("|");
+          frag = `${stemPrefix}\\s+(?:${alts})\\b`;
+        } else {
+          const groupParts = [...compiledOpts];
+          if (allowBare && !groupParts.includes("$")) groupParts.push("$");
+          frag =
+            groupParts.length === 1
+              ? `${stemPrefix}${groupParts[0]}`
+              : `${stemPrefix}(?:${groupParts.join("|")})`;
+        }
       }
       pushUnique(patternParts, frag);
-      const previewOpts = opts.slice(0, 4).map(labelSafeOptionToken).join(" 或 ");
-      descriptions.push(
-        `${anchorStart ? "开头" : ""}「${stem}」+ (${previewOpts}${opts.length > 4 ? " 等" : ""})`
-      );
+      if (opts.length === 0 && allowBare) {
+        descriptions.push(`精确「${stem}」`);
+      } else {
+        const previewOpts = opts.slice(0, 4).map(labelSafeOptionToken).join(" 或 ");
+        const bareNote = allowBare ? "，或单独匹配主词" : "";
+        descriptions.push(
+          `${anchorStart ? "开头" : ""}「${stem}」+ (${previewOpts}${opts.length > 4 ? " 等" : ""})${bareNote}`
+        );
+      }
       continue;
     }
 
