@@ -45,10 +45,30 @@ function isAsciiText(str) {
   return /^[\x00-\x7F]+$/.test(str);
 }
 
+function compileSafeOptionToken(tok) {
+  if (tok === "__YEAR4__") return "\\s*\\d{4}";
+  if (tok === "__NUM__") return "\\s*[IVX\\d]+";
+  if (tok === "__WORD__") return "\\s+\\w+";
+  if (tok === "__COLON_OR_END__") return "[：:]|$";
+  if (tok === "__END__") return "$";
+  const esc = escapeRegex(tok).replace(/\s+/g, "\\s+");
+  return isAsciiText(tok) ? `\\s*${esc}\\b` : esc;
+}
+
+function labelSafeOptionToken(tok) {
+  if (tok === "__YEAR4__") return "[4位年份]";
+  if (tok === "__NUM__") return "[数字/罗马序号]";
+  if (tok === "__WORD__") return "[任意副标题]";
+  if (tok === "__COLON_OR_END__") return "[冒号/结尾]";
+  if (tok === "__END__") return "[完整标题]";
+  return tok;
+}
+
 /**
  * Compile user-selected structured matching rules into:
  * - `aliases`: plain `contains` terms (client compiles with `\b` / case-insensitive automatically)
- * - `patternParts`: safe, non-backtracking regex fragments for `prefix`, `prefix_seq`, `exact`
+ * - `patternParts`: safe, non-backtracking regex fragments for `prefix`, `prefix_seq`, `exact`,
+ *   `stem_or`, `or_suffix`, and `all_contains`
  * - `descriptions`: human-readable summary labels for PR review
  */
 function compileStructuredRules(rawRules, fallbackAliases, allowSeq = true) {
@@ -65,6 +85,78 @@ function compileStructuredRules(rawRules, fallbackAliases, allowSeq = true) {
   const rows = Array.isArray(rawRules) ? rawRules : [];
   for (const row of rows) {
     const mode = String(row?.mode || "contains").trim();
+
+    if (mode === "stem_or") {
+      const stem = String(row?.stem || "").trim();
+      const opts = splitList(row?.options || []);
+      const anchorStart = Boolean(row?.anchor_start);
+      if (!stem || opts.length === 0) continue;
+      const stemEsc = escapeRegex(stem).replace(/\s+/g, "\\s+");
+      const stemPrefix = anchorStart
+        ? `^${stemEsc}`
+        : isAsciiText(stem)
+        ? `\\b${stemEsc}`
+        : stemEsc;
+
+      const compiledOpts = [];
+      for (const o of opts) {
+        const c = compileSafeOptionToken(o);
+        if (c && !compiledOpts.includes(c)) compiledOpts.push(c);
+      }
+      if (!compiledOpts.length) continue;
+
+      // Clean separator handling when ASCII stem precedes ASCII literal options
+      const allPlainAscii =
+        isAsciiText(stem) &&
+        opts.every((o) => !o.startsWith("__") && isAsciiText(o));
+      let frag;
+      if (allPlainAscii) {
+        const alts = opts.map((o) => escapeRegex(o).replace(/\s+/g, "\\s+")).join("|");
+        frag = `${stemPrefix}\\s+(?:${alts})\\b`;
+      } else if (compiledOpts.length === 1) {
+        frag = `${stemPrefix}${compiledOpts[0]}`;
+      } else {
+        frag = `${stemPrefix}(?:${compiledOpts.join("|")})`;
+      }
+      pushUnique(patternParts, frag);
+      const previewOpts = opts.slice(0, 4).map(labelSafeOptionToken).join(" 或 ");
+      descriptions.push(
+        `${anchorStart ? "开头" : ""}「${stem}」+ (${previewOpts}${opts.length > 4 ? " 等" : ""})`
+      );
+      continue;
+    }
+
+    if (mode === "or_suffix") {
+      const suffix = String(row?.suffix || "").trim();
+      const opts = splitList(row?.options || []);
+      const anchorStart = Boolean(row?.anchor_start);
+      if (!suffix || opts.length === 0) continue;
+      const alts = opts.map((o) => escapeRegex(o).replace(/\s+/g, "\\s+")).join("|");
+      const sufEsc = escapeRegex(suffix).replace(/\s+/g, "\\s+");
+      const frag = `${anchorStart ? "^" : ""}(?:${alts})${sufEsc}`;
+      pushUnique(patternParts, frag);
+      const previewOpts = opts.slice(0, 4).join(" 或 ");
+      descriptions.push(`(${previewOpts}${opts.length > 4 ? " 等" : ""}) + 「${suffix}」`);
+      continue;
+    }
+
+    if (mode === "all_contains") {
+      const terms = splitList(row?.terms || []);
+      if (terms.length < 2) continue;
+      const a = terms[0];
+      const b = terms[1];
+      const aEsc = isAsciiText(a)
+        ? `\\b${escapeRegex(a).replace(/\s+/g, "\\s*")}\\b`
+        : escapeRegex(a);
+      const bEsc = isAsciiText(b)
+        ? `\\b${escapeRegex(b).replace(/\s+/g, "\\s*")}\\b`
+        : escapeRegex(b);
+      pushUnique(patternParts, `${aEsc}.*${bEsc}`);
+      pushUnique(patternParts, `${bEsc}.*${aEsc}`);
+      descriptions.push(`同时包含「${a}」且「${b}」`);
+      continue;
+    }
+
     const terms = splitList(row?.terms || "");
     for (const term of terms) {
       const esc = escapeRegex(term);

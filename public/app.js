@@ -227,8 +227,72 @@ function readablePreviewFromRaw(branch) {
  * Losslessly decompose `pattern` + `aliases` into structured safe match items
  * (`contains`, `prefix`, `prefix_seq`, `exact`) plus any bespoke built-in `raw` branches.
  */
+const SPECIAL_TOKEN_LABELS = {
+  __YEAR4__: "4位年份",
+  __NUM__: "数字/序号",
+  __WORD__: "任意副标题",
+  __COLON_OR_END__: "冒号/结尾",
+  __END__: "完整标题",
+};
+
+function labelRuleToken(tok) {
+  return SPECIAL_TOKEN_LABELS[tok] || tok;
+}
+
+function parseStemOrOptions(inner) {
+  // Split top-level | inside an alternation group and map safe regex tokens to structured tokens
+  const parts = splitTopLevelBranches(inner);
+  const out = [];
+  const push = (v) => {
+    if (v && !out.includes(v)) out.push(v);
+  };
+  for (const p of parts) {
+    const t = p.trim();
+    if (!t) continue;
+    if (t === "$") {
+      push("__END__");
+    } else if (/^\[：:\]$|^\\s\*\[:：\]$/.test(t)) {
+      push("__COLON_OR_END__");
+    } else if (/^\\s\*\\d\{4\}$|^\\d\{4\}$/.test(t)) {
+      push("__YEAR4__");
+    } else if (/^\\s\*\[IVX\\d\]\+?$|^\\s\*\[[0-9]+\]$|^\\s\*\\d\+?$/.test(t)) {
+      push("__NUM__");
+    } else if (/^\\s\+\\w\+$|^\\s\*\\w\*$/.test(t)) {
+      push("__WORD__");
+    } else {
+      // Check nested [: \s]+(?:a|b|c)
+      const nested = t.match(/^(?:\[:\\s\]\+|\\s\+)\(\?:([^()]+)\)$/);
+      if (nested) {
+        for (const sub of nested[1].split("|")) {
+          const clean = unescapeSimpleTerm(sub);
+          if (clean) push(clean);
+        }
+        continue;
+      }
+      const clean = unescapeSimpleTerm(t.replace(/^\\s[*+?]|\\b$/g, "").replace(/\\([()+])/g, "$1"));
+      if (clean && !/[\\?*+{}[\]]/.test(clean.replace(/^\(1993\)$/, "1993").replace(/^\+ doom$/i, "doom"))) {
+        push(clean);
+      } else {
+        return null;
+      }
+    }
+  }
+  // Collapse redundant __END__ when __COLON_OR_END__ is already present
+  if (out.includes("__COLON_OR_END__")) {
+    const idx = out.indexOf("__END__");
+    if (idx >= 0) out.splice(idx, 1);
+  }
+  return out.length ? out : null;
+}
+
+/**
+ * Losslessly decompose `pattern` + `aliases` into structured safe match blocks
+ * (`contains`, `prefix`, `prefix_seq`, `exact`, `stem_or`, `or_suffix`, `all_contains`)
+ * plus fallback `rawBranches` if an unseen bespoke pattern appears.
+ */
 function decomposeEntryRules(pattern, aliases) {
   const structured = [];
+  const complexBlocks = [];
   const rawBranches = [];
   const seenStructured = new Set();
 
@@ -247,8 +311,10 @@ function decomposeEntryRules(pattern, aliases) {
   }
 
   const hasMetaChars = (s) => /[\\?*+{}()[\]]/.test(s);
+  const branches = splitTopLevelBranches(pattern);
+  const seenAllContains = new Set();
 
-  for (const branch of splitTopLevelBranches(pattern)) {
+  for (const branch of branches) {
     const b = branch.trim();
     if (!b) continue;
 
@@ -304,7 +370,85 @@ function decomposeEntryRules(pattern, aliases) {
       continue;
     }
 
-    // 6. Bespoke complex regex branch (preserve verbatim, allow toggle-delete)
+    // 6. All-contains pair: \bA\b.*\bB\b
+    const bothMatch = b.match(/^(.+?)\.\*(.+)$/);
+    if (bothMatch) {
+      const a = unescapeSimpleTerm(bothMatch[1].replace(/\\b/g, ""));
+      const c = unescapeSimpleTerm(bothMatch[2].replace(/\\b/g, ""));
+      if (a && c && !hasMetaChars(a) && !hasMetaChars(c)) {
+        const pairKey = [a.toLowerCase(), c.toLowerCase()].sort().join("&&");
+        if (!seenAllContains.has(pairKey)) {
+          seenAllContains.add(pairKey);
+          complexBlocks.push({ mode: "all_contains", terms: [a, c] });
+        }
+        continue;
+      }
+    }
+
+    // 7. OR-prefix + fixed suffix: (?:空|零|碧|...)之轨迹
+    const orSufMatch = b.match(/^(\^)?\(\?:([^()[\]?*+{}]+)\)([^()[\]?*+{}|]+)$/);
+    if (orSufMatch) {
+      const opts = orSufMatch[2].split("|").map((x) => unescapeSimpleTerm(x)).filter(Boolean);
+      const suffix = unescapeSimpleTerm(orSufMatch[3]);
+      if (opts.length > 0 && suffix && !hasMetaChars(suffix)) {
+        complexBlocks.push({
+          mode: "or_suffix",
+          anchor_start: Boolean(orSufMatch[1]),
+          options: opts,
+          suffix,
+        });
+        continue;
+      }
+    }
+
+    // 8. Stem + 4-digit year / wildcard word: \banno\s*\d{4}\b, 纪元\s*\d{4}, \batelier\s+\w+, \bzup!\s*\w*
+    const tokenSuffixMatch = b.match(/^(\^)?(?:\\b)?([^()[\]?*+{}|]+?)(\\s\*\\d\{4\}|\\s\+\\w\+|\\s\*\\w\*)(?:\\b)?$/);
+    if (tokenSuffixMatch) {
+      const stem = unescapeSimpleTerm(tokenSuffixMatch[2]);
+      const tok = tokenSuffixMatch[3].includes("4") ? "__YEAR4__" : "__WORD__";
+      if (stem && !hasMetaChars(stem)) {
+        complexBlocks.push({
+          mode: "stem_or",
+          anchor_start: Boolean(tokenSuffixMatch[1]),
+          stem,
+          options: [tok],
+        });
+        continue;
+      }
+    }
+
+    // 9. Stem + optional/required OR group:
+    //    - \btales\s+of\s+(arise|berseria|...)\b
+    //    - 东方(?:红魔乡|妖妖梦|...)
+    //    - ^辐射(?:\s*[123476]|[：:]|避难所|新维加斯|$)
+    //    - ^传送门(?:\s*[12])?$
+    //    - ^portal(?:\s*[12]|\s+with\s+rtx|[:\s]+(?:...))?$
+    //    - ^doom(?:\s*(?:ii|2|...))?$
+    const stemOrMatch = b.match(/^(\^)?(?:\\b)?((?:[^()[\]?*+{}|]|\\s[*+?])+?)(?:\\s[*+])?\((?:\?:)?(.+)\)(\?)?(?:\\b|\$)?$/);
+    if (stemOrMatch) {
+      const anchorStart = Boolean(stemOrMatch[1]);
+      const stem = unescapeSimpleTerm(stemOrMatch[2]);
+      let inner = stemOrMatch[3];
+      const optionalGroup = Boolean(stemOrMatch[4]);
+      // Unwrap outer \s*(?:...) inside DOOM pattern
+      const unwrapSpace = inner.match(/^\\s\*\(\?:(.+)\)$/);
+      if (unwrapSpace) inner = unwrapSpace[1];
+      const parsedOpts = stem && !hasMetaChars(stem) ? parseStemOrOptions(inner) : null;
+      if (parsedOpts) {
+        if (optionalGroup && !parsedOpts.includes("__END__") && !parsedOpts.includes("__COLON_OR_END__")) {
+          parsedOpts.push("__END__");
+        }
+        complexBlocks.push({
+          mode: "stem_or",
+          anchor_start: anchorStart,
+          stem,
+          options: parsedOpts,
+        });
+        continue;
+      }
+    }
+
+    // 10. Fallback raw branch
     rawBranches.push({
       raw: b,
       label: readablePreviewFromRaw(b),
@@ -317,12 +461,39 @@ function decomposeEntryRules(pattern, aliases) {
   for (const mode of modeOrder) {
     const terms = structured.filter((x) => x.mode === mode).map((x) => x.term);
     if (terms.length > 0) {
-      editableRows.push({ mode, terms: terms.join(", ") });
+      editableRows.push({ mode, terms });
     }
+  }
+  for (const blk of complexBlocks) {
+    editableRows.push(blk);
   }
 
   const displayItems = [
     ...structured,
+    ...complexBlocks.map((blk) => {
+      if (blk.mode === "stem_or") {
+        const preview = blk.options.slice(0, 3).map(labelRuleToken).join(" / ");
+        const more = blk.options.length > 3 ? ` 等${blk.options.length}项` : "";
+        return {
+          mode: blk.anchor_start ? "prefix" : "raw",
+          term: `${blk.stem} + ${preview}${more}`,
+          raw: "",
+        };
+      }
+      if (blk.mode === "or_suffix") {
+        const preview = blk.options.slice(0, 4).join("/");
+        return {
+          mode: "raw",
+          term: `${preview}${blk.options.length > 4 ? "…" : ""}${blk.suffix}`,
+          raw: "",
+        };
+      }
+      return {
+        mode: "raw",
+        term: (blk.terms || []).join(" 且 "),
+        raw: "",
+      };
+    }),
     ...rawBranches.map((r) => ({ mode: "raw", term: r.label, raw: r.raw })),
   ];
 
@@ -336,7 +507,7 @@ function decomposeEntryRules(pattern, aliases) {
     }
   }
 
-  return { structured, rawBranches, editableRows, displayItems, terms };
+  return { structured, complexBlocks, rawBranches, editableRows, displayItems, terms };
 }
 
 function renderRuleChip(item) {
@@ -622,9 +793,9 @@ function renderAuth() {
     $("#contrib-name").value = state.user.display_name || "";
   }
   area.innerHTML = `
-    <div class="user-chip">
+    <div class="user-chip" title="${esc(state.user.display_name)}">
       ${state.user.avatar ? `<img src="${esc(state.user.avatar)}" alt="" referrerpolicy="no-referrer" />` : ""}
-      <span>${esc(state.user.display_name)}</span>
+      <span class="user-chip-name">${esc(state.user.display_name)}</span>
       ${state.user.is_admin ? `<span class="badge badge-warn">${esc(t("admin_badge"))}</span>` : ""}
     </div>
     <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">${esc(t("logout"))}</button>
@@ -1751,40 +1922,210 @@ function createRuleBuilderMarkup(allowSeq, placeholder) {
       <div id="rule-rows" class="rule-builder"></div>
       <div class="rule-builder-foot">
         <button type="button" id="add-rule-row-btn" class="btn btn-secondary btn-sm">+ 添加一条匹配规则</button>
-        <span class="muted" style="font-size:11.5px;">支持混合多种模式，后端自动安全转义，无需手写正则</span>
+        <span class="muted" style="font-size:11.5px;">输入关键词后按回车、逗号或点「+ 或 / + 且」即可添加分支，零手写正则</span>
       </div>
       <div id="rule-preview" class="rule-preview-box hidden"></div>
     </div>`;
 }
 
-function initRuleBuilder(initialRows = [{ mode: "contains", terms: "" }]) {
+function normalizeRuleRowObj(r) {
+  if (!r || typeof r !== "object") return { mode: "contains", terms: [] };
+  const mode = r.mode || "contains";
+  const toArr = (v) =>
+    Array.isArray(v)
+      ? v.map((x) => String(x || "").trim()).filter(Boolean)
+      : String(v || "")
+          .split(/[\n,，、]+/)
+          .map((x) => x.trim())
+          .filter(Boolean);
+  if (mode === "stem_or") {
+    return {
+      mode: "stem_or",
+      anchor_start: Boolean(r.anchor_start),
+      stem: String(r.stem || "").trim(),
+      options: toArr(r.options),
+    };
+  }
+  if (mode === "or_suffix") {
+    return {
+      mode: "or_suffix",
+      anchor_start: Boolean(r.anchor_start),
+      options: toArr(r.options),
+      suffix: String(r.suffix || "").trim(),
+    };
+  }
+  if (mode === "all_contains") {
+    return { mode: "all_contains", terms: toArr(r.terms) };
+  }
+  return { mode, terms: toArr(r.terms) };
+}
+
+function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
   const builder = $("#rule-builder");
   if (!builder) return;
   const rowsBox = $("#rule-rows");
   const previewBox = $("#rule-preview");
   const allowSeq = builder.dataset.allowSeq === "1";
-  const placeholder = builder.dataset.placeholder || "多个关键词用逗号分隔";
+  const defaultPlaceholder = builder.dataset.placeholder || "输入词条后回车或点「+ 或」";
 
-  const modeLabelMap = {
-    contains: "包含匹配",
-    prefix: "标题开头",
-    prefix_seq: "开头 + 序号/冒号",
-    exact: "精确全名",
-  };
+  let rowModels = (Array.isArray(initialRows) && initialRows.length ? initialRows : [{ mode: "contains", terms: [] }]).map(
+    normalizeRuleRowObj
+  );
+
+  // Store accessor on builder DOM element so collectRuleRows() always reads live state
+  builder._getRows = () => rowModels;
+
+  function renderTokenEditor(container, items, joinType, placeholder, allowSpecialTokens, onChange) {
+    container.innerHTML = "";
+    const editor = document.createElement("div");
+    editor.className = "token-editor";
+
+    const joinLabel = joinType === "and" ? "且" : "或";
+    const joinCls = joinType === "and" ? "token-join-and" : "token-join-or";
+
+    function redraw() {
+      editor.innerHTML = "";
+      items.forEach((tok, idx) => {
+        if (idx > 0) {
+          const j = document.createElement("span");
+          j.className = `token-join ${joinCls}`;
+          j.textContent = joinLabel;
+          editor.appendChild(j);
+        }
+        const pill = document.createElement("span");
+        const isSpec = Boolean(SPECIAL_TOKEN_LABELS[tok]);
+        pill.className = `token-pill ${isSpec ? "token-special" : ""}`;
+        pill.innerHTML = `<span>${esc(labelRuleToken(tok))}</span>`;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "token-pill-del";
+        del.textContent = "×";
+        del.title = "移除";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          items.splice(idx, 1);
+          redraw();
+          onChange();
+        });
+        pill.appendChild(del);
+        editor.appendChild(pill);
+      });
+
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "token-inline-input";
+      inp.placeholder = items.length ? `继续输入并按回车插入「${joinLabel}」...` : placeholder;
+
+      const commitInput = () => {
+        const raw = inp.value.trim();
+        if (!raw) return false;
+        const parts = raw
+          .split(/[\n,，、|｜]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        let added = false;
+        for (const p of parts) {
+          if (!items.some((x) => x.toLowerCase() === p.toLowerCase())) {
+            items.push(p);
+            added = true;
+          }
+        }
+        inp.value = "";
+        if (added) {
+          redraw();
+          onChange();
+        }
+        return added;
+      };
+
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === "," || e.key === "，" || e.key === "|") {
+          e.preventDefault();
+          commitInput();
+          editor.querySelector(".token-inline-input")?.focus();
+        } else if (e.key === "Backspace" && !inp.value && items.length > 0) {
+          items.pop();
+          redraw();
+          onChange();
+          editor.querySelector(".token-inline-input")?.focus();
+        }
+      });
+      inp.addEventListener("blur", () => commitInput());
+      editor.appendChild(inp);
+      editor._commit = commitInput;
+    }
+
+    editor.addEventListener("click", () => {
+      editor.querySelector(".token-inline-input")?.focus();
+    });
+    redraw();
+    container.appendChild(editor);
+
+    // Quick toolbar for "+ 或" / "+ 且" and safe preset tokens
+    const tb = document.createElement("div");
+    tb.className = "token-toolbar";
+
+    const addOpBtn = document.createElement("button");
+    addOpBtn.type = "button";
+    addOpBtn.className = "token-quick-btn btn-op";
+    addOpBtn.textContent = `+ ${joinLabel}`;
+    addOpBtn.addEventListener("click", () => {
+      if (editor._commit) editor._commit();
+      editor.querySelector(".token-inline-input")?.focus();
+    });
+    tb.appendChild(addOpBtn);
+
+    if (allowSpecialTokens) {
+      const presets = [
+        ["__YEAR4__", "+ 4位年份"],
+        ["__NUM__", "+ 数字/序号"],
+        ["__WORD__", "+ 任意副标题"],
+        ["__COLON_OR_END__", "+ 冒号/结尾"],
+        ["__END__", "+ 完整标题"],
+      ];
+      for (const [code, label] of presets) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "token-quick-btn";
+        b.textContent = label;
+        b.addEventListener("click", () => {
+          if (editor._commit) editor._commit();
+          if (!items.includes(code)) {
+            items.push(code);
+            redraw();
+            onChange();
+          }
+        });
+        tb.appendChild(b);
+      }
+    }
+    container.appendChild(tb);
+  }
 
   function updatePreview() {
     const rows = collectRuleRows();
-    const tags = [];
+    const pills = [];
     for (const r of rows) {
-      const terms = r.terms
-        .split(/[\n,，、]+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-      for (const t of terms) {
-        tags.push({ mode: r.mode, term: t });
+      if (r.mode === "stem_or" && r.stem && r.options.length) {
+        const opts = r.options.map(labelRuleToken).join(" 或 ");
+        pills.push(`${r.anchor_start ? "开头" : ""}「${r.stem}」+ (${opts})`);
+      } else if (r.mode === "or_suffix" && r.suffix && r.options.length) {
+        pills.push(`(${r.options.join(" 或 ")}) +「${r.suffix}」`);
+      } else if (r.mode === "all_contains" && r.terms.length >= 2) {
+        pills.push(`同时包含：${r.terms.join(" 且 ")}`);
+      } else if (Array.isArray(r.terms) && r.terms.length) {
+        const lbl =
+          r.mode === "prefix"
+            ? "开头"
+            : r.mode === "prefix_seq"
+            ? "开头+序号"
+            : r.mode === "exact"
+            ? "精确"
+            : "包含";
+        pills.push(`${lbl}：${r.terms.join(" 或 ")}`);
       }
     }
-    if (!tags.length) {
+    if (!pills.length) {
       previewBox.classList.add("hidden");
       previewBox.innerHTML = "";
       return;
@@ -1793,77 +2134,209 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: "" }]) {
     previewBox.innerHTML = `
       <div><strong>本次提交将生效的匹配逻辑（预览）：</strong></div>
       <div class="chip-row">
-        ${tags
-          .map(
-            (x) =>
-              `<span class="chip">${esc(modeLabelMap[x.mode] || "包含")}：<strong>${esc(x.term)}</strong></span>`
-          )
-          .join("")}
+        ${pills.map((p) => `<span class="chip">${esc(p)}</span>`).join("")}
       </div>`;
   }
 
-  function addRow(mode = "contains", terms = "") {
-    const row = document.createElement("div");
-    row.className = "rule-row";
-    row.innerHTML = `
-      <select class="select rule-mode" aria-label="匹配模式">
-        <option value="contains" ${mode === "contains" ? "selected" : ""}>包含匹配（默认）</option>
-        <option value="prefix" ${mode === "prefix" ? "selected" : ""}>标题开头匹配</option>
-        ${allowSeq ? `<option value="prefix_seq" ${mode === "prefix_seq" ? "selected" : ""}>标题开头 + 序号/冒号</option>` : ""}
-        <option value="exact" ${mode === "exact" ? "selected" : ""}>精确全名匹配</option>
-      </select>
-      <input type="text" class="input rule-terms" value="${esc(terms)}" placeholder="${esc(placeholder)}" />
-      <button type="button" class="rule-remove-btn" title="删除此行" aria-label="删除此行">×</button>
-    `;
-    const sel = row.querySelector(".rule-mode");
-    const inp = row.querySelector(".rule-terms");
-    const del = row.querySelector(".rule-remove-btn");
+  function renderAllRows() {
+    rowsBox.innerHTML = "";
+    rowModels.forEach((model, idx) => {
+      const card = document.createElement("div");
+      card.className = "rule-card";
 
-    const updatePlaceholder = () => {
-      if (sel.value === "prefix") {
-        inp.placeholder = allowSeq ? "例如：如龙, DOOM（仅匹配以该词开头的标题）" : "例如：Valve（仅匹配以该词开头的厂商名）";
-      } else if (sel.value === "prefix_seq") {
-        inp.placeholder = "例如：文明, 辐射, 杀手（匹配 文明6 / 文明：太空，排除 文明的毁灭）";
-      } else if (sel.value === "exact") {
-        inp.placeholder = allowSeq ? "例如：Control, Ys（仅匹配完整标题本身）" : "例如：2K, EA（仅匹配完整厂商名）";
-      } else {
-        inp.placeholder = placeholder;
-      }
-    };
-    updatePlaceholder();
+      const head = document.createElement("div");
+      head.className = "rule-card-head";
+      const headLeft = document.createElement("div");
+      headLeft.className = "rule-card-head-left";
 
-    sel.addEventListener("change", () => {
-      updatePlaceholder();
-      updatePreview();
-    });
-    inp.addEventListener("input", updatePreview);
-    del.addEventListener("click", () => {
-      if (rowsBox.children.length > 1) {
-        row.remove();
-      } else {
-        inp.value = "";
+      const sel = document.createElement("select");
+      sel.className = "select rule-mode";
+      sel.setAttribute("aria-label", "匹配模式");
+      const modeOptions = [
+        ["contains", "包含匹配（默认 · 词间为「或」）"],
+        ["prefix", "标题开头匹配（词间为「或」）"],
+        ...(allowSeq ? [["prefix_seq", "标题开头 + 序号/冒号"]] : []),
+        ["exact", "精确全名匹配"],
+        ...(allowSeq ? [["stem_or", "主词 + 「或」后缀白名单"]] : []),
+        ...(allowSeq ? [["or_suffix", "「或」前缀白名单 + 固定后缀"]] : []),
+        ["all_contains", "同时包含多个词（且）"],
+      ];
+      sel.innerHTML = modeOptions
+        .map(([val, text]) => `<option value="${val}" ${model.mode === val ? "selected" : ""}>${esc(text)}</option>`)
+        .join("");
+
+      sel.addEventListener("change", () => {
+        const nextMode = sel.value;
+        const prevTokens = model.terms || model.options || [];
+        if (nextMode === "stem_or") {
+          rowModels[idx] = {
+            mode: "stem_or",
+            anchor_start: Boolean(model.anchor_start),
+            stem: model.stem || prevTokens[0] || "",
+            options: model.options || prevTokens.slice(1),
+          };
+        } else if (nextMode === "or_suffix") {
+          rowModels[idx] = {
+            mode: "or_suffix",
+            anchor_start: Boolean(model.anchor_start),
+            options: model.options || prevTokens,
+            suffix: model.suffix || "",
+          };
+        } else if (nextMode === "all_contains") {
+          rowModels[idx] = { mode: "all_contains", terms: prevTokens };
+        } else {
+          rowModels[idx] = { mode: nextMode, terms: prevTokens };
+        }
+        renderAllRows();
+        updatePreview();
+      });
+      headLeft.appendChild(sel);
+
+      if (model.mode === "stem_or" || model.mode === "or_suffix") {
+        const anch = document.createElement("label");
+        anch.className = "rule-anchor-lbl";
+        anch.innerHTML = `<input type="checkbox" ${model.anchor_start ? "checked" : ""} /><span>仅限标题开头</span>`;
+        anch.querySelector("input").addEventListener("change", (e) => {
+          model.anchor_start = e.target.checked;
+          updatePreview();
+        });
+        headLeft.appendChild(anch);
       }
-      updatePreview();
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "rule-remove-btn";
+      delBtn.title = "删除整条规则";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", () => {
+        if (rowModels.length > 1) {
+          rowModels.splice(idx, 1);
+        } else {
+          rowModels[0] = { mode: "contains", terms: [] };
+        }
+        renderAllRows();
+        updatePreview();
+      });
+
+      head.appendChild(headLeft);
+      head.appendChild(delBtn);
+      card.appendChild(head);
+
+      // Body depending on rule mode
+      if (model.mode === "stem_or") {
+        const line = document.createElement("div");
+        line.className = "rule-compose-line";
+
+        const colStem = document.createElement("div");
+        colStem.className = "rule-part-col";
+        colStem.innerHTML = `<span class="rule-part-lbl">主词（如 Tales of / 东方 / 纪元）</span>`;
+        const stemInp = document.createElement("input");
+        stemInp.type = "text";
+        stemInp.className = "input";
+        stemInp.value = model.stem || "";
+        stemInp.placeholder = "例如：Tales of";
+        stemInp.addEventListener("input", () => {
+          model.stem = stemInp.value.trim();
+          updatePreview();
+        });
+        colStem.appendChild(stemInp);
+
+        const plus = document.createElement("div");
+        plus.className = "rule-plus-badge";
+        plus.textContent = "+";
+
+        const colOpts = document.createElement("div");
+        colOpts.className = "rule-part-col grow";
+        colOpts.innerHTML = `<span class="rule-part-lbl">紧跟以下任一后缀（或）</span>`;
+        const optWrap = document.createElement("div");
+        optWrap.className = "rule-builder";
+        renderTokenEditor(optWrap, model.options, "or", "输入副标题后按回车，如 arise, berseria...", true, updatePreview);
+        colOpts.appendChild(optWrap);
+
+        line.appendChild(colStem);
+        line.appendChild(plus);
+        line.appendChild(colOpts);
+        card.appendChild(line);
+      } else if (model.mode === "or_suffix") {
+        const line = document.createElement("div");
+        line.className = "rule-compose-line";
+
+        const colOpts = document.createElement("div");
+        colOpts.className = "rule-part-col grow";
+        colOpts.innerHTML = `<span class="rule-part-lbl">以下任一前缀（或）</span>`;
+        const optWrap = document.createElement("div");
+        optWrap.className = "rule-builder";
+        renderTokenEditor(optWrap, model.options, "or", "如 空, 零, 碧, 闪...", false, updatePreview);
+        colOpts.appendChild(optWrap);
+
+        const plus = document.createElement("div");
+        plus.className = "rule-plus-badge";
+        plus.textContent = "+";
+
+        const colSuf = document.createElement("div");
+        colSuf.className = "rule-part-col";
+        colSuf.innerHTML = `<span class="rule-part-lbl">固定后缀</span>`;
+        const sufInp = document.createElement("input");
+        sufInp.type = "text";
+        sufInp.className = "input";
+        sufInp.value = model.suffix || "";
+        sufInp.placeholder = "例如：之轨迹";
+        sufInp.addEventListener("input", () => {
+          model.suffix = sufInp.value.trim();
+          updatePreview();
+        });
+        colSuf.appendChild(sufInp);
+
+        line.appendChild(colOpts);
+        line.appendChild(plus);
+        line.appendChild(colSuf);
+        card.appendChild(line);
+      } else if (model.mode === "all_contains") {
+        const wrap = document.createElement("div");
+        wrap.className = "rule-builder";
+        renderTokenEditor(wrap, model.terms, "and", "输入必须同时出现的 2 个词，如 Key, Visual Arts", false, updatePreview);
+        card.appendChild(wrap);
+      } else {
+        const wrap = document.createElement("div");
+        wrap.className = "rule-builder";
+        const ph =
+          model.mode === "prefix"
+            ? "如 如龙, DOOM（输入后按回车插入「或」）"
+            : model.mode === "prefix_seq"
+            ? "如 文明, 战地, 杀手（匹配 文明6 / 文明：太空）"
+            : model.mode === "exact"
+            ? "如 Metro, EA（仅精确匹配完整名称）"
+            : defaultPlaceholder;
+        renderTokenEditor(wrap, model.terms, "or", ph, false, updatePreview);
+        card.appendChild(wrap);
+      }
+
+      rowsBox.appendChild(card);
     });
-    rowsBox.appendChild(row);
   }
 
-  rowsBox.innerHTML = "";
-  for (const r of initialRows) {
-    addRow(r.mode || "contains", r.terms || "");
-  }
-  $("#add-rule-row-btn").addEventListener("click", () => addRow("contains", ""));
+  renderAllRows();
   updatePreview();
+  $("#add-rule-row-btn").addEventListener("click", () => {
+    rowModels.push({ mode: "contains", terms: [] });
+    renderAllRows();
+    updatePreview();
+  });
 }
 
 function collectRuleRows() {
-  const rows = [];
-  $$("#rule-rows .rule-row").forEach((el) => {
-    const mode = el.querySelector(".rule-mode")?.value || "contains";
-    const terms = (el.querySelector(".rule-terms")?.value || "").trim();
-    if (terms) rows.push({ mode, terms });
+  // Commit any in-progress text in inline token inputs before reading
+  $$("#rule-rows .token-editor").forEach((ed) => {
+    if (typeof ed._commit === "function") ed._commit();
   });
-  return rows;
+  const builder = $("#rule-builder");
+  const raw = builder && typeof builder._getRows === "function" ? builder._getRows() : [];
+  return raw.filter((r) => {
+    if (r.mode === "stem_or") return r.stem && Array.isArray(r.options) && r.options.length > 0;
+    if (r.mode === "or_suffix") return r.suffix && Array.isArray(r.options) && r.options.length > 0;
+    if (r.mode === "all_contains") return Array.isArray(r.terms) && r.terms.length >= 2;
+    return Array.isArray(r.terms) && r.terms.length > 0;
+  });
 }
 
 function openEditSeriesForm(name) {
@@ -1912,7 +2385,7 @@ function renderSubmitFields() {
       </label>
       <div class="form-row-2">
         <label class="field">
-          <span>繁體中文展示名（可选，如台港常用译名）</span>
+          <span>繁體中文展示名（可选，如港台常用译名）</span>
           <input id="f-name-tw" class="input" value="${esc(pre.name_zh_tw || "")}" placeholder="例如：惡靈古堡 / Resident Evil" />
         </label>
         <label class="field">

@@ -413,7 +413,7 @@
   {
     "id": "portal",
     "name": "传送门 / Portal",
-    "pattern": "(?i)^portal(?:\\s*[12]|\\s+with\\s+rtx|[:\\s]+(?:stories|reloaded|revolution|still\\s+alive|forbidden\\s+testing\\s+tracks|bagley|community\\s+edition))?$|\\bbridge\\s+constructor\\s+portal\\b|\\baperture\\s+desk\\s+job\\b|^传送门(?:\\s*[12])?$|^傳送門(?:\\s*[12])?$",
+    "pattern": "(?i)^portal(?:\\s*[12]|\\s+with\\s+rtx|[:\\s]+(?:stories|reloaded|revolution|still\\s+alive|forbidden\\s+testing\\s+tracks|bagley|community\\s+edition))?$|\\bbridge\\s+constructor\\s+portal\\b|\\baperture\\s+desk\\s+job\\b",
     "aliases": [],
     "studios": [
       "valve",
