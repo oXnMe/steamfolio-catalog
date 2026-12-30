@@ -62,79 +62,195 @@ function splitDisplayName(name) {
   return { primary: String(name || "").trim(), secondary: "" };
 }
 
+function splitTopLevelBranches(pattern) {
+  const raw = String(pattern || "").trim();
+  if (!raw) return [];
+  const p = raw.replace(/^\(\?[a-z]+\)/, "");
+  const parts = [];
+  let depth = 0;
+  let cur = "";
+  let escaped = false;
+  for (let i = 0; i < p.length; i++) {
+    const ch = p[i];
+    if (escaped) {
+      cur += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      cur += ch;
+      escaped = true;
+      continue;
+    }
+    if (ch === "(") {
+      depth++;
+      cur += ch;
+    } else if (ch === ")") {
+      depth = Math.max(0, depth - 1);
+      cur += ch;
+    } else if (ch === "|" && depth === 0) {
+      if (cur.trim()) parts.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+function unescapeSimpleTerm(str) {
+  return String(str || "")
+    .replace(/\\s[*+?]/g, " ")
+    .replace(/\\s/g, " ")
+    .replace(/\\([.\-'&:+!®™©])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function readablePreviewFromRaw(branch) {
+  let s = String(branch || "");
+  s = s.replace(/\\b|\^|\$/g, "");
+  s = s.replace(/\\s[*+?]/g, " ").replace(/\\s/g, " ");
+  s = s.replace(/\\([.\-'&:+!])/g, "$1");
+  s = s.replace(/\[[^\]]*\][?*+]?/g, " ");
+  s = s.replace(/\(\?:[^)]+\)[?*+]?/g, "");
+  s = s.replace(/\([^)]+\)[?*+]?/g, "");
+  s = s.replace(/[\\?*+{}()[\]]/g, "");
+  s = s.replace(/\s+/g, " ").trim();
+  return s || branch;
+}
+
 /**
- * Extract clean human-readable matching keywords from `pattern` + `aliases`.
+ * Losslessly decompose `pattern` + `aliases` into structured safe match items
+ * (`contains`, `prefix`, `prefix_seq`, `exact`) plus any bespoke built-in `raw` branches.
  */
-function extractReadableTerms(pattern, aliases) {
-  const rawTerms = Array.isArray(aliases) ? [...aliases] : [];
-  if (pattern && typeof pattern === "string") {
-    const p = pattern.replace(/^\(\?[a-z]+\)/, "");
-    const parts = [];
-    let depth = 0;
-    let cur = "";
-    let escaped = false;
-    for (let i = 0; i < p.length; i++) {
-      const ch = p[i];
-      if (escaped) {
-        cur += ch;
-        escaped = false;
+function decomposeEntryRules(pattern, aliases) {
+  const structured = [];
+  const rawBranches = [];
+  const seenStructured = new Set();
+
+  const addStructured = (mode, term) => {
+    const clean = String(term || "").trim();
+    if (!clean) return;
+    const key = `${mode}::${clean.toLowerCase()}`;
+    if (!seenStructured.has(key)) {
+      seenStructured.add(key);
+      structured.push({ mode, term: clean });
+    }
+  };
+
+  for (const a of Array.isArray(aliases) ? aliases : []) {
+    addStructured("contains", a);
+  }
+
+  const hasMetaChars = (s) => /[\\?*+{}()[\]]/.test(s);
+
+  for (const branch of splitTopLevelBranches(pattern)) {
+    const b = branch.trim();
+    if (!b) continue;
+
+    // 1. Exact: ^term$
+    if (b.startsWith("^") && b.endsWith("$")) {
+      const inner = unescapeSimpleTerm(b.slice(1, -1).replace(/\\b/g, ""));
+      if (inner && !hasMetaChars(inner)) {
+        addStructured("exact", inner);
         continue;
-      }
-      if (ch === "\\") {
-        cur += ch;
-        escaped = true;
-        continue;
-      }
-      if (ch === "(") {
-        depth++;
-        cur += ch;
-      } else if (ch === ")") {
-        depth = Math.max(0, depth - 1);
-        cur += ch;
-      } else if (ch === "|" && depth === 0) {
-        parts.push(cur);
-        cur = "";
-      } else {
-        cur += ch;
       }
     }
-    if (cur) parts.push(cur);
 
-    for (const part of parts) {
-      let s = part;
-      s = s.replace(/\\b|\^|\$/g, "");
-      s = s.replace(/\\s[*+?]/g, " ").replace(/\\s/g, " ");
-      s = s.replace(/\\([.\-'&:+!])/g, "$1");
-      const trimmed = s.trim();
-      const altMatch = trimmed.match(/^\((?:\?:)?([^()]+)\)$/);
-      if (altMatch && !altMatch[1].includes("[") && !altMatch[1].includes("\\")) {
-        for (const sub of altMatch[1].split("|")) {
-          const cleanSub = sub.trim();
-          if (cleanSub.length >= 2) rawTerms.push(cleanSub);
-        }
+    // 2. Prefix + sequence / colon (both hand-written and compiler-generated forms)
+    const seqMatch = b.match(
+      /^\^([^()[\]?*+{}|]+?)(?:\\b|\(\?:\[®™©\]\|\\b\))?(?:\\s\*\[IVX\\d\]|\(\?:\\s\*(?:\\d|\[IVX\\d\]\+?)\|(?:\[：:\]|\\s\*\[:：\])\|\$\))$/
+    );
+    if (seqMatch) {
+      const term = unescapeSimpleTerm(seqMatch[1]);
+      if (term && !hasMetaChars(term)) {
+        addStructured("prefix_seq", term);
         continue;
       }
-      s = s.replace(/\[[^\]]*\][?*+]?/g, " ");
-      s = s.replace(/\(\?:[^)]+\)[?*+]?/g, "");
-      s = s.replace(/\([^)]+\)[?*+]?/g, "");
-      s = s.replace(/[\\?*+{}()[\]]/g, "");
-      s = s.replace(/\s+/g, " ").trim();
-      if (s.length >= 2) rawTerms.push(s);
+    }
+
+    // 3. Prefix: ^term, ^term\b, ^term(?:[®™©]|\b)
+    if (b.startsWith("^")) {
+      const stripped = b
+        .slice(1)
+        .replace(/\(\?:\[®™©\]\|\\b\)$/, "")
+        .replace(/\\b$/, "");
+      const term = unescapeSimpleTerm(stripped);
+      if (term && !hasMetaChars(term)) {
+        addStructured("prefix", term);
+        continue;
+      }
+    }
+
+    // 4. Simple contains alternation: \b(a|b)\b or (?:a|b)
+    const core = b.replace(/^\\b|\\b$/g, "").trim();
+    const altMatch = core.match(/^\((?:\?:)?([^()[\]{}?+]+)\)$/);
+    if (altMatch) {
+      const subs = altMatch[1].split("|").map((x) => unescapeSimpleTerm(x));
+      if (subs.length > 0 && subs.every((x) => x && !hasMetaChars(x))) {
+        for (const sub of subs) addStructured("contains", sub);
+        continue;
+      }
+    }
+
+    // 5. Simple single contains term
+    const single = unescapeSimpleTerm(core);
+    if (single && !hasMetaChars(single)) {
+      addStructured("contains", single);
+      continue;
+    }
+
+    // 6. Bespoke complex regex branch (preserve verbatim, allow toggle-delete)
+    rawBranches.push({
+      raw: b,
+      label: readablePreviewFromRaw(b),
+    });
+  }
+
+  // Group structured items into clean editable rows ordered by mode
+  const modeOrder = ["contains", "prefix", "prefix_seq", "exact"];
+  const editableRows = [];
+  for (const mode of modeOrder) {
+    const terms = structured.filter((x) => x.mode === mode).map((x) => x.term);
+    if (terms.length > 0) {
+      editableRows.push({ mode, terms: terms.join(", ") });
     }
   }
 
-  const seen = new Set();
-  const out = [];
-  for (const t of rawTerms) {
-    const clean = String(t || "").trim();
-    if (!clean) continue;
-    const key = clean.toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      out.push(clean);
+  const displayItems = [
+    ...structured,
+    ...rawBranches.map((r) => ({ mode: "raw", term: r.label, raw: r.raw })),
+  ];
+
+  const terms = [];
+  const seenT = new Set();
+  for (const item of displayItems) {
+    const k = item.term.toLowerCase();
+    if (item.term && !seenT.has(k)) {
+      seenT.add(k);
+      terms.push(item.term);
     }
   }
-  return out;
+
+  return { structured, rawBranches, editableRows, displayItems, terms };
+}
+
+function renderRuleChip(item) {
+  if (item.mode === "prefix") {
+    return `<span class="chip chip-mode-prefix" title="仅匹配以该词开头的标题"><em class="mode-tag">开头</em>${esc(item.term)}</span>`;
+  }
+  if (item.mode === "prefix_seq") {
+    return `<span class="chip chip-mode-seq" title="仅匹配以该词开头并紧跟序号、冒号或结尾的标题"><em class="mode-tag">开头+序号</em>${esc(item.term)}</span>`;
+  }
+  if (item.mode === "exact") {
+    return `<span class="chip chip-mode-exact" title="仅精确匹配完整标题本身"><em class="mode-tag">精确</em>${esc(item.term)}</span>`;
+  }
+  if (item.mode === "raw") {
+    return `<span class="chip chip-mode-raw" title="内置复合规则：${esc(item.raw || "")}"><em class="mode-tag">复合</em>${esc(item.term)}</span>`;
+  }
+  return `<span class="chip">${esc(item.term)}</span>`;
 }
 
 /**
@@ -147,11 +263,12 @@ function buildCatalogGraph(catalog) {
 
   for (const st of catalog.studios || []) {
     const re = compileCatalogRegex(st.pattern);
-    const terms = extractReadableTerms(st.pattern, st.aliases);
+    const parsed = decomposeEntryRules(st.pattern, st.aliases);
     const node = {
       ...st,
       _re: re,
-      _terms: terms,
+      _terms: parsed.terms,
+      _rules: parsed,
       _parentRule: null,
       _subsidiaries: [],
       _directSeries: [],
@@ -219,7 +336,7 @@ function buildCatalogGraph(catalog) {
   const seriesNodes = [];
   for (const sr of catalog.series || []) {
     const re = compileCatalogRegex(sr.pattern);
-    const terms = extractReadableTerms(sr.pattern, sr.aliases);
+    const parsed = decomposeEntryRules(sr.pattern, sr.aliases);
     const linkedStudios = [];
     const linkedStudioNames = new Set();
     const rawOnlyStudios = [];
@@ -248,7 +365,8 @@ function buildCatalogGraph(catalog) {
     const sNode = {
       ...sr,
       _re: re,
-      _terms: terms,
+      _terms: parsed.terms,
+      _rules: parsed,
       _linkedStudios: linkedStudios,
       _rawOnlyStudios: rawOnlyStudios,
       _overrides: [],
@@ -438,6 +556,7 @@ function renderBrowseFilters() {
     pills = [
       { id: "all", label: "全部系列" },
       { id: "linked", label: "已关联厂牌" },
+      { id: "anchored", label: "含开头 / 复合限定" },
       { id: "priority", label: "联名优先前缀" },
       { id: "strict", label: "严格厂商校验" },
     ];
@@ -485,6 +604,12 @@ function renderBrowse() {
   if (state.browseSub === "series") {
     const items = state.graph.seriesNodes.filter((s) => {
       if (state.browseFilter === "linked" && s._linkedStudios.length === 0) return false;
+      if (
+        state.browseFilter === "anchored" &&
+        !s._rules.displayItems.some((x) => x.mode !== "contains")
+      ) {
+        return false;
+      }
       if (state.browseFilter === "priority" && !s.priority_prefix) return false;
       if (state.browseFilter === "strict" && !s.strict_studio) return false;
       if (!q) return true;
@@ -500,8 +625,8 @@ function renderBrowse() {
       ? items
           .map((s) => {
             const { primary, secondary } = splitDisplayName(s.name);
-            const kwShown = s._terms.slice(0, 5);
-            const kwMore = s._terms.length - kwShown.length;
+            const kwShown = s._rules.displayItems.slice(0, 5);
+            const kwMore = s._rules.displayItems.length - kwShown.length;
             const stShown = s._linkedStudios.slice(0, 4);
             const stMore = s._linkedStudios.length - stShown.length;
             return `
@@ -518,9 +643,9 @@ function renderBrowse() {
               </div>
 
               <div>
-                <div class="section-mini-label">匹配关键词</div>
+                <div class="section-mini-label">匹配规则</div>
                 <div class="chip-row">
-                  ${kwShown.map((k) => `<span class="chip">${esc(k)}</span>`).join("")}
+                  ${kwShown.map((item) => renderRuleChip(item)).join("")}
                   ${kwMore > 0 ? `<span class="chip chip-muted">+${kwMore}</span>` : ""}
                 </div>
               </div>
@@ -640,9 +765,9 @@ function renderBrowse() {
                       </div>
                     </div>`
                   : `<div>
-                      <div class="section-mini-label">识别别名</div>
+                      <div class="section-mini-label">识别规则</div>
                       <div class="chip-row">
-                        ${st._terms.slice(0, 4).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+                        ${st._rules.displayItems.slice(0, 4).map((item) => renderRuleChip(item)).join("")}
                       </div>
                     </div>`
               }
@@ -909,11 +1034,11 @@ function renderDetailDrawer() {
 
       <div class="drawer-section">
         <div class="drawer-section-title">
-          <span>识别关键词与别名</span>
-          <span>${s._terms.length} 项</span>
+          <span>匹配规则与模式</span>
+          <span>${s._rules.displayItems.length} 项</span>
         </div>
         <div class="chip-row">
-          ${s._terms.map((t) => `<span class="chip">${esc(t)}</span>`).join("") || `<span class="muted">无</span>`}
+          ${s._rules.displayItems.map((item) => renderRuleChip(item)).join("") || `<span class="muted">无</span>`}
         </div>
         ${
           s.pattern
@@ -1057,11 +1182,11 @@ function renderDetailDrawer() {
 
       <div class="drawer-section">
         <div class="drawer-section-title">
-          <span>Steam 原名 / 识别别名</span>
-          <span>${st._terms.length} 项</span>
+          <span>Steam 原名 / 识别规则</span>
+          <span>${st._rules.displayItems.length} 项</span>
         </div>
         <div class="chip-row">
-          ${st._terms.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+          ${st._rules.displayItems.map((item) => renderRuleChip(item)).join("")}
         </div>
         ${
           st.pattern
@@ -1419,7 +1544,8 @@ function buildSeriesPrefill(name) {
     studios: (s.studios || []).join(", "),
     strict_studio: Boolean(s.strict_studio),
     priority_prefix: Boolean(s.priority_prefix),
-    existing_terms: s._terms || [],
+    editable_rows: s._rules.editableRows.length ? s._rules.editableRows : [{ mode: "contains", terms: "" }],
+    raw_branches: s._rules.rawBranches || [],
   };
 }
 
@@ -1434,8 +1560,35 @@ function buildStudioPrefill(name) {
     name: st.name,
     category: rawCat,
     curated: st.curated !== false,
-    existing_terms: st._terms || [],
+    editable_rows: st._rules.editableRows.length ? st._rules.editableRows : [{ mode: "contains", terms: "" }],
+    raw_branches: st._rules.rawBranches || [],
   };
+}
+
+function createRawKeepMarkup(rawBranches) {
+  if (!Array.isArray(rawBranches) || rawBranches.length === 0) return "";
+  return `
+    <div class="raw-keep-box">
+      <div class="section-mini-label" style="margin:0;color:#93c5fd;">原有内置复合规则（默认保留，取消勾选可删除）</div>
+      ${rawBranches
+        .map(
+          (r) => `
+        <label class="raw-keep-item">
+          <input type="checkbox" class="raw-keep-chk" value="${esc(r.raw)}" checked />
+          <span>${esc(r.label)}</span>
+          <code title="${esc(r.raw)}">${esc(r.raw)}</code>
+        </label>`
+        )
+        .join("")}
+    </div>`;
+}
+
+function collectKeptRawPatterns() {
+  const out = [];
+  $$(".raw-keep-chk:checked").forEach((el) => {
+    if (el.value) out.push(el.value);
+  });
+  return out;
 }
 
 function createRuleBuilderMarkup(allowSeq, placeholder) {
@@ -1588,33 +1741,28 @@ function renderSubmitFields() {
     const isExisting = Boolean(pre.is_existing);
     box.innerHTML = `
       <input type="hidden" id="f-existing-id" value="${esc(pre.existing_id || "")}" />
+      <input type="hidden" id="f-replace-existing" value="${isExisting ? "1" : ""}" />
       ${
         isExisting
           ? `<div class="callout callout-info" style="margin-bottom:4px;">
               <div>
-                <strong>正在修改已有系列（已自动回填当前规则）</strong>
-                <p>下方可补充新别名、补充关联厂商，或直接调整「严格厂商校验 / 联名优先」开关。</p>
-                ${
-                  (pre.existing_terms || []).length
-                    ? `<div class="chip-row" style="margin-top:6px;">
-                        ${pre.existing_terms.slice(0, 10).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
-                      </div>`
-                    : ""
-                }
+                <strong>正在编辑已有系列（已将原规则完整回填至下方）</strong>
+                <p>你可以直接修改关键词、切换「包含 / 开头 / 开头+序号 / 精确」模式、删除或新增规则，也可增删关联厂商与校验开关。</p>
               </div>
             </div>`
           : ""
       }
       <label class="field">
-        <span><strong>系列规范名称 *</strong>（输入已有系列名将自动回填并切换为修改模式）</span>
+        <span><strong>系列规范名称 *</strong>（输入已有系列名将自动回填原规则进入编辑模式）</span>
         <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：死亡搁浅 / Death Stranding" />
       </label>
       <div class="field">
-        <span><strong>${isExisting ? "新增匹配规则（可选，保留原有规则并追加）" : "匹配规则 *"}</strong>（逗号分隔同模式多个词，可添加多行组合）</span>
+        <span><strong>${isExisting ? "匹配规则（已回填，可直接修改、切换模式或删除）*" : "匹配规则 *"}</strong></span>
         ${createRuleBuilderMarkup(true, "例如：Death Stranding, 死亡搁浅, 死亡擱淺")}
       </div>
+      ${createRawKeepMarkup(pre.raw_branches)}
       <label class="field">
-        <span>关联开发商 / 发行商（逗号分隔；开启严格校验时必填）</span>
+        <span>关联开发商 / 发行商（逗号分隔，可增删；开启严格校验时必填）</span>
         <input id="f-studios" class="input" value="${esc(pre.studios || "")}" placeholder="例如：Kojima Productions, 505 Games" />
       </label>
       <label class="checkbox-row">
@@ -1626,7 +1774,7 @@ function renderSubmitFields() {
         <span>标题前缀联名优先（如 LEGO / 乐高开头优先归入本系列）</span>
       </label>`;
 
-    initRuleBuilder();
+    initRuleBuilder(pre.editable_rows || [{ mode: "contains", terms: "" }]);
     const nameEl = $("#f-name");
     nameEl.addEventListener("change", () => {
       const val = nameEl.value.trim();
@@ -1648,31 +1796,26 @@ function renderSubmitFields() {
     const curCurated = pre.curated !== undefined ? Boolean(pre.curated) : curCat !== "port";
     box.innerHTML = `
       <input type="hidden" id="f-existing-id" value="${esc(pre.existing_id || "")}" />
+      <input type="hidden" id="f-replace-existing" value="${isExisting ? "1" : ""}" />
       ${
         isExisting
           ? `<div class="callout callout-info" style="margin-bottom:4px;">
               <div>
-                <strong>正在修改已有厂牌（已自动回填当前配置）</strong>
-                <p>下方可追加新别名或限定规则，或直接调整厂牌类别与精选展示设置。</p>
-                ${
-                  (pre.existing_terms || []).length
-                    ? `<div class="chip-row" style="margin-top:6px;">
-                        ${pre.existing_terms.slice(0, 10).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
-                      </div>`
-                    : ""
-                }
+                <strong>正在编辑已有厂牌（已将原规则完整回填至下方）</strong>
+                <p>你可以直接修改或删除原有识别词、切换匹配模式，或调整厂牌类别与精选展示设置。</p>
               </div>
             </div>`
           : ""
       }
       <label class="field">
-        <span><strong>厂商规范名称 *</strong>（输入已有厂牌名将自动回填并切换为修改模式）</span>
+        <span><strong>厂商规范名称 *</strong>（输入已有厂牌名将自动回填原规则进入编辑模式）</span>
         <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：Kairosoft / 开罗" />
       </label>
       <div class="field">
-        <span><strong>${isExisting ? "新增 Steam 厂商匹配规则（可选）" : "Steam 开发商 / 发行商匹配规则 *"}</strong>（逗号分隔同模式多个别名）</span>
+        <span><strong>${isExisting ? "Steam 厂商匹配规则（已回填，可直接修改或删除）*" : "Steam 开发商 / 发行商匹配规则 *"}</strong></span>
         ${createRuleBuilderMarkup(false, "例如：Yuzusoft, YUZUSOFT, Yuzusoft SOUR, 柚子社")}
       </div>
+      ${createRawKeepMarkup(pre.raw_branches)}
       <div class="form-row-2">
         <label class="field">
           <span>厂牌类别</span>
@@ -1690,7 +1833,7 @@ function renderSubmitFields() {
         <span>在客户端「精选厂牌」模式下默认展示（移植商建议取消勾选）</span>
       </label>`;
 
-    initRuleBuilder();
+    initRuleBuilder(pre.editable_rows || [{ mode: "contains", terms: "" }]);
     const catEl = $("#f-category");
     const curEl = $("#f-curated");
     catEl.addEventListener("change", () => {
@@ -1808,6 +1951,8 @@ async function handleSubmit(ev) {
 
   if (state.submitKind === "series") {
     payload.existing_id = $("#f-existing-id")?.value || "";
+    payload.replace_existing = $("#f-replace-existing")?.value === "1";
+    payload.kept_raw_patterns = collectKeptRawPatterns();
     payload.name = $("#f-name").value.trim();
     payload.rules = collectRuleRows();
     payload.studios = $("#f-studios").value;
@@ -1815,6 +1960,8 @@ async function handleSubmit(ev) {
     payload.priority_prefix = $("#f-priority-prefix").checked;
   } else if (state.submitKind === "studios") {
     payload.existing_id = $("#f-existing-id")?.value || "";
+    payload.replace_existing = $("#f-replace-existing")?.value === "1";
+    payload.kept_raw_patterns = collectKeptRawPatterns();
     payload.name = $("#f-name").value.trim();
     payload.rules = collectRuleRows();
     payload.category = $("#f-category").value;

@@ -104,11 +104,64 @@ function mergePatternFragments(existingPattern, newParts) {
   const body = raw.startsWith("(?i)") ? raw.slice(4) : raw;
   const parts = body ? [body] : [];
   for (const frag of newParts) {
-    if (!body.includes(frag)) {
+    if (frag && !parts.includes(frag) && !body.includes(frag)) {
       parts.push(frag);
     }
   }
   return parts.length ? `(?i)${parts.join("|")}` : "";
+}
+
+function splitTopLevelBranches(pattern) {
+  const raw = String(pattern || "").trim();
+  if (!raw) return [];
+  const p = raw.replace(/^\(\?[a-z]+\)/, "");
+  const parts = [];
+  let depth = 0;
+  let cur = "";
+  let escaped = false;
+  for (let i = 0; i < p.length; i++) {
+    const ch = p[i];
+    if (escaped) {
+      cur += ch;
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      cur += ch;
+      escaped = true;
+      continue;
+    }
+    if (ch === "(") {
+      depth++;
+      cur += ch;
+    } else if (ch === ")") {
+      depth = Math.max(0, depth - 1);
+      cur += ch;
+    } else if (ch === "|" && depth === 0) {
+      if (cur.trim()) parts.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) parts.push(cur.trim());
+  return parts;
+}
+
+/**
+ * Security guard: only permit retaining raw pattern branches that already existed verbatim
+ * in the original catalog entry — never accept arbitrary user-supplied regexes.
+ */
+function filterWhitelistedRawBranches(existingPattern, requestedRaw) {
+  const allowed = new Set(splitTopLevelBranches(existingPattern));
+  const out = [];
+  for (const item of Array.isArray(requestedRaw) ? requestedRaw : []) {
+    const s = String(item || "").trim();
+    if (s && allowed.has(s) && !out.includes(s)) {
+      out.push(s);
+    }
+  }
+  return out;
 }
 
 const VALID_STUDIO_CATEGORIES = ["aaa", "indie", "niche", "vn", "port"];
@@ -184,43 +237,77 @@ export async function onRequestPost({ request, env }) {
       if (!name) return jsonResponse({ error: "请填写系列规范名称（如 死亡搁浅 / Death Stranding）" }, 400);
       const existing = list.find((s) => s.name.toLowerCase() === name.toLowerCase() || (body.existing_id && s.id === body.existing_id));
       if (existing) {
-        const beforeAliases = (existing.aliases || []).length;
+        const replaceExisting = Boolean(body.replace_existing);
+        const beforeSnapshot = JSON.stringify(existing);
+        const beforeAliases = [...(existing.aliases || [])];
         const beforePattern = String(existing.pattern || "");
-        const beforeStudios = (existing.studios || []).length;
+        const beforeStudios = [...(existing.studios || [])];
         const prevStrict = Boolean(existing.strict_studio);
         const prevPriority = Boolean(existing.priority_prefix);
 
         const changes = [];
-        if (aliases.length > 0) {
-          existing.aliases = uniqueMerge(existing.aliases, aliases);
-          if (existing.aliases.length > beforeAliases) {
-            changes.push(`补充别名: ${aliases.join("、")}`);
+        if (replaceExisting) {
+          const keptRaw = filterWhitelistedRawBranches(beforePattern, body.kept_raw_patterns);
+          const nextPattern = mergePatternFragments("", [...keptRaw, ...patternParts]);
+          const nextAliases = aliases;
+          if (nextAliases.length === 0 && !nextPattern) {
+            return jsonResponse({ error: "请至少保留或填写 1 条匹配规则" }, 400);
+          }
+          if (
+            JSON.stringify(nextAliases) !== JSON.stringify(beforeAliases) ||
+            nextPattern !== beforePattern
+          ) {
+            existing.aliases = nextAliases;
+            existing.pattern = nextPattern;
+            changes.push(
+              descriptions.length
+                ? `调整匹配规则（${descriptions.slice(0, 6).join("、")}${descriptions.length > 6 ? " 等" : ""}）`
+                : "调整匹配规则"
+            );
+          }
+          const nextStudios = uniqueMerge([], studios);
+          if (JSON.stringify(nextStudios) !== JSON.stringify(beforeStudios)) {
+            existing.studios = nextStudios;
+            changes.push(
+              nextStudios.length ? `关联厂商设为: ${nextStudios.join("、")}` : "清空关联厂商"
+            );
+          }
+        } else {
+          if (aliases.length > 0) {
+            existing.aliases = uniqueMerge(existing.aliases, aliases);
+            if (existing.aliases.length > beforeAliases.length) {
+              changes.push(`补充别名: ${aliases.join("、")}`);
+            }
+          }
+          if (patternParts.length > 0) {
+            const mergedPat = mergePatternFragments(beforePattern, patternParts);
+            if (mergedPat !== beforePattern) {
+              existing.pattern = mergedPat;
+              changes.push(`新增限定规则: ${descriptions.filter((d) => !d.startsWith("包含")).join("、")}`);
+            }
+          }
+          if (studios.length > 0) {
+            existing.studios = uniqueMerge(existing.studios, studios);
+            if (existing.studios.length > beforeStudios.length) {
+              changes.push(`补充厂商: ${studios.join("、")}`);
+            }
           }
         }
-        if (patternParts.length > 0) {
-          const mergedPat = mergePatternFragments(beforePattern, patternParts);
-          if (mergedPat !== beforePattern) {
-            existing.pattern = mergedPat;
-            changes.push(`新增限定规则: ${descriptions.filter((d) => !d.startsWith("包含")).join("、")}`);
-          }
-        }
-        if (studios.length > 0) {
-          existing.studios = uniqueMerge(existing.studios, studios);
-          if (existing.studios.length > beforeStudios) {
-            changes.push(`补充厂商: ${studios.join("、")}`);
-          }
-        }
+
         if (typeof body.strict_studio === "boolean" && body.strict_studio !== prevStrict) {
           existing.strict_studio = body.strict_studio;
           changes.push(`严格厂商校验: ${body.strict_studio ? "开启" : "关闭"}`);
+        }
+        if (existing.strict_studio && (!existing.studios || existing.studios.length === 0)) {
+          return jsonResponse({ error: "开启「严格厂商交叉校验」时请同时保留或填写关联开发商/发行商" }, 400);
         }
         if (typeof body.priority_prefix === "boolean" && body.priority_prefix !== prevPriority) {
           existing.priority_prefix = body.priority_prefix;
           changes.push(`联名优先前缀: ${body.priority_prefix ? "开启" : "关闭"}`);
         }
 
-        if (changes.length === 0) {
-          return jsonResponse({ error: "未检测到相对现有规则的新变更（请补充匹配规则、厂商或调整校验选项）" }, 400);
+        if (changes.length === 0 || JSON.stringify(existing) === beforeSnapshot) {
+          return jsonResponse({ error: "未检测到相对现有规则的新变更（请修改匹配规则、厂商或校验选项）" }, 400);
         }
 
         prTitle = `[系列修改] ${existing.name}`;
@@ -291,20 +378,44 @@ export async function onRequestPost({ request, env }) {
 
       const existing = list.find((s) => s.name.toLowerCase() === name.toLowerCase() || (body.existing_id && s.id === body.existing_id));
       if (existing) {
-        const beforeAliases = (existing.aliases || []).length;
+        const replaceExisting = Boolean(body.replace_existing);
+        const beforeSnapshot = JSON.stringify(existing);
+        const beforeAliases = [...(existing.aliases || [])];
         const beforePattern = String(existing.pattern || "");
         const changes = [];
-        if (aliases.length > 0) {
-          existing.aliases = uniqueMerge(existing.aliases, aliases);
-          if (existing.aliases.length > beforeAliases) {
-            changes.push(`补充别名: ${aliases.join("、")}`);
+
+        if (replaceExisting) {
+          const keptRaw = filterWhitelistedRawBranches(beforePattern, body.kept_raw_patterns);
+          const nextPattern = mergePatternFragments("", [...keptRaw, ...patternParts]);
+          const nextAliases = aliases;
+          if (nextAliases.length === 0 && !nextPattern) {
+            return jsonResponse({ error: "请至少保留或填写 1 条厂牌匹配规则" }, 400);
           }
-        }
-        if (patternParts.length > 0) {
-          const mergedPat = mergePatternFragments(beforePattern, patternParts);
-          if (mergedPat !== beforePattern) {
-            existing.pattern = mergedPat;
-            changes.push(`新增限定规则: ${descriptions.filter((d) => !d.startsWith("包含")).join("、")}`);
+          if (
+            JSON.stringify(nextAliases) !== JSON.stringify(beforeAliases) ||
+            nextPattern !== beforePattern
+          ) {
+            existing.aliases = nextAliases;
+            existing.pattern = nextPattern;
+            changes.push(
+              descriptions.length
+                ? `调整匹配规则（${descriptions.slice(0, 6).join("、")}${descriptions.length > 6 ? " 等" : ""}）`
+                : "调整匹配规则"
+            );
+          }
+        } else {
+          if (aliases.length > 0) {
+            existing.aliases = uniqueMerge(existing.aliases, aliases);
+            if (existing.aliases.length > beforeAliases.length) {
+              changes.push(`补充别名: ${aliases.join("、")}`);
+            }
+          }
+          if (patternParts.length > 0) {
+            const mergedPat = mergePatternFragments(beforePattern, patternParts);
+            if (mergedPat !== beforePattern) {
+              existing.pattern = mergedPat;
+              changes.push(`新增限定规则: ${descriptions.filter((d) => !d.startsWith("包含")).join("、")}`);
+            }
           }
         }
         if (rawCat && VALID_STUDIO_CATEGORIES.includes(rawCat) && rawCat !== existing.category) {
@@ -315,8 +426,8 @@ export async function onRequestPost({ request, env }) {
           existing.curated = body.curated;
           changes.push(`精选展示: ${body.curated ? "开启" : "关闭"}`);
         }
-        if (changes.length === 0) {
-          return jsonResponse({ error: "未检测到相对现有厂商的新变更（请补充匹配规则或调整类别/精选设置）" }, 400);
+        if (changes.length === 0 || JSON.stringify(existing) === beforeSnapshot) {
+          return jsonResponse({ error: "未检测到相对现有厂商的新变更（请修改匹配规则或调整类别/精选设置）" }, 400);
         }
         prTitle = `[厂商修改] ${existing.name}`;
         summary = `更新厂商「${existing.name}」：${changes.join(" · ")}`;
