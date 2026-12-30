@@ -37,6 +37,89 @@ function uniqueMerge(base, extra) {
   return out;
 }
 
+function escapeRegex(str) {
+  return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function isAsciiText(str) {
+  return /^[\x00-\x7F]+$/.test(str);
+}
+
+/**
+ * Compile user-selected structured matching rules into:
+ * - `aliases`: plain `contains` terms (client compiles with `\b` / case-insensitive automatically)
+ * - `patternParts`: safe, non-backtracking regex fragments for `prefix`, `prefix_seq`, `exact`
+ * - `descriptions`: human-readable summary labels for PR review
+ */
+function compileStructuredRules(rawRules, fallbackAliases, allowSeq = true) {
+  const aliases = [];
+  const patternParts = [];
+  const descriptions = [];
+
+  const pushUnique = (arr, val) => {
+    if (val && !arr.some((x) => x.toLowerCase() === val.toLowerCase())) {
+      arr.push(val);
+    }
+  };
+
+  const rows = Array.isArray(rawRules) ? rawRules : [];
+  for (const row of rows) {
+    const mode = String(row?.mode || "contains").trim();
+    const terms = splitList(row?.terms || "");
+    for (const term of terms) {
+      const esc = escapeRegex(term);
+      const ascii = isAsciiText(term);
+      if (mode === "prefix") {
+        const frag = ascii ? `^${esc}(?:[®™©]|\\b)` : `^${esc}`;
+        pushUnique(patternParts, frag);
+        descriptions.push(`开头「${term}」`);
+      } else if (mode === "prefix_seq" && allowSeq) {
+        const frag = ascii
+          ? `^${esc}(?:[®™©]|\\b)(?:\\s*[IVX\\d]+|\\s*[:：]|$)`
+          : `^${esc}(?:\\s*[IVX\\d]+|[：:]|$)`;
+        pushUnique(patternParts, frag);
+        descriptions.push(`开头+序号「${term}」`);
+      } else if (mode === "exact") {
+        const frag = `^${esc}$`;
+        pushUnique(patternParts, frag);
+        descriptions.push(`精确「${term}」`);
+      } else {
+        pushUnique(aliases, term);
+        descriptions.push(`包含「${term}」`);
+      }
+    }
+  }
+
+  for (const term of splitList(fallbackAliases)) {
+    pushUnique(aliases, term);
+    descriptions.push(`包含「${term}」`);
+  }
+
+  return { aliases, patternParts, descriptions };
+}
+
+function mergePatternFragments(existingPattern, newParts) {
+  if (!newParts.length) return String(existingPattern || "");
+  const raw = String(existingPattern || "").trim();
+  const body = raw.startsWith("(?i)") ? raw.slice(4) : raw;
+  const parts = body ? [body] : [];
+  for (const frag of newParts) {
+    if (!body.includes(frag)) {
+      parts.push(frag);
+    }
+  }
+  return parts.length ? `(?i)${parts.join("|")}` : "";
+}
+
+const VALID_STUDIO_CATEGORIES = ["aaa", "indie", "niche", "vn", "port"];
+const STUDIO_CATEGORY_LABELS = {
+  aaa: "主流大厂",
+  indie: "精品独立",
+  niche: "垂直小众",
+  vn: "Galgame / VN",
+  port: "跨平台移植商",
+};
+
 export async function onRequestPost({ request, env }) {
   const user = await getSession(request, env);
   if (!user) {
@@ -90,28 +173,72 @@ export async function onRequestPost({ request, env }) {
       const file = await getRepoFile(env, targetFile);
       const list = JSON.parse(file.content);
       const name = String(body.name || "").trim();
-      const aliases = splitList(body.aliases);
+      const { aliases, patternParts, descriptions } = compileStructuredRules(
+        body.rules,
+        body.aliases,
+        true
+      );
       const studios = splitList(body.studios);
       const strictStudio = Boolean(body.strict_studio);
       const priorityPrefix = Boolean(body.priority_prefix);
       if (!name) return jsonResponse({ error: "请填写系列规范名称（如 死亡搁浅 / Death Stranding）" }, 400);
-      if (aliases.length === 0) return jsonResponse({ error: "请至少填写 1 个匹配别名/关键词" }, 400);
-
-      const existing = list.find((s) => s.name.toLowerCase() === name.toLowerCase() || s.id === body.existing_id);
+      const existing = list.find((s) => s.name.toLowerCase() === name.toLowerCase() || (body.existing_id && s.id === body.existing_id));
       if (existing) {
-        existing.aliases = uniqueMerge(existing.aliases, aliases);
-        if (studios.length > 0) existing.studios = uniqueMerge(existing.studios, studios);
-        if (priorityPrefix) existing.priority_prefix = true;
-        prTitle = `[系列补充] ${existing.name}`;
-        summary = `为系列「${existing.name}」补充别名: ${aliases.join("、")}`;
+        const beforeAliases = (existing.aliases || []).length;
+        const beforePattern = String(existing.pattern || "");
+        const beforeStudios = (existing.studios || []).length;
+        const prevStrict = Boolean(existing.strict_studio);
+        const prevPriority = Boolean(existing.priority_prefix);
+
+        const changes = [];
+        if (aliases.length > 0) {
+          existing.aliases = uniqueMerge(existing.aliases, aliases);
+          if (existing.aliases.length > beforeAliases) {
+            changes.push(`补充别名: ${aliases.join("、")}`);
+          }
+        }
+        if (patternParts.length > 0) {
+          const mergedPat = mergePatternFragments(beforePattern, patternParts);
+          if (mergedPat !== beforePattern) {
+            existing.pattern = mergedPat;
+            changes.push(`新增限定规则: ${descriptions.filter((d) => !d.startsWith("包含")).join("、")}`);
+          }
+        }
+        if (studios.length > 0) {
+          existing.studios = uniqueMerge(existing.studios, studios);
+          if (existing.studios.length > beforeStudios) {
+            changes.push(`补充厂商: ${studios.join("、")}`);
+          }
+        }
+        if (typeof body.strict_studio === "boolean" && body.strict_studio !== prevStrict) {
+          existing.strict_studio = body.strict_studio;
+          changes.push(`严格厂商校验: ${body.strict_studio ? "开启" : "关闭"}`);
+        }
+        if (typeof body.priority_prefix === "boolean" && body.priority_prefix !== prevPriority) {
+          existing.priority_prefix = body.priority_prefix;
+          changes.push(`联名优先前缀: ${body.priority_prefix ? "开启" : "关闭"}`);
+        }
+
+        if (changes.length === 0) {
+          return jsonResponse({ error: "未检测到相对现有规则的新变更（请补充匹配规则、厂商或调整校验选项）" }, 400);
+        }
+
+        prTitle = `[系列修改] ${existing.name}`;
+        summary = `更新系列「${existing.name}」：${changes.join(" · ")}`;
         previewObj = { action: "update", entry: existing };
       } else {
+        if (aliases.length === 0 && patternParts.length === 0) {
+          return jsonResponse({ error: "新增系列请至少填写 1 条匹配关键词或限定规则" }, 400);
+        }
+        if (strictStudio && studios.length === 0) {
+          return jsonResponse({ error: "开启「严格厂商交叉校验」时请同时填写关联开发商或发行商" }, 400);
+        }
         let sid = makeSlug(name.includes("/") ? name.split("/").pop() : name, "series");
         while (list.some((s) => s.id === sid)) sid = `${sid}_${Math.floor(Math.random() * 90 + 10)}`;
         const entry = {
           id: sid,
           name,
-          pattern: "",
+          pattern: mergePatternFragments("", patternParts),
           aliases,
           studios,
           strict_studio: strictStudio,
@@ -119,7 +246,7 @@ export async function onRequestPost({ request, env }) {
         };
         list.push(entry);
         prTitle = `[新增系列] ${name}`;
-        summary = `新增系列「${name}」（别名: ${aliases.join("、")}）`;
+        summary = `新增系列「${name}」（规则: ${descriptions.join("、")}${strictStudio ? " · 严格厂商校验" : ""}${priorityPrefix ? " · 联名优先" : ""}）`;
         previewObj = { action: "add", entry };
       }
       updatedJsonText = JSON.stringify(list, null, 2) + "\n";
@@ -152,32 +279,65 @@ export async function onRequestPost({ request, env }) {
       const file = await getRepoFile(env, targetFile);
       const list = JSON.parse(file.content);
       const name = String(body.name || "").trim();
-      const aliases = splitList(body.aliases);
-      const category = ["studio", "vn", "port"].includes(body.category) ? body.category : "studio";
+      const { aliases, patternParts, descriptions } = compileStructuredRules(
+        body.rules,
+        body.aliases,
+        false
+      );
+      const rawCat = body.category === "studio" ? "aaa" : String(body.category || "").trim();
+      const category = VALID_STUDIO_CATEGORIES.includes(rawCat) ? rawCat : "indie";
       const curated = body.curated !== false && category !== "port";
       if (!name) return jsonResponse({ error: "请填写厂商规范名称（如 Yuzusoft / 柚子社）" }, 400);
-      if (aliases.length === 0) return jsonResponse({ error: "请至少填写 1 个 Steam 商店厂商名/别名" }, 400);
 
-      const existing = list.find((s) => s.name.toLowerCase() === name.toLowerCase() || s.id === body.existing_id);
+      const existing = list.find((s) => s.name.toLowerCase() === name.toLowerCase() || (body.existing_id && s.id === body.existing_id));
       if (existing) {
-        existing.aliases = uniqueMerge(existing.aliases, aliases);
-        prTitle = `[厂商补充] ${existing.name}`;
-        summary = `为厂商「${existing.name}」补充别名: ${aliases.join("、")}`;
+        const beforeAliases = (existing.aliases || []).length;
+        const beforePattern = String(existing.pattern || "");
+        const changes = [];
+        if (aliases.length > 0) {
+          existing.aliases = uniqueMerge(existing.aliases, aliases);
+          if (existing.aliases.length > beforeAliases) {
+            changes.push(`补充别名: ${aliases.join("、")}`);
+          }
+        }
+        if (patternParts.length > 0) {
+          const mergedPat = mergePatternFragments(beforePattern, patternParts);
+          if (mergedPat !== beforePattern) {
+            existing.pattern = mergedPat;
+            changes.push(`新增限定规则: ${descriptions.filter((d) => !d.startsWith("包含")).join("、")}`);
+          }
+        }
+        if (rawCat && VALID_STUDIO_CATEGORIES.includes(rawCat) && rawCat !== existing.category) {
+          existing.category = rawCat;
+          changes.push(`类别调整为: ${STUDIO_CATEGORY_LABELS[rawCat] || rawCat}`);
+        }
+        if (typeof body.curated === "boolean" && body.curated !== Boolean(existing.curated)) {
+          existing.curated = body.curated;
+          changes.push(`精选展示: ${body.curated ? "开启" : "关闭"}`);
+        }
+        if (changes.length === 0) {
+          return jsonResponse({ error: "未检测到相对现有厂商的新变更（请补充匹配规则或调整类别/精选设置）" }, 400);
+        }
+        prTitle = `[厂商修改] ${existing.name}`;
+        summary = `更新厂商「${existing.name}」：${changes.join(" · ")}`;
         previewObj = { action: "update", entry: existing };
       } else {
+        if (aliases.length === 0 && patternParts.length === 0) {
+          return jsonResponse({ error: "新增厂商请至少填写 1 条 Steam 商店厂商名或匹配规则" }, 400);
+        }
         let sid = makeSlug(name.split("/")[0], "studio");
         while (list.some((s) => s.id === sid)) sid = `${sid}_${Math.floor(Math.random() * 90 + 10)}`;
         const entry = {
           id: sid,
           name,
-          pattern: "",
+          pattern: mergePatternFragments("", patternParts),
           aliases,
           category,
           curated,
         };
         list.push(entry);
         prTitle = `[新增厂商] ${name}`;
-        summary = `新增厂牌「${name}」（类型: ${category}，别名: ${aliases.join("、")}）`;
+        summary = `新增厂牌「${name}」（类别: ${STUDIO_CATEGORY_LABELS[category] || category}，规则: ${descriptions.join("、")}）`;
         previewObj = { action: "add", entry };
       }
       updatedJsonText = JSON.stringify(list, null, 2) + "\n";

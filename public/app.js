@@ -340,9 +340,10 @@ async function loadPublicData() {
   $("#kpi-contributors").textContent = state.contributors.length;
 
   const linkedSeriesCount = state.graph.seriesNodes.filter((s) => s._linkedStudios.length > 0).length;
+  const nicheCount = state.graph.studioNodes.filter((s) => s.category === "niche").length;
   const vnCount = state.graph.studioNodes.filter((s) => s.category === "vn").length;
   $("#kpi-series-linked").textContent = `${linkedSeriesCount} 个已双向关联厂牌`;
-  $("#kpi-studios-vn").textContent = `含 ${vnCount} 家 Galgame / VN 社团`;
+  $("#kpi-studios-vn").textContent = `含 ${nicheCount} 家小众 · ${vnCount} 家 VN 社团`;
   $("#kpi-groups-count").textContent = `涵盖 ${state.graph.parentGroups.length} 大游戏集团`;
 
   renderBrowseFilters();
@@ -443,8 +444,10 @@ function renderBrowseFilters() {
   } else if (state.browseSub === "studios") {
     pills = [
       { id: "all", label: "全部厂牌" },
-      { id: "studio", label: "主流 / 精品厂牌" },
-      { id: "vn", label: "Galgame / VN 社团" },
+      { id: "aaa", label: "主流大厂" },
+      { id: "indie", label: "精品独立" },
+      { id: "niche", label: "垂直小众" },
+      { id: "vn", label: "Galgame / VN" },
       { id: "with_series", label: "有关联系列" },
       { id: "parent", label: "含旗下工作室" },
       { id: "port", label: "跨平台移植商" },
@@ -556,9 +559,12 @@ function renderBrowse() {
   if (state.browseSub === "studios") {
     const items = state.graph.studioNodes.filter((st) => {
       const totalSeries = st._directSeries.length + st._inheritedSeries.length;
-      if (state.browseFilter === "studio" && st.category !== "studio") return false;
-      if (state.browseFilter === "vn" && st.category !== "vn") return false;
-      if (state.browseFilter === "port" && st.category !== "port") return false;
+      const effCat = st.category === "studio" ? "aaa" : st.category;
+      if (state.browseFilter === "aaa" && effCat !== "aaa") return false;
+      if (state.browseFilter === "indie" && effCat !== "indie") return false;
+      if (state.browseFilter === "niche" && effCat !== "niche") return false;
+      if (state.browseFilter === "vn" && effCat !== "vn") return false;
+      if (state.browseFilter === "port" && effCat !== "port") return false;
       if (state.browseFilter === "parent" && st._subsidiaries.length === 0) return false;
       if (state.browseFilter === "with_series" && totalSeries === 0) return false;
       if (!q) return true;
@@ -573,9 +579,12 @@ function renderBrowse() {
     });
     metaEl.textContent = `显示 ${items.length} / ${state.graph.studioNodes.length} 家厂牌`;
     const catMeta = {
+      aaa: { label: "主流大厂", cls: "badge-blue" },
+      indie: { label: "精品独立", cls: "badge-ok" },
+      niche: { label: "垂直小众", cls: "badge-indigo" },
       vn: { label: "Galgame / VN", cls: "badge-warn" },
       port: { label: "移植商", cls: "badge-muted" },
-      studio: { label: "主流 / 精品", cls: "badge-ok" },
+      studio: { label: "主流大厂", cls: "badge-blue" },
     };
 
     listEl.innerHTML = items.length
@@ -828,17 +837,13 @@ function bindBrowseCardEvents(root) {
   root.querySelectorAll("[data-quick-series]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      state.prefill = { kind: "series", name: btn.dataset.quickSeries };
-      setSubmitKind("series");
-      switchTab("submit");
+      openEditSeriesForm(btn.dataset.quickSeries);
     });
   });
   root.querySelectorAll("[data-quick-studio]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      state.prefill = { kind: "studios", name: btn.dataset.quickStudio };
-      setSubmitKind("studios");
-      switchTab("submit");
+      openEditStudioForm(btn.dataset.quickStudio);
     });
   });
   root.querySelectorAll("[data-diag-appid]").forEach((btn) => {
@@ -968,9 +973,7 @@ function renderDetailDrawer() {
     });
     $("#drawer-edit-btn").addEventListener("click", () => {
       closeDetailDrawer();
-      state.prefill = { kind: "series", name: s.name };
-      setSubmitKind("series");
-      switchTab("submit");
+      openEditSeriesForm(s.name);
     });
     return;
   }
@@ -984,7 +987,14 @@ function renderDetailDrawer() {
     $("#drawer-kind-badge").textContent = "厂商 / 厂牌详情";
     $("#drawer-kind-badge").className = "badge badge-indigo";
     const { primary, secondary } = splitDisplayName(st.name);
-    const catLabel = { vn: "Galgame / VN 社团", port: "跨平台移植商", studio: "主流 / 精品厂牌" };
+    const catLabel = {
+      aaa: "主流大厂 / 发行巨头",
+      indie: "知名独立 / 精品工作室",
+      niche: "垂直小众 / 特色厂牌",
+      vn: "Galgame / VN 社团",
+      port: "跨平台移植商",
+      studio: "主流大厂",
+    };
     const allSeries = [...st._directSeries, ...st._inheritedSeries];
 
     body.innerHTML = `
@@ -1076,9 +1086,7 @@ function renderDetailDrawer() {
     });
     $("#drawer-edit-btn").addEventListener("click", () => {
       closeDetailDrawer();
-      state.prefill = { kind: "studios", name: st.name };
-      setSubmitKind("studios");
-      switchTab("submit");
+      openEditStudioForm(st.name);
     });
   }
 }
@@ -1400,6 +1408,169 @@ async function runDiagnostic(appidInput) {
 
 /* ==================== Submit Form & Sidebar Lookup ==================== */
 
+function buildSeriesPrefill(name) {
+  const s = state.graph?.seriesByName.get(name);
+  if (!s) return { kind: "series", name };
+  return {
+    kind: "series",
+    is_existing: true,
+    existing_id: s.id,
+    name: s.name,
+    studios: (s.studios || []).join(", "),
+    strict_studio: Boolean(s.strict_studio),
+    priority_prefix: Boolean(s.priority_prefix),
+    existing_terms: s._terms || [],
+  };
+}
+
+function buildStudioPrefill(name) {
+  const st = state.graph?.studioByName.get(name) || state.graph?.resolveStudioNode(name);
+  if (!st) return { kind: "studios", name };
+  const rawCat = st.category === "studio" ? "aaa" : st.category || "indie";
+  return {
+    kind: "studios",
+    is_existing: true,
+    existing_id: st.id,
+    name: st.name,
+    category: rawCat,
+    curated: st.curated !== false,
+    existing_terms: st._terms || [],
+  };
+}
+
+function createRuleBuilderMarkup(allowSeq, placeholder) {
+  return `
+    <div class="rule-builder" id="rule-builder" data-allow-seq="${allowSeq ? "1" : "0"}" data-placeholder="${esc(placeholder)}">
+      <div id="rule-rows" class="rule-builder"></div>
+      <div class="rule-builder-foot">
+        <button type="button" id="add-rule-row-btn" class="btn btn-secondary btn-sm">+ 添加一条匹配规则</button>
+        <span class="muted" style="font-size:11.5px;">支持混合多种模式，后端自动安全转义，无需手写正则</span>
+      </div>
+      <div id="rule-preview" class="rule-preview-box hidden"></div>
+    </div>`;
+}
+
+function initRuleBuilder(initialRows = [{ mode: "contains", terms: "" }]) {
+  const builder = $("#rule-builder");
+  if (!builder) return;
+  const rowsBox = $("#rule-rows");
+  const previewBox = $("#rule-preview");
+  const allowSeq = builder.dataset.allowSeq === "1";
+  const placeholder = builder.dataset.placeholder || "多个关键词用逗号分隔";
+
+  const modeLabelMap = {
+    contains: "包含匹配",
+    prefix: "标题开头",
+    prefix_seq: "开头 + 序号/冒号",
+    exact: "精确全名",
+  };
+
+  function updatePreview() {
+    const rows = collectRuleRows();
+    const tags = [];
+    for (const r of rows) {
+      const terms = r.terms
+        .split(/[\n,，、]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (const t of terms) {
+        tags.push({ mode: r.mode, term: t });
+      }
+    }
+    if (!tags.length) {
+      previewBox.classList.add("hidden");
+      previewBox.innerHTML = "";
+      return;
+    }
+    previewBox.classList.remove("hidden");
+    previewBox.innerHTML = `
+      <div><strong>本次提交将生效的匹配逻辑（预览）：</strong></div>
+      <div class="chip-row">
+        ${tags
+          .map(
+            (x) =>
+              `<span class="chip">${esc(modeLabelMap[x.mode] || "包含")}：<strong>${esc(x.term)}</strong></span>`
+          )
+          .join("")}
+      </div>`;
+  }
+
+  function addRow(mode = "contains", terms = "") {
+    const row = document.createElement("div");
+    row.className = "rule-row";
+    row.innerHTML = `
+      <select class="select rule-mode" aria-label="匹配模式">
+        <option value="contains" ${mode === "contains" ? "selected" : ""}>包含匹配（默认）</option>
+        <option value="prefix" ${mode === "prefix" ? "selected" : ""}>标题开头匹配</option>
+        ${allowSeq ? `<option value="prefix_seq" ${mode === "prefix_seq" ? "selected" : ""}>标题开头 + 序号/冒号</option>` : ""}
+        <option value="exact" ${mode === "exact" ? "selected" : ""}>精确全名匹配</option>
+      </select>
+      <input type="text" class="input rule-terms" value="${esc(terms)}" placeholder="${esc(placeholder)}" />
+      <button type="button" class="rule-remove-btn" title="删除此行" aria-label="删除此行">×</button>
+    `;
+    const sel = row.querySelector(".rule-mode");
+    const inp = row.querySelector(".rule-terms");
+    const del = row.querySelector(".rule-remove-btn");
+
+    const updatePlaceholder = () => {
+      if (sel.value === "prefix") {
+        inp.placeholder = allowSeq ? "例如：如龙, DOOM（仅匹配以该词开头的标题）" : "例如：Valve（仅匹配以该词开头的厂商名）";
+      } else if (sel.value === "prefix_seq") {
+        inp.placeholder = "例如：文明, 辐射, 杀手（匹配 文明6 / 文明：太空，排除 文明的毁灭）";
+      } else if (sel.value === "exact") {
+        inp.placeholder = allowSeq ? "例如：Control, Ys（仅匹配完整标题本身）" : "例如：2K, EA（仅匹配完整厂商名）";
+      } else {
+        inp.placeholder = placeholder;
+      }
+    };
+    updatePlaceholder();
+
+    sel.addEventListener("change", () => {
+      updatePlaceholder();
+      updatePreview();
+    });
+    inp.addEventListener("input", updatePreview);
+    del.addEventListener("click", () => {
+      if (rowsBox.children.length > 1) {
+        row.remove();
+      } else {
+        inp.value = "";
+      }
+      updatePreview();
+    });
+    rowsBox.appendChild(row);
+  }
+
+  rowsBox.innerHTML = "";
+  for (const r of initialRows) {
+    addRow(r.mode || "contains", r.terms || "");
+  }
+  $("#add-rule-row-btn").addEventListener("click", () => addRow("contains", ""));
+  updatePreview();
+}
+
+function collectRuleRows() {
+  const rows = [];
+  $$("#rule-rows .rule-row").forEach((el) => {
+    const mode = el.querySelector(".rule-mode")?.value || "contains";
+    const terms = (el.querySelector(".rule-terms")?.value || "").trim();
+    if (terms) rows.push({ mode, terms });
+  });
+  return rows;
+}
+
+function openEditSeriesForm(name) {
+  state.prefill = buildSeriesPrefill(name);
+  setSubmitKind("series");
+  switchTab("submit");
+}
+
+function openEditStudioForm(name) {
+  state.prefill = buildStudioPrefill(name);
+  setSubmitKind("studios");
+  switchTab("submit");
+}
+
 function setSubmitKind(kind) {
   state.submitKind = kind;
   $$("#submit-kind-tabs .subtab").forEach((b) =>
@@ -1414,46 +1585,130 @@ function renderSubmitFields() {
   state.prefill = null;
 
   if (state.submitKind === "series") {
+    const isExisting = Boolean(pre.is_existing);
     box.innerHTML = `
+      <input type="hidden" id="f-existing-id" value="${esc(pre.existing_id || "")}" />
+      ${
+        isExisting
+          ? `<div class="callout callout-info" style="margin-bottom:4px;">
+              <div>
+                <strong>正在修改已有系列（已自动回填当前规则）</strong>
+                <p>下方可补充新别名、补充关联厂商，或直接调整「严格厂商校验 / 联名优先」开关。</p>
+                ${
+                  (pre.existing_terms || []).length
+                    ? `<div class="chip-row" style="margin-top:6px;">
+                        ${pre.existing_terms.slice(0, 10).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+                      </div>`
+                    : ""
+                }
+              </div>
+            </div>`
+          : ""
+      }
       <label class="field">
-        <span><strong>系列规范名称 *</strong>（若填已有系列名，将自动追加别名）</span>
+        <span><strong>系列规范名称 *</strong>（输入已有系列名将自动回填并切换为修改模式）</span>
         <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：死亡搁浅 / Death Stranding" />
       </label>
+      <div class="field">
+        <span><strong>${isExisting ? "新增匹配规则（可选，保留原有规则并追加）" : "匹配规则 *"}</strong>（逗号分隔同模式多个词，可添加多行组合）</span>
+        ${createRuleBuilderMarkup(true, "例如：Death Stranding, 死亡搁浅, 死亡擱淺")}
+      </div>
       <label class="field">
-        <span><strong>匹配别名 / 关键词 *</strong>（逗号或换行分隔，支持简繁/英文/台译）</span>
-        <textarea id="f-aliases" class="textarea" rows="3" required placeholder="例如：Death Stranding, 死亡搁浅, 死亡擱淺"></textarea>
-      </label>
-      <label class="field">
-        <span>关联开发商 / 发行商（可选，用于绑定厂牌并防同名游戏误入）</span>
-        <input id="f-studios" class="input" placeholder="例如：Kojima Productions, 505 Games" />
+        <span>关联开发商 / 发行商（逗号分隔；开启严格校验时必填）</span>
+        <input id="f-studios" class="input" value="${esc(pre.studios || "")}" placeholder="例如：Kojima Productions, 505 Games" />
       </label>
       <label class="checkbox-row">
-        <input type="checkbox" id="f-priority-prefix" />
+        <input type="checkbox" id="f-strict-studio" ${pre.strict_studio ? "checked" : ""} />
+        <span><strong>严格厂商交叉校验</strong>（像「传说 / Tales」「巫师 / Witcher」等易重名系列，勾选后必须同时命中上方关联厂商才归入）</span>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f-priority-prefix" ${pre.priority_prefix ? "checked" : ""} />
         <span>标题前缀联名优先（如 LEGO / 乐高开头优先归入本系列）</span>
       </label>`;
+
+    initRuleBuilder();
+    const nameEl = $("#f-name");
+    nameEl.addEventListener("change", () => {
+      const val = nameEl.value.trim();
+      if (!val || !state.graph) return;
+      const match = state.graph.seriesNodes.find(
+        (s) => s.name.toLowerCase() === val.toLowerCase()
+      );
+      if (match && match.id !== $("#f-existing-id").value) {
+        state.prefill = buildSeriesPrefill(match.name);
+        renderSubmitFields();
+      }
+    });
     return;
   }
 
   if (state.submitKind === "studios") {
+    const isExisting = Boolean(pre.is_existing);
+    const curCat = pre.category === "studio" ? "aaa" : pre.category || "indie";
+    const curCurated = pre.curated !== undefined ? Boolean(pre.curated) : curCat !== "port";
     box.innerHTML = `
+      <input type="hidden" id="f-existing-id" value="${esc(pre.existing_id || "")}" />
+      ${
+        isExisting
+          ? `<div class="callout callout-info" style="margin-bottom:4px;">
+              <div>
+                <strong>正在修改已有厂牌（已自动回填当前配置）</strong>
+                <p>下方可追加新别名或限定规则，或直接调整厂牌类别与精选展示设置。</p>
+                ${
+                  (pre.existing_terms || []).length
+                    ? `<div class="chip-row" style="margin-top:6px;">
+                        ${pre.existing_terms.slice(0, 10).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+                      </div>`
+                    : ""
+                }
+              </div>
+            </div>`
+          : ""
+      }
       <label class="field">
-        <span><strong>厂商规范名称 *</strong>（若填已有厂牌名，将自动追加别名）</span>
-        <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：Yuzusoft / 柚子社" />
+        <span><strong>厂商规范名称 *</strong>（输入已有厂牌名将自动回填并切换为修改模式）</span>
+        <input id="f-name" class="input" required value="${esc(pre.name || "")}" placeholder="例如：Kairosoft / 开罗" />
       </label>
-      <label class="field">
-        <span><strong>Steam 开发商 / 发行商原名或别名 *</strong>（逗号或换行分隔）</span>
-        <textarea id="f-aliases" class="textarea" rows="3" required placeholder="例如：Yuzusoft, YUZUSOFT, Yuzusoft SOUR, 柚子社"></textarea>
-      </label>
+      <div class="field">
+        <span><strong>${isExisting ? "新增 Steam 厂商匹配规则（可选）" : "Steam 开发商 / 发行商匹配规则 *"}</strong>（逗号分隔同模式多个别名）</span>
+        ${createRuleBuilderMarkup(false, "例如：Yuzusoft, YUZUSOFT, Yuzusoft SOUR, 柚子社")}
+      </div>
       <div class="form-row-2">
         <label class="field">
           <span>厂牌类别</span>
           <select id="f-category" class="select">
-            <option value="studio">主流大厂 / 精品独立厂牌</option>
-            <option value="vn">Galgame / 视觉小说社团</option>
-            <option value="port">跨平台移植商（不进精选模式）</option>
+            <option value="aaa" ${curCat === "aaa" ? "selected" : ""}>主流大厂 / 发行巨头（如 Capcom、Sony、Valve）</option>
+            <option value="indie" ${curCat === "indie" ? "selected" : ""}>知名独立 / 精品工作室（如 Team Cherry、Klei）</option>
+            <option value="niche" ${curCat === "niche" ? "selected" : ""}>垂直小众 / 特色厂牌（如开罗、锈湖、Zachtronics）</option>
+            <option value="vn" ${curCat === "vn" ? "selected" : ""}>Galgame / 视觉小说社团（如柚子社、Key）</option>
+            <option value="port" ${curCat === "port" ? "selected" : ""}>跨平台移植商（不进精选模式）</option>
           </select>
         </label>
-      </div>`;
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="f-curated" ${curCurated ? "checked" : ""} />
+        <span>在客户端「精选厂牌」模式下默认展示（移植商建议取消勾选）</span>
+      </label>`;
+
+    initRuleBuilder();
+    const catEl = $("#f-category");
+    const curEl = $("#f-curated");
+    catEl.addEventListener("change", () => {
+      if (catEl.value === "port") curEl.checked = false;
+      else curEl.checked = true;
+    });
+    const nameEl = $("#f-name");
+    nameEl.addEventListener("change", () => {
+      const val = nameEl.value.trim();
+      if (!val || !state.graph) return;
+      const match = state.graph.studioNodes.find(
+        (s) => s.name.toLowerCase() === val.toLowerCase()
+      );
+      if (match && match.id !== $("#f-existing-id").value) {
+        state.prefill = buildStudioPrefill(match.name);
+        renderSubmitFields();
+      }
+    });
     return;
   }
 
@@ -1552,14 +1807,18 @@ async function handleSubmit(ev) {
   };
 
   if (state.submitKind === "series") {
+    payload.existing_id = $("#f-existing-id")?.value || "";
     payload.name = $("#f-name").value.trim();
-    payload.aliases = $("#f-aliases").value;
+    payload.rules = collectRuleRows();
     payload.studios = $("#f-studios").value;
+    payload.strict_studio = $("#f-strict-studio").checked;
     payload.priority_prefix = $("#f-priority-prefix").checked;
   } else if (state.submitKind === "studios") {
+    payload.existing_id = $("#f-existing-id")?.value || "";
     payload.name = $("#f-name").value.trim();
-    payload.aliases = $("#f-aliases").value;
+    payload.rules = collectRuleRows();
     payload.category = $("#f-category").value;
+    payload.curated = $("#f-curated").checked;
   } else if (state.submitKind === "subsidiary") {
     payload.studio = $("#f-studio").value.trim();
     payload.parent = $("#f-parent").value.trim();

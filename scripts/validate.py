@@ -85,6 +85,9 @@ def main() -> None:
         if not pat and not any(str(a).strip() for a in aliases):
             fail(f"studios[{sid}] must define at least a pattern or one alias")
         check_regex(pat, f"studios[{sid}]")
+        cat = str(item.get("category", "aaa")).strip()
+        if cat not in {"aaa", "indie", "niche", "vn", "port", "studio"}:
+            fail(f"studios[{sid}] has invalid category: {cat!r}")
 
     if not isinstance(subsidiaries, list):
         fail("subsidiary_rules.json must be an array")
