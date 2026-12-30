@@ -366,7 +366,8 @@
       "Half Life",
       "半衰期",
       "半条命",
-      "戰慄時空"
+      "戰慄時空",
+      "战栗时空"
     ],
     "studios": [
       "valve",
@@ -389,7 +390,9 @@
       "F.E.A.R.",
       "F.E.A.R",
       "极度恐慌",
-      "戰慄突擊"
+      "戰慄突擊",
+      "極度恐慌",
+      "战栗突击"
     ],
     "studios": [
       "monolith",
@@ -473,7 +476,7 @@
   {
     "id": "metro",
     "name": "地铁 / Metro",
-    "pattern": "(?i)^地铁(?:\\s*[IVX\\d]+|[：:]|$)|^地鐵(?:\\s*[IVX\\d]+|[：:]|$)",
+    "pattern": "(?i)^metro$|^地铁(?:\\s*[IVX\\d]+|[：:]|$)|^地鐵(?:\\s*[IVX\\d]+|[：:]|$)",
     "aliases": [
       "Metro 2033",
       "Metro: Last Light",
@@ -735,7 +738,9 @@
       "Divinity: Dragon Commander",
       "Divinity II",
       "Divinity 2",
-      "神諭"
+      "神諭",
+      "Beyond Divinity",
+      "Divine Divinity"
     ],
     "studios": [
       "larian"
@@ -981,7 +986,9 @@
       "尼尔：",
       "尼尔:",
       "尼尔·",
-      "尼爾"
+      "尼爾",
+      "尼尔机械纪元",
+      "尼尔人工生命"
     ],
     "studios": [
       "square enix",
