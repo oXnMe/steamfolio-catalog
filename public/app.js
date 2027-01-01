@@ -100,6 +100,17 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
+function safeHttpUrl(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function showToast(msg, isError = false) {
   const el = $("#toast-bar");
   el.textContent = msg;
@@ -109,18 +120,78 @@ function showToast(msg, isError = false) {
 }
 
 /**
- * Compile a Rust-style regex string (which may begin with `(?i)`) safely for JS RegExp.
+ * The client engine (Rust `regex`) treats `\b` / `\B` as Unicode word boundaries, whereas JS `\b`
+ * only knows ASCII word characters. Rewrite them into lookarounds over Unicode letters/digits so the
+ * diagnostic simulation agrees with the client on titles like `哈迪斯Hades` or `伊苏Ys`.
+ */
+const UNICODE_WORD_CLASS = "[\\p{L}\\p{N}_]";
+const UNICODE_BOUNDARY = `(?:(?<!${UNICODE_WORD_CLASS})(?=${UNICODE_WORD_CLASS})|(?<=${UNICODE_WORD_CLASS})(?!${UNICODE_WORD_CLASS}))`;
+const UNICODE_NO_BOUNDARY = `(?:(?<=${UNICODE_WORD_CLASS})(?=${UNICODE_WORD_CLASS})|(?<!${UNICODE_WORD_CLASS})(?!${UNICODE_WORD_CLASS}))`;
+
+function emulateUnicodeBoundaries(src) {
+  let out = "";
+  let inClass = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "\\") {
+      const nxt = src[i + 1] || "";
+      if (!inClass && nxt === "b") {
+        out += UNICODE_BOUNDARY;
+        i++;
+        continue;
+      }
+      if (!inClass && nxt === "B") {
+        out += UNICODE_NO_BOUNDARY;
+        i++;
+        continue;
+      }
+      out += ch + nxt;
+      i++;
+      continue;
+    }
+    if (ch === "[" && !inClass) inClass = true;
+    else if (ch === "]" && inClass) inClass = false;
+    out += ch;
+  }
+  return out;
+}
+
+function escapeRegexLiteral(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Mirror of the client's `build_combined_pattern`: `pattern | (?i)\b<ascii alias>\b | (?i)<cjk alias>`.
+ */
+function buildClientPattern(entry) {
+  const parts = [];
+  const p = String(entry.pattern || "").trim();
+  if (p) parts.push(p);
+  for (const alias of Array.isArray(entry.aliases) ? entry.aliases : []) {
+    const a = alias.trim();
+    if (!a) continue;
+    const esc = escapeRegexLiteral(a);
+    parts.push(/^[\x00-\x7F]+$/.test(a) ? `(?i)\\b${esc}\\b` : `(?i)${esc}`);
+  }
+  return parts.length === 0 ? "" : parts.length === 1 ? parts[0] : parts.join("|");
+}
+
+/**
+ * Compile a Rust-style regex string safely for JS RegExp. Rust allows `(?i)` anywhere (the client's
+ * combined pattern puts one before every alias branch); JS only accepts flags up front, so any `(?i)`
+ * is stripped and applied to the whole expression. Every catalog pattern already starts with `(?i)`,
+ * so this does not widen matching in practice.
  */
 function compileCatalogRegex(pattern) {
   if (!pattern || typeof pattern !== "string") return null;
   let flags = "";
   let src = pattern.trim();
-  if (src.startsWith("(?i)")) {
+  if (src.includes("(?i)")) {
     flags = "i";
-    src = src.slice(4);
+    src = src.split("(?i)").join("");
   }
   try {
-    return new RegExp(src, flags);
+    return new RegExp(emulateUnicodeBoundaries(src), flags + "u");
   } catch {
     return null;
   }
@@ -185,28 +256,11 @@ function unescapeSimpleTerm(str) {
 
 function readablePreviewFromRaw(branch) {
   const raw = String(branch || "").trim();
-  // Bespoke friendly descriptions for the ~19 remaining precision rules
+  if (/100\\s\+\\w\+\\s\+cats/i.test(raw)) return "100 ... Cats / Hidden Cats";
   if (/\\d\{4\}/.test(raw)) {
     const base = unescapeSimpleTerm(raw.replace(/\\b|\^|\$/g, "").replace(/\\s\*\\d\{4\}/g, ""));
     return `${base} + ${t("lbl_year4")}`;
   }
-  if (/^\(\?:空\|零\|碧/.test(raw)) return "空/零/碧/闪/创/黎/界/晓之轨迹";
-  if (/^东方\(\?:/.test(raw)) return "东方 + 作品副标题白名单";
-  if (/\\btales\\s\+of\\s\+\(/.test(raw)) return `Tales of + ${t("lbl_wl")}`;
-  if (/\\btrails\\s\+\(/.test(raw)) return `Trails + ${t("lbl_wl")}`;
-  if (/\\bsakura\\s\+\(/.test(raw)) return `Sakura + ${t("lbl_wl")}`;
-  if (/\\bys\\s\*\(/.test(raw)) return `Ys + ${t("lbl_wl")}`;
-  if (/^\^portal\(/.test(raw)) return "Portal 1/2 / RTX / 官方衍生作";
-  if (/^\^传送门\(/.test(raw)) return "开头「传送门」+ 1/2";
-  if (/^\^傳送門\(/.test(raw)) return "開頭「傳送門」+ 1/2";
-  if (/^\^doom\(/.test(raw) || /\\bdoom\\s\+\(/.test(raw)) return "DOOM + 序号/副标题白名单";
-  if (/^\^辐射\(/.test(raw)) return "开头「辐射」+ 序号/避难所/新维加斯";
-  if (/^\^巫师\(/.test(raw)) return "开头「巫师」+ 序号/之/冒号";
-  if (/^\^巫師\(/.test(raw)) return "開頭「巫師」+ 序號/之/冒號";
-  if (/\\batelier\\s\+\\w\+/.test(raw)) return `Atelier + ${t("lbl_sub")}`;
-  if (/\\bzup!\\s\*\\w\*/.test(raw)) return `Zup! + ${t("lbl_sub")}`;
-  if (/visual\\s\*arts.*key|key.*visual\\s\*arts/i.test(raw)) return "Key + VisualArts";
-  if (/100\\s\+\\w\+\\s\+cats/i.test(raw)) return "100 ... Cats / Hidden Cats";
 
   let s = raw;
   s = s.replace(/\\d\{4\}/g, ` ${t("lbl_year4")}`);
@@ -227,15 +281,39 @@ function readablePreviewFromRaw(branch) {
  * Losslessly decompose `pattern` + `aliases` into structured safe match items
  * (`contains`, `prefix`, `prefix_seq`, `exact`) plus any bespoke built-in `raw` branches.
  */
-const SPECIAL_TOKEN_LABELS = {
-  __YEAR4__: "4位年份",
-  __NUM__: "数字/序号",
-  __WORD__: "任意副标题",
-  __COLON__: "冒号",
+const SPECIAL_TOKENS = new Set(["__YEAR4__", "__CODE__", "__NUM__", "__WORD__", "__COLON__"]);
+const SPECIAL_TOKEN_KEYS = {
+  __YEAR4__: "tok_year4",
+  __CODE__: "tok_code",
+  __NUM__: "tok_num",
+  __WORD__: "tok_word",
+  __COLON__: "tok_colon",
 };
 
 function labelRuleToken(tok) {
-  return SPECIAL_TOKEN_LABELS[tok] || tok;
+  const key = SPECIAL_TOKEN_KEYS[tok];
+  return key ? t(key) : tok;
+}
+
+function canonicalStem(stem, entry) {
+  // Pattern stems are lower-cased literals ("doom", "tales of"); show the entry's own casing instead.
+  const low = String(stem || "").toLowerCase().replace(/\s+/g, "");
+  if (!low) return stem;
+  const candidates = [entry?.i18n?.en, entry?.i18n?.zh_cn, entry?.name]
+    .flatMap((s) => String(s || "").split(" / "))
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const c of candidates) {
+    if (!c.toLowerCase().replace(/\s+/g, "").startsWith(low)) continue;
+    let taken = 0;
+    let out = "";
+    for (const ch of c) {
+      out += ch;
+      if (!/\s/.test(ch) && ++taken >= low.length) break;
+    }
+    return out;
+  }
+  return stem;
 }
 
 function parseStemOrOptions(inner) {
@@ -255,6 +333,8 @@ function parseStemOrOptions(inner) {
       push("__COLON__");
     } else if (/^\\s\*\\d\{4\}$|^\\d\{4\}$/.test(t)) {
       push("__YEAR4__");
+    } else if (/^\\s\*\\d\{3,4\}$/.test(t)) {
+      push("__CODE__");
     } else if (/^\\s\*\[IVX\\d\]\+?$|^\\s\*\[[0-9]+\]$|^\\s\*\\d\+?$/.test(t)) {
       push("__NUM__");
     } else if (/^\\s\+\\w\+$|^\\s\*\\w\*$/.test(t)) {
@@ -285,7 +365,7 @@ function parseStemOrOptions(inner) {
  * (`contains`, `prefix`, `prefix_seq`, `exact`, `stem_or`, `or_suffix`, `all_contains`)
  * plus fallback `rawBranches` if an unseen bespoke pattern appears.
  */
-function decomposeEntryRules(pattern, aliases) {
+function decomposeEntryRules(pattern, aliases, entry = null) {
   const structured = [];
   const complexBlocks = [];
   const rawBranches = [];
@@ -396,11 +476,15 @@ function decomposeEntryRules(pattern, aliases) {
       }
     }
 
-    // 8. Stem + 4-digit year / wildcard word: \banno\s*\d{4}\b, 纪元\s*\d{4}, \batelier\s+\w+, \bzup!\s*\w*
-    const tokenSuffixMatch = b.match(/^(\^)?(?:\\b)?([^()[\]?*+{}|]+?)(\\s\*\\d\{4\}|\\s\+\\w\+|\\s\*\\w\*)(?:\\b)?$/);
+    // 8. Stem + 4-digit year / 3-4 digit code / wildcard word: \banno\s*\d{4}, \banno\s*\d{3,4}, 纪元\s*\d{4}, \batelier\s+\w+, \bzup!\s*\w*
+    const tokenSuffixMatch = b.match(/^(\^)?(?:\\b)?([^()[\]?*+{}|]+?)(\\s\*\\d\{4\}|\\s\*\\d\{3,4\}|\\s\+\\w\+|\\s\*\\w\*)(?:\\b)?$/);
     if (tokenSuffixMatch) {
       const stem = unescapeSimpleTerm(tokenSuffixMatch[2]);
-      const tok = tokenSuffixMatch[3].includes("4") ? "__YEAR4__" : "__WORD__";
+      const tok = /\{3,4\}/.test(tokenSuffixMatch[3])
+        ? "__CODE__"
+        : tokenSuffixMatch[3].includes("4}")
+          ? "__YEAR4__"
+          : "__WORD__";
       if (stem && !hasMetaChars(stem)) {
         complexBlocks.push({
           mode: "stem_or",
@@ -462,14 +546,14 @@ function decomposeEntryRules(pattern, aliases) {
   }
 
   const displayItems = [
-    ...structured,
+    ...structured.map((x) => ({ ...x, term: canonicalStem(x.term, entry) })),
     ...complexBlocks.map((blk) => {
       if (blk.mode === "stem_or") {
         const preview = blk.options.slice(0, 3).map(labelRuleToken).join(" / ");
-        const more = blk.options.length > 3 ? ` 等${blk.options.length}项` : "";
+        const more = blk.options.length > 3 ? t("lbl_more").replace("{n}", String(blk.options.length)) : "";
         return {
           mode: blk.anchor_start ? "prefix" : "raw",
-          term: preview ? `${blk.stem} + ${preview}${more}` : blk.stem,
+          term: preview ? `${canonicalStem(blk.stem, entry)} + ${preview}${more}` : canonicalStem(blk.stem, entry),
           raw: "",
         };
       }
@@ -483,7 +567,7 @@ function decomposeEntryRules(pattern, aliases) {
       }
       return {
         mode: "raw",
-        term: (blk.terms || []).join(" 且 "),
+        term: (blk.terms || []).map((x) => canonicalStem(x, entry)).join(t("lbl_and")),
         raw: "",
       };
     }),
@@ -501,6 +585,89 @@ function decomposeEntryRules(pattern, aliases) {
   }
 
   return { structured, complexBlocks, rawBranches, editableRows, displayItems, terms };
+}
+
+/** Syntax-highlight a single regex branch (literals / anchors / classes / quantifiers / groups). */
+function highlightRegex(src) {
+  let out = "";
+  let i = 0;
+  const push = (cls, text) => {
+    out += `<span class="${cls}">${esc(text)}</span>`;
+  };
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === "\\") {
+      const nxt = src[i + 1] || "";
+      push("bB^$".includes(nxt) ? "rx-anchor" : "dDwWsS".includes(nxt) ? "rx-class" : "rx-lit", ch + nxt);
+      i += 2;
+      continue;
+    }
+    if (ch === "^" || ch === "$") {
+      push("rx-anchor", ch);
+      i++;
+      continue;
+    }
+    if (ch === "*" || ch === "+" || ch === "?") {
+      push("rx-quant", ch);
+      i++;
+      continue;
+    }
+    if (ch === "{") {
+      const m = src.slice(i).match(/^\{\d+(?:,\d*)?\}/);
+      if (m) {
+        push("rx-quant", m[0]);
+        i += m[0].length;
+        continue;
+      }
+    }
+    if (ch === "[") {
+      const m = src.slice(i).match(/^\[(?:\\.|[^\]\\])*\]/);
+      if (m) {
+        push("rx-class", m[0]);
+        i += m[0].length;
+        continue;
+      }
+    }
+    if (ch === "(") {
+      const m = src.slice(i).match(/^\(\?[:=!<>]?(?:[a-z]+(?::|(?=\)))?)?|^\(/);
+      if (m) {
+        push("rx-group", m[0]);
+        i += m[0].length;
+        continue;
+      }
+    }
+    if (ch === ")") {
+      push("rx-group", ch);
+      i++;
+      continue;
+    }
+    let j = i + 1;
+    while (j < src.length && !"\\^$*+?{[()|".includes(src[j])) j++;
+    push("rx-lit", src.slice(i, j));
+    i = j;
+  }
+  return out;
+}
+
+/**
+ * Render a catalog regex as one line per top-level branch (the branches are OR-ed by `|`).
+ */
+function renderRegexHtml(pattern) {
+  const raw = String(pattern || "").trim();
+  const ignoreCase = raw.startsWith("(?i)");
+  const branches = splitTopLevelBranches(ignoreCase ? raw.slice(4) : raw);
+  if (branches.length === 0) return "";
+  return `<div class="regex-block">
+    <div class="regex-block-head">${ignoreCase ? `<span class="regex-flag" title="(?i)"><code>(?i)</code>${esc(t("regex_ignore_case"))}</span>` : ""}<span class="regex-branch-count">${esc(t("drawer_rules_count").replace("{n}", String(branches.length)))}</span></div>
+    <ol class="regex-lines">
+      ${branches
+        .map(
+          (b, i) =>
+            `<li><span class="regex-ln">${i + 1}</span><code>${highlightRegex(b)}</code></li>`
+        )
+        .join("")}
+    </ol>
+  </div>`;
 }
 
 function renderRuleChip(item) {
@@ -528,8 +695,8 @@ function buildCatalogGraph(catalog) {
   const seriesByName = new Map();
 
   for (const st of catalog.studios || []) {
-    const re = compileCatalogRegex(st.pattern);
-    const parsed = decomposeEntryRules(st.pattern, st.aliases);
+    const re = compileCatalogRegex(buildClientPattern(st));
+    const parsed = decomposeEntryRules(st.pattern, st.aliases, st);
     const node = {
       ...st,
       _re: re,
@@ -601,8 +768,8 @@ function buildCatalogGraph(catalog) {
   // Build series nodes & link bidirectionally with studios + parent groups
   const seriesNodes = [];
   for (const sr of catalog.series || []) {
-    const re = compileCatalogRegex(sr.pattern);
-    const parsed = decomposeEntryRules(sr.pattern, sr.aliases);
+    const re = compileCatalogRegex(buildClientPattern(sr));
+    const parsed = decomposeEntryRules(sr.pattern, sr.aliases, sr);
     const linkedStudios = [];
     const linkedStudioNames = new Set();
     const rawOnlyStudios = [];
@@ -787,7 +954,7 @@ function renderAuth() {
   }
   area.innerHTML = `
     <div class="user-chip" title="${esc(state.user.display_name)}">
-      ${state.user.avatar ? `<img src="${esc(state.user.avatar)}" alt="" referrerpolicy="no-referrer" />` : ""}
+      ${safeHttpUrl(state.user.avatar) ? `<img src="${esc(safeHttpUrl(state.user.avatar))}" alt="" referrerpolicy="no-referrer" />` : ""}
       <span class="user-chip-name">${esc(state.user.display_name)}</span>
       ${state.user.is_admin ? `<span class="badge badge-warn">${esc(t("admin_badge"))}</span>` : ""}
     </div>
@@ -1340,17 +1507,17 @@ function renderDetailDrawer() {
 
       <div class="drawer-section">
         <div class="drawer-section-title">
-          <span>匹配规则与模式</span>
-          <span>${s._rules.displayItems.length} 项</span>
+          <span>${esc(t("drawer_rules_title"))}</span>
+          <span>${esc(t("drawer_rules_count").replace("{n}", String(s._rules.displayItems.length)))}</span>
         </div>
         <div class="chip-row">
-          ${s._rules.displayItems.map((item) => renderRuleChip(item)).join("") || `<span class="muted">无</span>`}
+          ${s._rules.displayItems.map((item) => renderRuleChip(item)).join("") || `<span class="muted">${esc(t("drawer_rules_none"))}</span>`}
         </div>
         ${
           s.pattern
             ? `<details class="regex-details">
-                <summary>查看底层匹配正则（开发者参考）</summary>
-                <pre class="regex-code">${esc(s.pattern)}</pre>
+                <summary>${esc(t("drawer_rules_regex"))}</summary>
+                ${renderRegexHtml(s.pattern)}
               </details>`
             : ""
         }
@@ -1497,7 +1664,7 @@ function renderDetailDrawer() {
       <div class="drawer-section">
         <div class="drawer-section-title">
           <span>Steam 原名 / 识别规则</span>
-          <span>${st._rules.displayItems.length} 项</span>
+          <span>${esc(t("drawer_rules_count").replace("{n}", String(st._rules.displayItems.length)))}</span>
         </div>
         <div class="chip-row">
           ${st._rules.displayItems.map((item) => renderRuleChip(item)).join("")}
@@ -1505,8 +1672,8 @@ function renderDetailDrawer() {
         ${
           st.pattern
             ? `<details class="regex-details">
-                <summary>查看底层匹配正则（开发者参考）</summary>
-                <pre class="regex-code">${esc(st.pattern)}</pre>
+                <summary>${esc(t("drawer_rules_regex"))}</summary>
+                ${renderRegexHtml(st.pattern)}
               </details>`
             : ""
         }
@@ -1554,6 +1721,7 @@ function simulateClientClassification(data) {
   let seriesResult = null;
   let seriesStage = "未命中系列规则（若库中同词干 ≥ 2 作将走阶段 ⑥ 标题词干聚类）";
   let seriesSuppressedNote = "";
+  let seriesHit = null;
 
   const ov = (cat.appid_overrides || {})[appidStr];
   if (ov?.series) {
@@ -1569,9 +1737,9 @@ function simulateClientClassification(data) {
       for (const title of titles) {
         const hit = prefixes.some((al) => {
           const re = /^[\x00-\x7F]+$/.test(al)
-            ? new RegExp(`^${al.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[®™©]|\\b)`, "i")
-            : new RegExp(`^${al.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
-          return re.test(title.trim());
+            ? compileCatalogRegex(`(?i)^${escapeRegexLiteral(al)}(?:[®™©]|\\b)`)
+            : compileCatalogRegex(`(?i)^${escapeRegexLiteral(al)}`);
+          return Boolean(re) && re.test(title.trim());
         });
         if (hit) {
           seriesResult = sr.name;
@@ -1586,18 +1754,37 @@ function simulateClientClassification(data) {
     }
   }
 
+  // Identify which alias / pattern branch of `sr` matched `text` (mirrors the client's combined pattern).
+  const describeSeriesHit = (sr, text) => {
+    for (const a of sr.aliases || []) {
+      const s = String(a || "").trim();
+      if (!s) continue;
+      const re = compileCatalogRegex(
+        /^[\x00-\x7F]+$/.test(s) ? `(?i)\\b${escapeRegexLiteral(s)}\\b` : `(?i)${escapeRegexLiteral(s)}`
+      );
+      if (re && re.test(text)) return { kind: "alias", term: s };
+    }
+    const body = String(sr.pattern || "").trim().replace(/^\(\?i\)/, "");
+    for (const b of splitTopLevelBranches(body)) {
+      const re = compileCatalogRegex(`(?i)${b}`);
+      if (!re || !re.test(text)) continue;
+      const item = decomposeEntryRules(`(?i)${b}`, [], sr).displayItems[0];
+      return { kind: "rule", term: item?.term || readablePreviewFromRaw(b), raw: b };
+    }
+    return null;
+  };
+
   const matchKnownSeries = (text, fromStructured) => {
     for (const sr of g.seriesNodes) {
       const hitRegex = sr._re && sr._re.test(text);
-      const hitAlias = (sr.aliases || []).some((a) => text.toLowerCase().includes(a.toLowerCase()));
-      if (!hitRegex && !hitAlias) continue;
+      if (!hitRegex) continue;
       if (!fromStructured && sr.strict_studio && sr.studios?.length) {
         const okStudio = sr.studios.some((kw) =>
           creatorsLow.some((c) => c.includes(kw.toLowerCase()))
         );
         if (!okStudio) continue;
       }
-      return sr.name;
+      return { name: sr.name, hit: describeSeriesHit(sr, text) };
     }
     return null;
   };
@@ -1609,7 +1796,8 @@ function simulateClientClassification(data) {
     for (const cand of extSeries) {
       if (blockSet.has(cand.toLowerCase())) continue;
       const mapped = matchKnownSeries(cand, true);
-      seriesResult = mapped || cand;
+      seriesResult = mapped ? mapped.name : cand;
+      if (mapped) seriesHit = mapped.hit;
       seriesStage = mapped
         ? "阶段 ③ Wikidata 权威系列 → 映射为双语规范名"
         : "阶段 ③ Wikidata 权威系列";
@@ -1622,7 +1810,8 @@ function simulateClientClassification(data) {
     for (const title of titles) {
       const hit = matchKnownSeries(title, false);
       if (hit) {
-        seriesResult = hit;
+        seriesResult = hit.name;
+        seriesHit = hit.hit;
         seriesStage = "阶段 ④ 社区系列词典 + 厂商交叉校验命中";
         break;
       }
@@ -1691,6 +1880,7 @@ function simulateClientClassification(data) {
   return {
     seriesResult,
     seriesStage,
+    seriesHit,
     seriesSuppressedNote,
     finalStudios: Array.from(finalStudios),
     studioTrace,
@@ -1733,7 +1923,7 @@ async function runDiagnostic(appidInput) {
 
     out.innerHTML = `
       <div class="diag-banner">
-        ${st?.header_image ? `<img class="diag-cover" src="${esc(st.header_image)}" alt="" />` : ""}
+        ${safeHttpUrl(st?.header_image) ? `<img class="diag-cover" src="${esc(safeHttpUrl(st.header_image))}" alt="" />` : ""}
         <div style="flex:1;min-width:220px;">
           <div class="diag-title">${esc(st?.name || vn?.data?.title || `AppID #${appid}`)}</div>
           ${st?.english_name && st.english_name !== st.name ? `<div class="diag-en-title">${esc(st.english_name)}</div>` : ""}
@@ -1741,7 +1931,7 @@ async function runDiagnostic(appidInput) {
             <span class="badge badge-blue">AppID #${esc(appid)}</span>
             ${st?.release_date ? `<span class="badge badge-muted">${esc(st.release_date)}</span>` : ""}
             <a href="https://store.steampowered.com/app/${esc(appid)}/" target="_blank" rel="noopener" class="badge badge-cyan">Steam 商店 ↗</a>
-            ${data.pcgamingwiki_url ? `<a href="${esc(data.pcgamingwiki_url)}" target="_blank" rel="noopener" class="badge badge-indigo">PCGamingWiki ↗</a>` : ""}
+            ${safeHttpUrl(data.pcgamingwiki_url) ? `<a href="${esc(safeHttpUrl(data.pcgamingwiki_url))}" target="_blank" rel="noopener" class="badge badge-indigo">PCGamingWiki ↗</a>` : ""}
           </div>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="diag-to-override">觉得不对？一键提交纠偏</button>
@@ -1754,6 +1944,11 @@ async function runDiagnostic(appidInput) {
                 <div class="verdict-label">模拟 [系列 / IP] 归类</div>
                 <div class="verdict-value">${esc(sim.seriesResult || "暂不归入已知系列")}</div>
                 <div class="verdict-reason">${esc(sim.seriesStage)}${sim.seriesSuppressedNote ? `<br/>${esc(sim.seriesSuppressedNote)}` : ""}</div>
+                ${
+                  sim.seriesHit
+                    ? `<div class="verdict-hit-rule"><span class="mode-tag">${esc(t(sim.seriesHit.kind === "alias" ? "regex_alias_prefix" : "diag_hit_rule"))}</span>${esc(sim.seriesHit.term)}</div>`
+                    : ""
+                }
               </div>
               <div class="verdict-card ${sim.finalStudios.length ? "verdict-hit" : ""}">
                 <div class="verdict-label">模拟 [厂商]（精选模式）</div>
@@ -1763,12 +1958,12 @@ async function runDiagnostic(appidInput) {
                     sim.studioTrace.length
                       ? sim.studioTrace
                           .slice(0, 3)
-                          .map((t) =>
-                            t.mergedTo
-                              ? `${t.raw} → ${t.canonical} → ${t.mergedTo}（默认归并）`
-                              : t.curated
-                              ? `${t.raw} → ${t.canonical}`
-                              : `${t.raw}（非精选）`
+                          .map((tr) =>
+                            tr.mergedTo
+                              ? `${esc(tr.raw)} → ${esc(tr.canonical)} → ${esc(tr.mergedTo)}（默认归并）`
+                              : tr.curated
+                              ? `${esc(tr.raw)} → ${esc(tr.canonical)}`
+                              : `${esc(tr.raw)}（非精选）`
                           )
                           .join("<br/>")
                       : "无厂商信息"
@@ -1807,7 +2002,7 @@ async function runDiagnostic(appidInput) {
           </div>
           ${
             wd?.data
-              ? `<div><strong>词条：</strong><a href="${esc(wd.data.url)}" target="_blank" rel="noopener">${esc(wd.data.qid)} ↗</a></div>
+              ? `<div><strong>词条：</strong><a href="${esc(safeHttpUrl(wd.data.url))}" target="_blank" rel="noopener">${esc(wd.data.qid)} ↗</a></div>
                  <div><strong>官方系列 / IP：</strong>${esc((wd.data.series || []).join(" / ") || "未标注")}</div>
                  <div><strong>题材：</strong>${esc((wd.data.genres || []).slice(0, 6).join(" / ") || "-")}</div>
                  ${wd.data.has_eroge ? `<div class="badge badge-warn" style="width:fit-content;">含 eroge 标注（全年龄商店版将自动保护）</div>` : ""}`
@@ -1822,7 +2017,7 @@ async function runDiagnostic(appidInput) {
           </div>
           ${
             vn?.data
-              ? `<div><strong>条目：</strong><a href="${esc(vn.data.url)}" target="_blank" rel="noopener">${esc(vn.data.vn_id)} · ${esc(vn.data.title)} ↗</a></div>
+              ? `<div><strong>条目：</strong><a href="${esc(safeHttpUrl(vn.data.url))}" target="_blank" rel="noopener">${esc(vn.data.vn_id)} · ${esc(vn.data.title)} ↗</a></div>
                  <div><strong>原名：</strong>${esc(vn.data.alttitle || "-")}</div>
                  <div><strong>社团 / 制作商：</strong>${esc((vn.data.developers || []).join(" / ") || "-")} ${vn.data.minage != null ? `· 分级 ${vn.data.minage}+` : ""}</div>`
               : `<div class="muted">非视觉小说或 VNDB 尚未关联此 Steam 链接</div>`
@@ -1987,7 +2182,7 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
           editor.appendChild(j);
         }
         const pill = document.createElement("span");
-        const isSpec = Boolean(SPECIAL_TOKEN_LABELS[tok]);
+        const isSpec = SPECIAL_TOKENS.has(tok);
         pill.className = `token-pill ${isSpec ? "token-special" : ""}`;
         pill.innerHTML = `<span>${esc(labelRuleToken(tok))}</span>`;
         const del = document.createElement("button");
@@ -2070,12 +2265,10 @@ function initRuleBuilder(initialRows = [{ mode: "contains", terms: [] }]) {
     tb.appendChild(addOpBtn);
 
     if (allowSpecialTokens) {
-      const presets = [
-        ["__YEAR4__", "+ 4位年份"],
-        ["__NUM__", "+ 数字/序号"],
-        ["__WORD__", "+ 任意副标题"],
-        ["__COLON__", "+ 冒号"],
-      ];
+      const presets = ["__YEAR4__", "__CODE__", "__NUM__", "__WORD__", "__COLON__"].map((code) => [
+        code,
+        `+ ${t(SPECIAL_TOKEN_KEYS[code])}`,
+      ]);
       for (const [code, label] of presets) {
         const b = document.createElement("button");
         b.type = "button";
@@ -2689,7 +2882,7 @@ async function handleLookup() {
     const sim = simulateClientClassification(data);
 
     box.innerHTML = `
-      ${st?.header_image ? `<img class="lookup-cover" src="${esc(st.header_image)}" alt="" />` : ""}
+      ${safeHttpUrl(st?.header_image) ? `<img class="lookup-cover" src="${esc(safeHttpUrl(st.header_image))}" alt="" />` : ""}
       ${st ? `<div><strong>Steam：</strong>${esc(st.name)} (#${appid})</div>
         <div>开发商：${esc((st.developers || []).join(" / ") || "-")}</div>
         <div>发行商：${esc((st.publishers || []).join(" / ") || "-")}</div>` : ""}
@@ -2738,7 +2931,7 @@ function renderMyPrs() {
       (p) => `
     <div class="pr-mini-item">
       <div class="entry-head">
-        <a href="${esc(p.html_url)}" target="_blank" rel="noopener"><strong>#${p.number} ${esc(p.title)}</strong></a>
+        ${safeHttpUrl(p.html_url) ? `<a href="${esc(safeHttpUrl(p.html_url))}" target="_blank" rel="noopener"><strong>#${Number(p.number)} ${esc(p.title)}</strong></a>` : `<strong>#${Number(p.number)} ${esc(p.title)}</strong>`}
         ${stBadge[p.state] || ""}
       </div>
       ${p.summary ? `<div class="muted">${esc(p.summary)}</div>` : ""}
@@ -2777,8 +2970,8 @@ function renderContributors() {
         </div>
         <div class="chip-row" style="align-items:center;">
           <span class="badge badge-ok">已采纳 ${Number(c.accepted_count || 0)} 次</span>
-          ${c.github_url ? `<a href="${esc(c.github_url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">GitHub</a>` : ""}
-          ${c.steam_url && c.show_steam !== false ? `<a href="${esc(c.steam_url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Steam</a>` : ""}
+          ${safeHttpUrl(c.github_url) ? `<a href="${esc(safeHttpUrl(c.github_url))}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">GitHub</a>` : ""}
+          ${safeHttpUrl(c.steam_url) && c.show_steam !== false ? `<a href="${esc(safeHttpUrl(c.steam_url))}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Steam</a>` : ""}
         </div>
       </div>`;
     })
@@ -2811,9 +3004,9 @@ async function loadAdminPrs() {
               <div class="entry-title">#${pr.number} ${esc(pr.title)}</div>
               <div class="muted" style="margin-top:2px;">
                 提交者：${esc(c.display_name || "GitHub PR")}
-                ${c.steam_url ? `· <a href="${esc(c.steam_url)}" target="_blank" rel="noopener">Steam</a>` : ""}
-                ${c.github_url ? `· <a href="${esc(c.github_url)}" target="_blank" rel="noopener">GitHub</a>` : ""}
-                · <a href="${esc(pr.html_url)}" target="_blank" rel="noopener">查看 GitHub Diff</a>
+                ${safeHttpUrl(c.steam_url) ? `· <a href="${esc(safeHttpUrl(c.steam_url))}" target="_blank" rel="noopener">Steam</a>` : ""}
+                ${safeHttpUrl(c.github_url) ? `· <a href="${esc(safeHttpUrl(c.github_url))}" target="_blank" rel="noopener">GitHub</a>` : ""}
+                ${safeHttpUrl(pr.html_url) ? `· <a href="${esc(safeHttpUrl(pr.html_url))}" target="_blank" rel="noopener">查看 GitHub Diff</a>` : ""}
               </div>
             </div>
             <span class="badge badge-blue">${esc(c.kind || "PR")}</span>

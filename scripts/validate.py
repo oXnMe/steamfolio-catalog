@@ -34,6 +34,46 @@ def check_regex(pat: str, ctx: str) -> None:
         fail(f"Invalid regex in {ctx}: {pat!r} -> {exc}")
 
 
+def studio_token(text: str) -> str:
+    """Mirror the client's normalize_studio_token: lowercase, punctuation collapses to single spaces."""
+    out: list[str] = []
+    prev_space = False
+    for ch in text:
+        folded = ch.lower()
+        if folded.isalnum() or not folded.isascii():
+            out.append(folded)
+            prev_space = False
+        elif not prev_space and out:
+            out.append(" ")
+            prev_space = True
+    return "".join(out).strip()
+
+
+def check_studio_keywords(series: list, studios: list) -> None:
+    """Series studio keywords are substring-matched against developer/publisher names by the client,
+    so a very short keyword that clips another studio's name mid-word (e.g. ``ea`` in ``Creative Assembly``)
+    silently disables the studio cross-check for that series."""
+    names = [
+        (str(s.get("id", "")), studio_token(f"{s.get('name', '')} {' '.join(s.get('aliases') or [])}"))
+        for s in studios
+        if isinstance(s, dict)
+    ]
+    checked: set[str] = set()
+    for item in series:
+        for kw in item.get("studios") or []:
+            tok = studio_token(str(kw))
+            if not tok or len(tok) > 3 or tok in checked:
+                continue
+            checked.add(tok)
+            pat = re.compile(rf"\S{re.escape(tok)}|{re.escape(tok)}\S")
+            clipped = sorted(sid for sid, name_tok in names if pat.search(f" {name_tok} "))
+            if clipped:
+                fail(
+                    f"series[{item.get('id')}].studios keyword {kw!r} is too short and clips other "
+                    f"studio names mid-word ({', '.join(clipped[:5])}); use the full name instead"
+                )
+
+
 def main() -> None:
     series = load_json("series.json")
     studios = load_json("studios.json")
@@ -93,13 +133,24 @@ def main() -> None:
         if "i18n" in item and not isinstance(item["i18n"], dict):
             fail(f"studios[{sid}].i18n must be an object")
 
+    check_studio_keywords(series, studios)
+
     if not isinstance(subsidiaries, list):
         fail("subsidiary_rules.json must be an array")
+    seen_sub_low: dict[str, str] = {}
     for i, rule in enumerate(subsidiaries):
         if not isinstance(rule, dict):
             fail(f"subsidiary_rules[{i}] must be an object")
-        if not str(rule.get("studio", "")).strip() or not str(rule.get("parent", "")).strip():
+        st = str(rule.get("studio", "")).strip()
+        par = str(rule.get("parent", "")).strip()
+        if not st or not par:
             fail(f"subsidiary_rules[{i}] requires non-empty studio and parent")
+        low = st.lower()
+        if low in seen_sub_low:
+            fail(
+                f"Duplicate subsidiary_rules studio (case-insensitive): {st!r} conflicts with {seen_sub_low[low]!r}"
+            )
+        seen_sub_low[low] = st
 
     if not isinstance(blocklists, dict):
         fail("blocklists.json must be an object")

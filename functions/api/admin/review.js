@@ -1,7 +1,10 @@
-import { getSession, jsonResponse } from "../../_lib/auth.js";
+import { checkSameOriginPost, getSession, jsonResponse } from "../../_lib/auth.js";
 import { approveAndMergePr, rejectAndClosePr } from "../../_lib/github.js";
 
 export async function onRequestPost({ request, env }) {
+  const csrfErr = checkSameOriginPost(request);
+  if (csrfErr) return csrfErr;
+
   const user = await getSession(request, env);
   if (!user || !user.is_admin) {
     return jsonResponse({ error: "仅管理员可执行审核操作" }, 403);

@@ -1,4 +1,9 @@
-import { createSessionCookie, verifySteamOpenId } from "../../_lib/auth.js";
+import {
+  clearOAuthNonceCookie,
+  createSessionCookie,
+  verifyOAuthNonce,
+  verifySteamOpenId,
+} from "../../_lib/auth.js";
 
 function extractXmlTag(xml, tag) {
   const re = new RegExp(`<${tag}>\\s*(?:<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>|([^<]*))\\s*</${tag}>`, "i");
@@ -69,24 +74,45 @@ async function fetchSteamProfile(steamId64, apiKey) {
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
+  const isHttps = url.protocol === "https:";
+  const clearNonce = clearOAuthNonceCookie(isHttps);
+
+  const failRedirect = (code) => {
+    const headers = new Headers({
+      Location: `${url.origin}/?auth_error=${code}`,
+      "Cache-Control": "no-store",
+    });
+    headers.append("Set-Cookie", clearNonce);
+    return new Response(null, { status: 302, headers });
+  };
+
+  if (!verifyOAuthNonce(request, url.searchParams.get("nonce"))) {
+    return failRedirect("nonce");
+  }
+
   const steamId64 = await verifySteamOpenId(url.searchParams);
   if (!steamId64) {
-    return Response.redirect(`${url.origin}/?auth_error=1`, 302);
+    return failRedirect("1");
   }
 
   const { displayName, avatar } = await fetchSteamProfile(steamId64, env.STEAM_WEB_API_KEY);
 
-  const cookie = await createSessionCookie(
-    { steam_id64: steamId64, display_name: displayName, avatar },
-    env,
-    url.protocol === "https:"
-  );
+  let cookie;
+  try {
+    cookie = await createSessionCookie(
+      { steam_id64: steamId64, display_name: displayName, avatar },
+      env,
+      isHttps
+    );
+  } catch {
+    return failRedirect("config");
+  }
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: `${url.origin}/`,
-      "Set-Cookie": cookie,
-    },
+  const headers = new Headers({
+    Location: `${url.origin}/`,
+    "Cache-Control": "no-store",
   });
+  headers.append("Set-Cookie", cookie);
+  headers.append("Set-Cookie", clearNonce);
+  return new Response(null, { status: 302, headers });
 }

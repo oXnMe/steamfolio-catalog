@@ -1,4 +1,9 @@
-import { getSession, jsonResponse } from "../_lib/auth.js";
+import {
+  checkSameOriginPost,
+  getSession,
+  jsonResponse,
+  makeAnonSteamKey,
+} from "../_lib/auth.js";
 import {
   commitFileOnBranch,
   createBranchFromMain,
@@ -52,6 +57,7 @@ function compileSafeOptionToken(tok) {
   if (tok === "__COLON__") return "\\s*[:：]";
   if (tok === "__COLON_OR_END__") return "[：:]|$";
   if (tok === "__END__") return "$";
+  if (tok === "__CODE__") return "\\s*\\d{3,4}";
   const esc = escapeRegex(tok).replace(/\s+/g, "\\s+");
   return isAsciiText(tok) ? `\\s*${esc}\\b` : esc;
 }
@@ -63,6 +69,7 @@ function labelSafeOptionToken(tok) {
   if (tok === "__COLON__") return "[冒号]";
   if (tok === "__COLON_OR_END__") return "[冒号/结尾]";
   if (tok === "__END__") return "[无后缀]";
+  if (tok === "__CODE__") return "[3-4位编号]";
   return tok;
 }
 
@@ -295,17 +302,99 @@ function buildI18nObject(name, body, prevI18n) {
   return { zh_cn: zhCn, zh_tw: zhTw, en };
 }
 
+const MAX_BODY_BYTES = 64 * 1024;
+const MAX_NAME_LEN = 120;
+const MAX_NOTE_LEN = 300;
+const MAX_RULE_ROWS = 25;
+const MAX_ITEMS_PER_LIST = 60;
+const MAX_TERM_LEN = 120;
+
+function sanitizeInlineMarkdown(str, maxLen = 200) {
+  return String(str || "")
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[`<>]/g, "")
+    .replace(/--/g, "—")
+    .trim()
+    .slice(0, maxLen);
+}
+
+function validateSubmissionBounds(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return "请求体必须为 JSON 对象";
+  }
+  for (const field of ["name", "name_zh_cn", "name_zh_tw", "name_en", "studio", "parent", "series", "value"]) {
+    if (body[field] !== undefined && String(body[field]).length > MAX_NAME_LEN) {
+      return `字段 ${field} 超过最大长度限制（${MAX_NAME_LEN} 字符）`;
+    }
+  }
+  if (body.note !== undefined && String(body.note).length > MAX_NOTE_LEN * 2) {
+    return `补充说明超过最大长度限制`;
+  }
+  if (Array.isArray(body.rules)) {
+    if (body.rules.length > MAX_RULE_ROWS) {
+      return `匹配规则条数不能超过 ${MAX_RULE_ROWS} 条`;
+    }
+    for (const row of body.rules) {
+      if (!row || typeof row !== "object") continue;
+      if (String(row.stem || "").length > MAX_TERM_LEN || String(row.suffix || "").length > MAX_TERM_LEN) {
+        return `规则主词或后缀超过最大长度限制（${MAX_TERM_LEN} 字符）`;
+      }
+      const list = Array.isArray(row.terms)
+        ? row.terms
+        : Array.isArray(row.options)
+        ? row.options
+        : splitList(row.terms || row.options || "");
+      if (list.length > MAX_ITEMS_PER_LIST) {
+        return `单条规则内词项数量不能超过 ${MAX_ITEMS_PER_LIST} 项`;
+      }
+      if (list.some((x) => String(x || "").length > MAX_TERM_LEN)) {
+        return `规则内单个词项不能超过 ${MAX_TERM_LEN} 字符`;
+      }
+    }
+  }
+  for (const listField of ["aliases", "studios", "keep_raw_branches"]) {
+    if (body[listField] !== undefined) {
+      const items = splitList(body[listField]);
+      if (items.length > MAX_ITEMS_PER_LIST) {
+        return `字段 ${listField} 条目数不能超过 ${MAX_ITEMS_PER_LIST} 项`;
+      }
+      if (items.some((x) => x.length > MAX_TERM_LEN * 2)) {
+        return `字段 ${listField} 存在过长条目`;
+      }
+    }
+  }
+  return null;
+}
+
 export async function onRequestPost({ request, env }) {
+  const csrfErr = checkSameOriginPost(request);
+  if (csrfErr) return csrfErr;
+
   const user = await getSession(request, env);
   if (!user) {
     return jsonResponse({ error: "请先使用 Steam 登录后再提交修改" }, 401);
   }
 
+  let rawText;
+  try {
+    rawText = await request.text();
+  } catch {
+    return jsonResponse({ error: "无法读取请求体" }, 400);
+  }
+  if (rawText.length > MAX_BODY_BYTES) {
+    return jsonResponse({ error: "提交内容过大，请精简后重试" }, 413);
+  }
+
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return jsonResponse({ error: "请求体不是合法 JSON" }, 400);
+  }
+
+  const boundsErr = validateSubmissionBounds(body);
+  if (boundsErr) {
+    return jsonResponse({ error: boundsErr }, 400);
   }
 
   const kind = String(body.kind || "").trim();
@@ -313,13 +402,16 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ error: "不支持的提交类型" }, 400);
   }
 
+  const anonId = await makeAnonSteamKey(user.steam_id64, env);
+
   // Per-user open PR rate limit (max 5 open PRs for non-admins)
   if (!user.is_admin) {
     try {
       const openPrs = await listCommunityPullRequests(env, "open");
-      const mine = openPrs.filter(
-        (p) => p.contrib && String(p.contrib.steam_id64) === user.steam_id64
-      );
+      const mine = openPrs.filter((p) => {
+        const sid = String(p.contrib?.steam_id64 || "");
+        return sid && (sid === user.steam_id64 || (anonId && sid === anonId));
+      });
       if (mine.length >= 5) {
         return jsonResponse(
           { error: "您当前已有 5 条待审核提交，请待管理员审核后再继续提交" },
@@ -331,10 +423,13 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const displayName = String(body.display_name || user.display_name || "").trim().slice(0, 40) || user.display_name;
+  const displayName =
+    sanitizeInlineMarkdown(body.display_name || user.display_name || "", 40) ||
+    sanitizeInlineMarkdown(user.display_name, 40) ||
+    "Steam 玩家";
   const githubUrl = sanitizeGithubProfileUrl(body.github_url);
   const showSteam = body.show_steam !== false;
-  const note = String(body.note || "").trim().slice(0, 300);
+  const note = sanitizeInlineMarkdown(body.note || "", MAX_NOTE_LEN);
 
   let targetFile = "";
   let prTitle = "";
@@ -753,32 +848,46 @@ async function finalizePr(
   env,
   { prTitle, branch, kind, summary, note, previewObj, user, displayName, githubUrl, showSteam }
 ) {
+  const safeSummary = sanitizeInlineMarkdown(summary, 300);
+  const safeNote = sanitizeInlineMarkdown(note, MAX_NOTE_LEN);
+  const safeDisplay = sanitizeInlineMarkdown(displayName, 40) || "Steam 玩家";
+  const publicIdentity = showSteam
+    ? user.steam_id64
+    : (await makeAnonSteamKey(user.steam_id64, env)) || "anon_unknown";
+
   const contribMeta = {
-    steam_id64: user.steam_id64,
-    display_name: displayName,
+    steam_id64: publicIdentity,
+    display_name: safeDisplay,
     github_url: githubUrl,
-    steam_url: user.steam_url,
+    steam_url: showSteam ? user.steam_url : "",
     show_steam: showSteam,
     kind,
-    summary,
-    note,
+    summary: safeSummary,
+    note: safeNote,
     preview: previewObj,
   };
+
+  // Prevent HTML comment breakout (`-->`) inside embedded JSON metadata
+  const safeMetaJson = JSON.stringify(contribMeta)
+    .replace(/-->/g, "--\\u003e")
+    .replace(/<!--/g, "\\u003c!--");
 
   const prBody = [
     `### 社区投稿摘要`,
     `- **类型**：\`${kind}\``,
-    `- **内容**：${summary}`,
-    note ? `- **补充说明**：${note}` : null,
-    `- **提交者**：${displayName}（SteamID64: \`${user.steam_id64}\`）`,
+    `- **内容**：${safeSummary}`,
+    safeNote ? `- **补充说明**：${safeNote}` : null,
+    showSteam
+      ? `- **提交者**：${safeDisplay}（SteamID64: \`${user.steam_id64}\`）`
+      : `- **提交者**：${safeDisplay}（已隐藏 Steam 主页）`,
     showSteam ? `- **Steam 主页**：${user.steam_url}` : null,
     githubUrl ? `- **GitHub 主页**：${githubUrl}` : null,
     "",
     "```json",
-    JSON.stringify(previewObj, null, 2),
+    JSON.stringify(previewObj, null, 2).replace(/```/g, "'''"),
     "```",
     "",
-    `<!-- steamfolio-contrib: ${JSON.stringify(contribMeta)} -->`,
+    `<!-- steamfolio-contrib: ${safeMetaJson} -->`,
   ]
     .filter((l) => l !== null)
     .join("\n");

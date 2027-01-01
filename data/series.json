@@ -3,7 +3,9 @@
     "id": "resident_evil",
     "name": "生化危机 / Resident Evil",
     "pattern": "(?i)\\b(resident\\s*evil|biohazard)\\b|生化危机",
-    "aliases": [],
+    "aliases": [
+      "惡靈古堡"
+    ],
     "studios": [
       "capcom"
     ],
@@ -19,7 +21,9 @@
     "id": "final_fantasy",
     "name": "最终幻想 / Final Fantasy",
     "pattern": "(?i)\\bfinal\\s*fantasy\\b|最终幻想",
-    "aliases": [],
+    "aliases": [
+      "最終幻想"
+    ],
     "studios": [
       "square enix",
       "squaresoft",
@@ -37,7 +41,9 @@
     "id": "dark_souls",
     "name": "黑暗之魂 / Dark Souls",
     "pattern": "(?i)\\bdark\\s*souls\\b|黑暗之魂",
-    "aliases": [],
+    "aliases": [
+      "黑暗靈魂"
+    ],
     "studios": [
       "fromsoftware",
       "bandai namco",
@@ -55,7 +61,9 @@
     "id": "elden_ring",
     "name": "艾尔登法环 / Elden Ring",
     "pattern": "(?i)\\belden\\s*ring\\b|艾尔登法环",
-    "aliases": [],
+    "aliases": [
+      "艾爾登法環"
+    ],
     "studios": [
       "fromsoftware",
       "bandai namco"
@@ -71,8 +79,10 @@
   {
     "id": "like_a_dragon",
     "name": "如龙 / Like a Dragon",
-    "pattern": "(?i)\\b(yakuza|like\\s*a\\s*dragon)\\b|人中之龙|^如龙",
-    "aliases": [],
+    "pattern": "(?i)\\b(yakuza|like\\s*a\\s*dragon)\\b|人中之龙|^如龙|^如龍",
+    "aliases": [
+      "人中之龍"
+    ],
     "studios": [
       "sega",
       "ryu ga gotoku"
@@ -89,7 +99,9 @@
     "id": "persona",
     "name": "女神异闻录 / Persona",
     "pattern": "(?i)\\bpersona\\b|女神异闻录",
-    "aliases": [],
+    "aliases": [
+      "女神異聞錄"
+    ],
     "studios": [
       "atlus",
       "sega",
@@ -129,8 +141,10 @@
   {
     "id": "entry",
     "name": "英雄传说 / 轨迹系列",
-    "pattern": "(?i)\\bthe\\s*legend\\s*of\\s*heroes\\b|\\btrails\\s+(in\\s+the\\s+sky|of\\s+cold\\s+steel|from\\s+zero|to\\s+azure|into\\s+reverie|through\\s+daybreak|beyond\\s+the\\s+horizon)\\b|英雄传说|(?:空|零|碧|闪|创|黎|界|晓)之轨迹",
-    "aliases": [],
+    "pattern": "(?i)\\bthe\\s*legend\\s*of\\s*heroes\\b|\\btrails\\s+(in\\s+the\\s+sky|of\\s+cold\\s+steel|from\\s+zero|to\\s+azure|into\\s+reverie|through\\s+daybreak|beyond\\s+the\\s+horizon)\\b|英雄传说|(?:空|零|碧|闪|创|黎|界|晓)之轨迹|(?:空|零|碧|閃|創|黎|界|曉)之軌跡",
+    "aliases": [
+      "英雄傳說"
+    ],
     "studios": [
       "falcom",
       "nis america",
@@ -152,7 +166,9 @@
     "id": "ys",
     "name": "伊苏 / Ys",
     "pattern": "(?i)\\bys\\s*(i|ii|iii|iv|v|vi|vii|viii|ix|x|origin|memories|oath|celceta|nordics)\\b|伊苏",
-    "aliases": [],
+    "aliases": [
+      "伊蘇"
+    ],
     "studios": [
       "falcom",
       "nis america",
@@ -172,12 +188,14 @@
   {
     "id": "civilization",
     "name": "文明 / Civilization",
-    "pattern": "(?i)^文明(?:\\s*[IVX\\d]+|[：:]|$)",
+    "pattern": "(?i)^文明(?:\\s*[IVX\\d]+|[：:]|$)|^文明帝國(?:\\s*[IVX\\d]+|[：:]|$)|^civilization\\b|^sid\\s*meier's\\s*civilization\\b|^sid\\s*meier’s\\s*civilization\\b|^sid\\s*meiers\\s*civilization\\b",
     "aliases": [
-      "Civilization",
       "席德·梅尔的文明",
       "席德・梅尔的文明",
-      "席德梅尔的文明"
+      "席德梅尔的文明",
+      "席德·梅爾的文明帝國",
+      "席德・梅爾的文明帝國",
+      "席德梅爾的文明帝國"
     ],
     "studios": [
       "firaxis",
@@ -196,7 +214,9 @@
     "id": "total_war",
     "name": "全面战争 / Total War",
     "pattern": "(?i)\\btotal\\s*war\\b|全面战争",
-    "aliases": [],
+    "aliases": [
+      "全軍破敵"
+    ],
     "studios": [
       "creative assembly",
       "sega",
@@ -235,7 +255,9 @@
     "id": "gta",
     "name": "侠盗猎车手 / GTA",
     "pattern": "(?i)\\bgrand\\s*theft\\s*auto\\b|\\bgta\\b|侠盗猎车手",
-    "aliases": [],
+    "aliases": [
+      "俠盜獵車手"
+    ],
     "studios": [
       "rockstar"
     ],
@@ -251,7 +273,9 @@
     "id": "elder_scrolls",
     "name": "上古卷轴 / Elder Scrolls",
     "pattern": "(?i)\\bthe\\s*elder\\s*scrolls\\b|\\bskyrim\\b|\\boblivion\\b|\\bmorrowind\\b|上古卷轴",
-    "aliases": [],
+    "aliases": [
+      "上古卷軸"
+    ],
     "studios": [
       "bethesda",
       "zenimax"
@@ -288,7 +312,9 @@
     "id": "monster_hunter",
     "name": "怪物猎人 / Monster Hunter",
     "pattern": "(?i)\\bmonster\\s*hunter\\b|怪物猎人",
-    "aliases": [],
+    "aliases": [
+      "魔物獵人"
+    ],
     "studios": [
       "capcom"
     ],
@@ -304,7 +330,9 @@
     "id": "atelier",
     "name": "炼金工房 / Atelier",
     "pattern": "(?i)\\batelier\\s+\\w+|炼金工房",
-    "aliases": [],
+    "aliases": [
+      "鍊金工房"
+    ],
     "studios": [
       "koei tecmo",
       "gust"
@@ -321,7 +349,9 @@
     "id": "tomb_raider",
     "name": "古墓丽影 / Tomb Raider",
     "pattern": "(?i)\\btomb\\s*raider\\b|古墓丽影",
-    "aliases": [],
+    "aliases": [
+      "古墓奇兵"
+    ],
     "studios": [
       "crystal dynamics",
       "eidos",
@@ -539,7 +569,9 @@
     "id": "age_of_empires",
     "name": "帝国时代 / Age of Empires",
     "pattern": "(?i)\\bage\\s*of\\s*empires\\b|\\bage\\s*of\\s*mythology\\b|帝国时代",
-    "aliases": [],
+    "aliases": [
+      "世紀帝國"
+    ],
     "studios": [
       "xbox game studios",
       "microsoft",
@@ -560,7 +592,9 @@
     "id": "star_wars",
     "name": "星球大战 / Star Wars",
     "pattern": "(?i)\\bstar\\s*wars\\b|星球大战",
-    "aliases": [],
+    "aliases": [
+      "星際大戰"
+    ],
     "studios": [],
     "strict_studio": false,
     "priority_prefix": false,
@@ -574,7 +608,9 @@
     "id": "batman",
     "name": "蝙蝠侠 / Batman",
     "pattern": "(?i)\\bbatman\\b|蝙蝠侠",
-    "aliases": [],
+    "aliases": [
+      "蝙蝠俠"
+    ],
     "studios": [],
     "strict_studio": false,
     "priority_prefix": false,
@@ -628,7 +664,9 @@
     "id": "metal_gear",
     "name": "合金装备 / Metal Gear",
     "pattern": "(?i)\\bmetal\\s*gear\\b|合金装备|潜龙谍影",
-    "aliases": [],
+    "aliases": [
+      "潛龍諜影"
+    ],
     "studios": [
       "konami",
       "kojima",
@@ -663,7 +701,9 @@
     "id": "street_fighter",
     "name": "街头霸王 / Street Fighter",
     "pattern": "(?i)\\bstreet\\s*fighter\\b|街头霸王",
-    "aliases": [],
+    "aliases": [
+      "快打旋風"
+    ],
     "studios": [
       "capcom"
     ],
@@ -678,7 +718,7 @@
   {
     "id": "tekken",
     "name": "铁拳 / Tekken",
-    "pattern": "(?i)\\btekken\\b|^铁拳(?:\\s*\\d|[：:]|$)",
+    "pattern": "(?i)\\btekken\\b|^铁拳(?:\\s*\\d|[：:]|$)|^鐵拳(?:\\s*\\d|[：:]|$)",
     "aliases": [],
     "studios": [
       "bandai namco",
@@ -697,7 +737,9 @@
     "id": "guilty_gear",
     "name": "罪恶装备 / Guilty Gear",
     "pattern": "(?i)\\bguilty\\s*gear\\b|罪恶装备",
-    "aliases": [],
+    "aliases": [
+      "聖騎士之戰"
+    ],
     "studios": [
       "arc system works"
     ],
@@ -782,7 +824,9 @@
     "id": "hollow_knight",
     "name": "空洞骑士 / Hollow Knight",
     "pattern": "(?i)\\bhollow\\s*knight\\b|空洞骑士",
-    "aliases": [],
+    "aliases": [
+      "空洞騎士"
+    ],
     "studios": [
       "team cherry"
     ],
@@ -798,7 +842,9 @@
     "id": "hades",
     "name": "哈迪斯 / Hades",
     "pattern": "(?i)\\bhades\\b|哈迪斯",
-    "aliases": [],
+    "aliases": [
+      "黑帝斯"
+    ],
     "studios": [
       "supergiant"
     ],
@@ -819,7 +865,8 @@
       "Ori and the Will of the Wisps",
       "奥日",
       "精灵与萤火意志",
-      "精灵与黑暗森林"
+      "精灵与黑暗森林",
+      "聖靈之光"
     ],
     "studios": [
       "moon studios",
@@ -856,7 +903,9 @@
     "id": "danganronpa",
     "name": "弹丸论破 / Danganronpa",
     "pattern": "(?i)\\bdanganronpa\\b|弹丸论破",
-    "aliases": [],
+    "aliases": [
+      "槍彈辯駁"
+    ],
     "studios": [
       "spike chunsoft"
     ],
@@ -872,7 +921,9 @@
     "id": "ace_attorney",
     "name": "逆转裁判 / Ace Attorney",
     "pattern": "(?i)\\b(ace\\s*attorney|phoenix\\s*wright|apollo\\s*justice)\\b|逆转裁判|大逆转裁判",
-    "aliases": [],
+    "aliases": [
+      "逆轉裁判"
+    ],
     "studios": [
       "capcom"
     ],
@@ -912,7 +963,9 @@
     "id": "zero_escape",
     "name": "极限脱出 / Zero Escape",
     "pattern": "(?i)\\bzero\\s*escape\\b|极限脱出",
-    "aliases": [],
+    "aliases": [
+      "極限脫出"
+    ],
     "studios": [
       "spike chunsoft",
       "chunsoft"
@@ -929,7 +982,9 @@
     "id": "sonic",
     "name": "索尼克 / Sonic",
     "pattern": "(?i)\\bsonic\\b|索尼克",
-    "aliases": [],
+    "aliases": [
+      "音速小子"
+    ],
     "studios": [
       "sega",
       "sonic team"
@@ -962,7 +1017,9 @@
     "id": "castlevania",
     "name": "恶魔城 / Castlevania",
     "pattern": "(?i)\\bcastlevania\\b|恶魔城",
-    "aliases": [],
+    "aliases": [
+      "惡魔城"
+    ],
     "studios": [
       "konami",
       "mercurysteam",
@@ -1007,26 +1064,7 @@
   {
     "id": "tales_of",
     "name": "传说系列 / Tales of",
-    "pattern": "(?i)\\btales\\s+of\\s+(arise|berseria|vesperia|symphonia|zestiria|graces|xillia|phantasia|destiny|eternia|rebirth|legendia|abyss|innocence|hearts|luminaria|crestoria|tempest|radiant)\\b|破晓传奇|绯夜传奇|宵星传奇|仙乐传说|情热传说|美德传奇|无尽传说|深渊传说|宿命传说|幻想传说|永恒传说|心灵传说|圣洁传说",
-    "aliases": [],
-    "studios": [
-      "bandai namco",
-      "namco",
-      "tri-crescendo",
-      "tales studio"
-    ],
-    "strict_studio": false,
-    "priority_prefix": false,
-    "i18n": {
-      "zh_cn": "传说系列 / Tales of",
-      "zh_tw": "傳奇系列 / Tales of",
-      "en": "Tales of"
-    }
-  },
-  {
-    "id": "tales_of_2",
-    "name": "传说系列 / Tales of",
-    "pattern": "(?i)\\btales\\s+of\\b|^tales$",
+    "pattern": "(?i)\\btales\\s+of\\b|^tales$|破晓传奇|绯夜传奇|宵星传奇|仙乐传说|情热传说|美德传奇|无尽传说|深渊传说|宿命传说|幻想传说|永恒传说|心灵传说|圣洁传说|破曉傳奇|緋夜傳奇|宵星傳奇|仙樂傳奇|情熱傳奇|美德傳奇|無盡傳奇|深淵傳奇|宿命傳奇|幻想傳奇|永恆傳奇|心靈傳奇|聖潔傳奇",
     "aliases": [],
     "studios": [
       "bandai namco",
@@ -1046,7 +1084,9 @@
     "id": "kingdom_hearts",
     "name": "王国之心 / Kingdom Hearts",
     "pattern": "(?i)\\bkingdom\\s*hearts\\b|王国之心",
-    "aliases": [],
+    "aliases": [
+      "王國之心"
+    ],
     "studios": [
       "square enix"
     ],
@@ -1062,7 +1102,9 @@
     "id": "dragon_quest",
     "name": "勇者斗恶龙 / Dragon Quest",
     "pattern": "(?i)\\bdragon\\s*quest\\b|勇者斗恶龙",
-    "aliases": [],
+    "aliases": [
+      "勇者鬥惡龍"
+    ],
     "studios": [
       "square enix",
       "armor project",
@@ -1098,7 +1140,9 @@
     "id": "disgaea",
     "name": "魔界战记 / Disgaea",
     "pattern": "(?i)\\bdisgaea\\b|魔界战记",
-    "aliases": [],
+    "aliases": [
+      "魔界戰記"
+    ],
     "studios": [
       "nippon ichi",
       "nis america"
@@ -1133,7 +1177,9 @@
     "id": "mount_blade",
     "name": "骑马与砍杀 / Mount & Blade",
     "pattern": "(?i)\\bmount\\s*&\\s*blade\\b|骑马与砍杀",
-    "aliases": [],
+    "aliases": [
+      "騎馬與砍殺"
+    ],
     "studios": [
       "taleworlds"
     ],
@@ -1149,7 +1195,9 @@
     "id": "crusader_kings",
     "name": "王国风云 / Crusader Kings",
     "pattern": "(?i)\\bcrusader\\s*kings\\b|王国风云|十字军之王",
-    "aliases": [],
+    "aliases": [
+      "十字軍之王"
+    ],
     "studios": [
       "paradox"
     ],
@@ -1165,7 +1213,9 @@
     "id": "europa_universalis",
     "name": "欧陆风云 / Europa Universalis",
     "pattern": "(?i)\\beuropa\\s*universalis\\b|欧陆风云",
-    "aliases": [],
+    "aliases": [
+      "歐陸風雲"
+    ],
     "studios": [
       "paradox"
     ],
@@ -1181,7 +1231,9 @@
     "id": "hearts_of_iron",
     "name": "钢铁雄心 / Hearts of Iron",
     "pattern": "(?i)\\bhearts\\s*of\\s*iron\\b|钢铁雄心",
-    "aliases": [],
+    "aliases": [
+      "鋼鐵雄心"
+    ],
     "studios": [
       "paradox"
     ],
@@ -1220,7 +1272,9 @@
     "id": "two_point",
     "name": "双点 / Two Point",
     "pattern": "(?i)\\btwo\\s*point\\b|双点",
-    "aliases": [],
+    "aliases": [
+      "雙點"
+    ],
     "studios": [
       "two point",
       "sega"
@@ -1237,7 +1291,9 @@
     "id": "payday",
     "name": "收获日 / PAYDAY",
     "pattern": "(?i)\\bpayday\\b|收获日",
-    "aliases": [],
+    "aliases": [
+      "劫薪日"
+    ],
     "studios": [
       "overkill",
       "starbreeze",
@@ -1257,7 +1313,9 @@
     "id": "left_4_dead",
     "name": "求生之路 / Left 4 Dead",
     "pattern": "(?i)\\bleft\\s*4\\s*dead\\b|求生之路",
-    "aliases": [],
+    "aliases": [
+      "惡靈勢力"
+    ],
     "studios": [
       "valve"
     ],
@@ -1325,8 +1383,7 @@
     ],
     "studios": [
       "electronic arts",
-      "dice",
-      "ea"
+      "dice"
     ],
     "strict_studio": false,
     "priority_prefix": false,
@@ -1340,7 +1397,9 @@
     "id": "far_cry",
     "name": "孤岛惊魂 / Far Cry",
     "pattern": "(?i)\\bfar\\s*cry\\b|孤岛惊魂",
-    "aliases": [],
+    "aliases": [
+      "極地戰嚎"
+    ],
     "studios": [
       "ubisoft",
       "crytek"
@@ -1379,7 +1438,9 @@
     "id": "need_for_speed",
     "name": "极品飞车 / Need for Speed",
     "pattern": "(?i)\\bneed\\s*for\\s*speed\\b|极品飞车",
-    "aliases": [],
+    "aliases": [
+      "極速快感"
+    ],
     "studios": [
       "electronic arts",
       "criterion",
@@ -1419,7 +1480,9 @@
     "id": "warhammer",
     "name": "战锤 / Warhammer",
     "pattern": "(?i)\\bwarhammer\\b|战锤",
-    "aliases": [],
+    "aliases": [
+      "戰鎚"
+    ],
     "studios": [],
     "strict_studio": false,
     "priority_prefix": false,
@@ -1447,7 +1510,9 @@
     "id": "nekopara",
     "name": "NEKOPARA",
     "pattern": "(?i)\\bnekopara\\b|巧克力和香子兰",
-    "aliases": [],
+    "aliases": [
+      "貓娘樂園"
+    ],
     "studios": [
       "neko works",
       "sekai project"
@@ -1483,7 +1548,7 @@
   {
     "id": "mafia",
     "name": "四海兄弟 / Mafia",
-    "pattern": "(?i)\\bmafia\\b|四海兄弟",
+    "pattern": "(?i)^mafia\\b|四海兄弟",
     "aliases": [],
     "studios": [
       "2k",
@@ -1540,7 +1605,9 @@
     "id": "watch_dogs",
     "name": "看门狗 / Watch Dogs",
     "pattern": "(?i)\\bwatch\\s*dogs\\b|看门狗",
-    "aliases": [],
+    "aliases": [
+      "看門狗"
+    ],
     "studios": [
       "ubisoft"
     ],
@@ -1556,7 +1623,9 @@
     "id": "deus_ex",
     "name": "杀出重围 / Deus Ex",
     "pattern": "(?i)\\bdeus\\s*ex\\b|杀出重围",
-    "aliases": [],
+    "aliases": [
+      "駭客入侵"
+    ],
     "studios": [
       "eidos",
       "square enix",
@@ -1574,7 +1643,9 @@
     "id": "dragon_age",
     "name": "龙腾世纪 / Dragon Age",
     "pattern": "(?i)\\bdragon\\s*age\\b|龙腾世纪",
-    "aliases": [],
+    "aliases": [
+      "闇龍紀元"
+    ],
     "studios": [
       "bioware",
       "electronic arts"
@@ -1591,7 +1662,9 @@
     "id": "mass_effect",
     "name": "质量效应 / Mass Effect",
     "pattern": "(?i)\\bmass\\s*effect\\b|质量效应",
-    "aliases": [],
+    "aliases": [
+      "質量效應"
+    ],
     "studios": [
       "bioware",
       "electronic arts"
@@ -1608,7 +1681,9 @@
     "id": "dead_space",
     "name": "死亡空间 / Dead Space",
     "pattern": "(?i)\\bdead\\s*space\\b|死亡空间",
-    "aliases": [],
+    "aliases": [
+      "絕命異次元"
+    ],
     "studios": [
       "visceral",
       "motive",
@@ -1626,7 +1701,9 @@
     "id": "silent_hill",
     "name": "寂静岭 / Silent Hill",
     "pattern": "(?i)\\bsilent\\s*hill\\b|寂静岭",
-    "aliases": [],
+    "aliases": [
+      "沉默之丘"
+    ],
     "studios": [
       "konami",
       "bloober",
@@ -1663,7 +1740,7 @@
   {
     "id": "amnesia",
     "name": "失忆症 / Amnesia",
-    "pattern": "(?i)^失忆症(?:\\s*[IVX\\d]+|[：:]|$)",
+    "pattern": "(?i)^失忆症(?:\\s*[IVX\\d]+|[：:]|$)|^失憶症(?:\\s*[IVX\\d]+|[：:]|$)",
     "aliases": [
       "Amnesia: The Dark Descent",
       "Amnesia: A Machine for Pigs",
@@ -1686,7 +1763,9 @@
     "id": "little_nightmares",
     "name": "小小梦魇 / Little Nightmares",
     "pattern": "(?i)\\blittle\\s*nightmares\\b|小小梦魇",
-    "aliases": [],
+    "aliases": [
+      "小小夢魘"
+    ],
     "studios": [
       "tarsier",
       "supermassive",
@@ -1704,7 +1783,9 @@
     "id": "risk_of_rain",
     "name": "雨中冒险 / Risk of Rain",
     "pattern": "(?i)\\brisk\\s*of\\s*rain\\b|雨中冒险",
-    "aliases": [],
+    "aliases": [
+      "雨中冒險"
+    ],
     "studios": [
       "hopoo",
       "gearbox"
@@ -1737,7 +1818,9 @@
     "id": "frostpunk",
     "name": "冰汽时代 / Frostpunk",
     "pattern": "(?i)\\bfrostpunk\\b|冰汽时代",
-    "aliases": [],
+    "aliases": [
+      "冰封龐克"
+    ],
     "studios": [
       "11 bit"
     ],
@@ -1753,7 +1836,9 @@
     "id": "life_is_strange",
     "name": "奇异人生 / Life is Strange",
     "pattern": "(?i)\\blife\\s*is\\s*strange\\b|奇异人生",
-    "aliases": [],
+    "aliases": [
+      "奇妙人生"
+    ],
     "studios": [
       "dontnod",
       "don't nod",
@@ -1772,7 +1857,9 @@
     "id": "trine",
     "name": "三位一体 / Trine",
     "pattern": "(?i)\\btrine\\b|三位一体",
-    "aliases": [],
+    "aliases": [
+      "三位一體"
+    ],
     "studios": [
       "frozenbyte",
       "thq nordic",
@@ -1790,7 +1877,9 @@
     "id": "overcooked",
     "name": "胡闹厨房 / Overcooked",
     "pattern": "(?i)\\bovercooked\\b|胡闹厨房|煮糊了",
-    "aliases": [],
+    "aliases": [
+      "煮過頭"
+    ],
     "studios": [
       "ghost town",
       "team17"
@@ -1807,7 +1896,9 @@
     "id": "a_plague_tale",
     "name": "瘟疫传说 / A Plague Tale",
     "pattern": "(?i)\\ba\\s*plague\\s*tale\\b|瘟疫传说",
-    "aliases": [],
+    "aliases": [
+      "瘟疫傳說"
+    ],
     "studios": [
       "asobo",
       "focus"
@@ -1864,7 +1955,9 @@
     "id": "darksiders",
     "name": "暗黑血统 / Darksiders",
     "pattern": "(?i)\\bdarksiders\\b|暗黑血统",
-    "aliases": [],
+    "aliases": [
+      "末世騎士"
+    ],
     "studios": [
       "vigil",
       "gunfire",
@@ -1884,7 +1977,9 @@
     "id": "wolfenstein",
     "name": "德军总部 / Wolfenstein",
     "pattern": "(?i)\\bwolfenstein\\b|德军总部",
-    "aliases": [],
+    "aliases": [
+      "德軍總部"
+    ],
     "studios": [
       "machinegames",
       "id software",
@@ -1905,7 +2000,9 @@
     "id": "quake",
     "name": "雷神之锤 / Quake",
     "pattern": "(?i)\\bquake\\b|雷神之锤",
-    "aliases": [],
+    "aliases": [
+      "雷神之錘"
+    ],
     "studios": [
       "id software",
       "bethesda",
@@ -1927,7 +2024,9 @@
     "id": "serious_sam",
     "name": "英雄萨姆 / Serious Sam",
     "pattern": "(?i)\\bserious\\s*sam\\b|英雄萨姆",
-    "aliases": [],
+    "aliases": [
+      "重裝武力"
+    ],
     "studios": [
       "croteam",
       "devolver"
@@ -1944,7 +2043,9 @@
     "id": "alan_wake",
     "name": "心灵杀手 / Alan Wake",
     "pattern": "(?i)\\balan\\s*wake\\b|心灵杀手",
-    "aliases": [],
+    "aliases": [
+      "心靈殺手"
+    ],
     "studios": [
       "remedy",
       "epic games"
@@ -1961,7 +2062,9 @@
     "id": "dying_light",
     "name": "消逝的光芒 / Dying Light",
     "pattern": "(?i)\\bdying\\s*light\\b|消逝的光芒",
-    "aliases": [],
+    "aliases": [
+      "垂死之光"
+    ],
     "studios": [
       "techland",
       "warner bros"
@@ -1977,7 +2080,7 @@
   {
     "id": "pathfinder",
     "name": "开拓者 / Pathfinder",
-    "pattern": "(?i)^pathfinder(?:\\s*[IVX\\d]+|\\s*[:：]|$)|^开拓者(?:\\s*[IVX\\d]+|[：:]|$)",
+    "pattern": "(?i)^pathfinder(?:\\s*[IVX\\d]+|\\s*[:：]|$)|^开拓者(?:\\s*[IVX\\d]+|[：:]|$)|^開拓者(?:\\s*[IVX\\d]+|[：:]|$)",
     "aliases": [
       "Pathfinder: Kingmaker",
       "Pathfinder: Wrath of the Righteous",
@@ -2003,7 +2106,9 @@
     "id": "pillars_of_eternity",
     "name": "永恒之柱 / Pillars of Eternity",
     "pattern": "(?i)\\bpillars\\s*of\\s*eternity\\b|永恒之柱",
-    "aliases": [],
+    "aliases": [
+      "永恆之柱"
+    ],
     "studios": [
       "obsidian",
       "paradox",
@@ -2021,7 +2126,7 @@
   {
     "id": "anno",
     "name": "纪元 / Anno",
-    "pattern": "(?i)\\banno\\s*\\d{4}\\b|纪元\\s*\\d{4}",
+    "pattern": "(?i)\\banno\\s*\\d{3,4}\\b|纪元\\s*\\d{3,4}|紀元\\s*\\d{3,4}",
     "aliases": [],
     "studios": [
       "ubisoft",
@@ -2032,7 +2137,7 @@
     "priority_prefix": false,
     "i18n": {
       "zh_cn": "纪元 / Anno",
-      "zh_tw": "美麗新世界 / Anno",
+      "zh_tw": "紀元 / Anno",
       "en": "Anno"
     }
   },
@@ -2040,7 +2145,9 @@
     "id": "tropico",
     "name": "海岛大亨 / Tropico",
     "pattern": "(?i)\\btropico\\b|海岛大亨",
-    "aliases": [],
+    "aliases": [
+      "總統萬歲"
+    ],
     "studios": [
       "kalypso",
       "haemimont",
@@ -2060,7 +2167,9 @@
     "id": "c_c",
     "name": "命令与征服 / C&C",
     "pattern": "(?i)\\bcommand\\s*&\\s*conquer\\b|命令与征服",
-    "aliases": [],
+    "aliases": [
+      "終極動員令"
+    ],
     "studios": [
       "electronic arts",
       "westwood",
@@ -2078,7 +2187,9 @@
     "id": "company_of_heroes",
     "name": "英雄连 / Company of Heroes",
     "pattern": "(?i)\\bcompany\\s*of\\s*heroes\\b|英雄连",
-    "aliases": [],
+    "aliases": [
+      "英雄連隊"
+    ],
     "studios": [
       "relic",
       "sega",
@@ -2132,7 +2243,9 @@
     "id": "monster_train",
     "name": "怪物火车 / Monster Train",
     "pattern": "(?i)\\bmonster\\s*train\\b|怪物火车",
-    "aliases": [],
+    "aliases": [
+      "怪物火車"
+    ],
     "studios": [
       "shiny shoe",
       "good shepherd",
@@ -2150,7 +2263,9 @@
     "id": "hotline_miami",
     "name": "迈阿密热线 / Hotline Miami",
     "pattern": "(?i)\\bhotline\\s*miami\\b|迈阿密热线",
-    "aliases": [],
+    "aliases": [
+      "邁阿密熱線"
+    ],
     "studios": [
       "dennaton",
       "devolver"
@@ -2167,7 +2282,9 @@
     "id": "blasphemous",
     "name": "神之亵渎 / Blasphemous",
     "pattern": "(?i)\\bblasphemous\\b|神之亵渎",
-    "aliases": [],
+    "aliases": [
+      "瀆神"
+    ],
     "studios": [
       "the game kitchen",
       "team17"
@@ -2184,7 +2301,9 @@
     "id": "kingdom_rush",
     "name": "王国保卫战 / Kingdom Rush",
     "pattern": "(?i)\\bkingdom\\s*rush\\b|王国保卫战",
-    "aliases": [],
+    "aliases": [
+      "王國保衛戰"
+    ],
     "studios": [
       "ironhide"
     ],
@@ -2199,8 +2318,10 @@
   {
     "id": "the_room",
     "name": "未上锁的房间 / The Room",
-    "pattern": "(?i)\\bthe\\s*room\\b|未上锁的房间",
-    "aliases": [],
+    "pattern": "(?i)^the\\s*room\\b|未上锁的房间",
+    "aliases": [
+      "未上鎖的房間"
+    ],
     "studios": [
       "fireproof"
     ],
@@ -2290,7 +2411,8 @@
       "Five Nights at Freddy's",
       "Five Nights at Freddys",
       "FNAF",
-      "玩具熊的五夜后宫"
+      "玩具熊的五夜后宫",
+      "佛萊迪的五夜驚魂"
     ],
     "studios": [
       "scott cawthon",
@@ -2326,7 +2448,9 @@
     "id": "sherlock_holmes",
     "name": "福尔摩斯 / Sherlock Holmes",
     "pattern": "(?i)\\bsherlock\\s+holmes\\b|福尔摩斯",
-    "aliases": [],
+    "aliases": [
+      "福爾摩斯"
+    ],
     "studios": [
       "frogwares",
       "focus",
@@ -2345,7 +2469,9 @@
     "id": "deponia",
     "name": "德波尼亚 / Deponia",
     "pattern": "(?i)\\bdeponia\\b|德波尼亚",
-    "aliases": [],
+    "aliases": [
+      "德波尼亞"
+    ],
     "studios": [
       "daedalic"
     ],
@@ -2378,7 +2504,9 @@
     "id": "sniper_elite",
     "name": "狙击精英 / Sniper Elite",
     "pattern": "(?i)\\bsniper\\s+elite\\b|狙击精英",
-    "aliases": [],
+    "aliases": [
+      "狙擊菁英"
+    ],
     "studios": [
       "rebellion"
     ],

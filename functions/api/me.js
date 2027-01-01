@@ -1,4 +1,4 @@
-import { getSession, jsonResponse } from "../_lib/auth.js";
+import { getSession, jsonResponse, makeAnonSteamKey } from "../_lib/auth.js";
 import { listCommunityPullRequests } from "../_lib/github.js";
 
 export async function onRequestGet({ request, env }) {
@@ -10,9 +10,13 @@ export async function onRequestGet({ request, env }) {
   let myPrs = [];
   if (env.GITHUB_TOKEN) {
     try {
+      const anonId = await makeAnonSteamKey(user.steam_id64, env);
       const prs = await listCommunityPullRequests(env, "all");
       myPrs = prs
-        .filter((p) => p.contrib && String(p.contrib.steam_id64) === user.steam_id64)
+        .filter((p) => {
+          const sid = String(p.contrib?.steam_id64 || "");
+          return sid && (sid === user.steam_id64 || (anonId && sid === anonId));
+        })
         .slice(0, 15)
         .map((p) => ({
           number: p.number,

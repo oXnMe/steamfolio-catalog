@@ -854,19 +854,83 @@ code {
   color: var(--muted);
 }
 .regex-details summary { cursor: pointer; user-select: none; }
-.regex-code {
+.regex-block {
   margin: 8px 0 0 0;
-  padding: 10px;
   border-radius: 8px;
   background: #070b14;
   border: 1px solid var(--border);
-  color: #a5f3fc;
+  overflow-x: auto;
+}
+.regex-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.regex-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(125, 211, 252, 0.55);
+  color: #a5e8fb;
+}
+.regex-flag code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+.regex-branch-count { font-size: 11px; color: var(--muted); }
+.regex-lines {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11.5px;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
+  line-height: 1.7;
 }
+.regex-lines li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.regex-lines li + li { border-top: 1px dashed rgba(148, 163, 184, 0.16); }
+.regex-ln {
+  flex: 0 0 auto;
+  min-width: 16px;
+  text-align: right;
+  font-size: 10px;
+  color: #64748b;
+  user-select: none;
+}
+.regex-lines code {
+  font: inherit;
+  color: #a5f3fc;
+  overflow-wrap: anywhere;
+}
+.rx-anchor { color: #fbbf24; }
+.rx-quant { color: #c4b5fd; }
+.rx-group { color: #94a3b8; }
+.rx-class { color: #86efac; }
+.verdict-hit-rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text);
+}
+.verdict-hit-rule .mode-tag { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
 
 /* Submit / Forms */
 .two-col { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.9fr); gap: 16px; align-items: start; }

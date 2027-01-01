@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "2026.12.30.5",
-  "updated_at": "2026-12-30T10:58:33Z",
-  "sha1": "6075cdb3c9cf8780a48769c03e253c67b8607e58",
-  "series_count": 134,
+  "version": "2027.01.01.2",
+  "updated_at": "2027-01-01T07:50:14Z",
+  "sha1": "69a47cd67c2465ccc84b764f0cdaba6bba4199f8",
+  "series_count": 133,
   "studios_count": 192,
-  "subsidiary_count": 81,
+  "subsidiary_count": 71,
   "overrides_count": 0,
   "contributors_count": 0
 }

@@ -26,6 +26,20 @@ def parse_pr_metadata(body: str):
         return None
 
 
+def sanitize_md_cell(text: str) -> str:
+    cleaned = re.sub(r"[\r\n\t]+", " ", str(text or "")).strip()
+    for ch in ("\\", "|", "[", "]", "`", "*", "_", "<", ">"):
+        cleaned = cleaned.replace(ch, f"\\{ch}")
+    return cleaned or "Steam 玩家"
+
+
+def safe_https_url(url: str) -> str:
+    u = str(url or "").strip()
+    if u.startswith("https://") and not any(ch in u for ch in " \t\r\n()<>"):
+        return u
+    return ""
+
+
 def render_readme_table(contributors: list) -> str:
     if not contributors:
         return "_暂无社区贡献记录，欢迎前往 [https://db.pixsky.net/](https://db.pixsky.net/) 登录 Steam 或直接提 PR 参与完善！_"
@@ -38,7 +52,7 @@ def render_readme_table(contributors: list) -> str:
         "|:---:|:---|:---:|:---|:---|",
     ]
     for idx, c in enumerate(ordered, 1):
-        name = str(c.get("display_name") or "Steam 玩家").replace("|", "\\|")
+        name = sanitize_md_cell(c.get("display_name") or "Steam 玩家")
         count = int(c.get("accepted_count", 0))
         bd = c.get("breakdown") or {}
         parts = []
@@ -54,10 +68,12 @@ def render_readme_table(contributors: list) -> str:
             parts.append(f"黑名单 ×{bd['blocklist']}")
         detail = " · ".join(parts) if parts else "社区完善"
         links = []
-        if c.get("github_url"):
-            links.append(f"[GitHub]({c['github_url']})")
-        if c.get("steam_url") and c.get("show_steam", True):
-            links.append(f"[Steam]({c['steam_url']})")
+        gh_url = safe_https_url(c.get("github_url"))
+        st_url = safe_https_url(c.get("steam_url"))
+        if gh_url:
+            links.append(f"[GitHub]({gh_url})")
+        if st_url and c.get("show_steam", True):
+            links.append(f"[Steam]({st_url})")
         link_str = " / ".join(links) if links else "-"
         medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(idx, str(idx))
         lines.append(f"| {medal} | **{name}** | **{count}** | {detail} | {link_str} |")
@@ -92,12 +108,25 @@ def main() -> None:
         now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if meta:
             key_steam = str(meta.get("steam_id64", "")).strip()
-            display_name = str(meta.get("display_name") or f"Steam_{key_steam[-4:]}").strip()
-            github_url = str(meta.get("github_url") or "").strip()
-            steam_url = str(meta.get("steam_url") or (f"https://steamcommunity.com/profiles/{key_steam}" if key_steam else "")).strip()
-            show_steam = bool(meta.get("show_steam", True))
+            is_anon = key_steam.startswith("anon_")
+            show_steam = bool(meta.get("show_steam", True)) and not is_anon
+            display_name = str(meta.get("display_name") or (f"Steam_{key_steam[-4:]}" if key_steam else "Steam 玩家")).strip()
+            github_url = safe_https_url(meta.get("github_url"))
+            steam_url = (
+                safe_https_url(
+                    meta.get("steam_url")
+                    or (f"https://steamcommunity.com/profiles/{key_steam}" if key_steam.isdigit() else "")
+                )
+                if show_steam
+                else ""
+            )
             contrib_type = str(meta.get("kind") or "series").strip()
-            uid = f"steam:{key_steam}" if key_steam else f"gh:{pr_author.lower()}"
+            if is_anon:
+                uid = f"anon:{key_steam}"
+            elif key_steam:
+                uid = f"steam:{key_steam}"
+            else:
+                uid = f"gh:{pr_author.lower()}"
         else:
             key_steam = ""
             display_name = pr_author

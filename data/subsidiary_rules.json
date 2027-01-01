@@ -50,11 +50,6 @@
     "require_publisher_match": false
   },
   {
-    "studio": "Criterion",
-    "parent": "EA",
-    "require_publisher_match": false
-  },
-  {
     "studio": "Criterion Games",
     "parent": "EA",
     "require_publisher_match": false
@@ -75,6 +70,16 @@
     "require_publisher_match": false
   },
   {
+    "studio": "Battlefield Studios",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
+    "studio": "EA Redwood Shores",
+    "parent": "EA",
+    "require_publisher_match": false
+  },
+  {
     "studio": "id Software",
     "parent": "Bethesda / B社",
     "require_publisher_match": false
@@ -91,11 +96,6 @@
   },
   {
     "studio": "Tango Gameworks",
-    "parent": "Bethesda / B社",
-    "require_publisher_match": false
-  },
-  {
-    "studio": "ZeniMax Online",
     "parent": "Bethesda / B社",
     "require_publisher_match": false
   },
@@ -185,11 +185,6 @@
     "require_publisher_match": false
   },
   {
-    "studio": "Guerrilla",
-    "parent": "Sony PlayStation / 索尼",
-    "require_publisher_match": false
-  },
-  {
     "studio": "Guerrilla Games",
     "parent": "Sony PlayStation / 索尼",
     "require_publisher_match": false
@@ -200,22 +195,12 @@
     "require_publisher_match": false
   },
   {
-    "studio": "Sucker Punch Productions",
-    "parent": "Sony PlayStation / 索尼",
-    "require_publisher_match": false
-  },
-  {
     "studio": "Bend Studio",
     "parent": "Sony PlayStation / 索尼",
     "require_publisher_match": false
   },
   {
     "studio": "Housemarque",
-    "parent": "Sony PlayStation / 索尼",
-    "require_publisher_match": false
-  },
-  {
-    "studio": "Nixxes",
     "parent": "Sony PlayStation / 索尼",
     "require_publisher_match": false
   },
@@ -265,17 +250,7 @@
     "require_publisher_match": false
   },
   {
-    "studio": "Halo Studios",
-    "parent": "Xbox / 微软",
-    "require_publisher_match": false
-  },
-  {
     "studio": "The Coalition",
-    "parent": "Xbox / 微软",
-    "require_publisher_match": false
-  },
-  {
-    "studio": "Mojang",
     "parent": "Xbox / 微软",
     "require_publisher_match": false
   },
@@ -355,32 +330,12 @@
     "require_publisher_match": true
   },
   {
-    "studio": "inXile entertainment",
-    "parent": "Xbox / 微软",
-    "require_publisher_match": true
-  },
-  {
     "studio": "Double Fine",
     "parent": "Xbox / 微软",
     "require_publisher_match": true
   },
   {
-    "studio": "Double Fine Productions",
-    "parent": "Xbox / 微软",
-    "require_publisher_match": true
-  },
-  {
-    "studio": "Relic",
-    "parent": "SEGA / 世嘉",
-    "require_publisher_match": true
-  },
-  {
     "studio": "Relic Entertainment",
-    "parent": "SEGA / 世嘉",
-    "require_publisher_match": true
-  },
-  {
-    "studio": "AMPLITUDE",
     "parent": "SEGA / 世嘉",
     "require_publisher_match": true
   },
@@ -396,11 +351,6 @@
   },
   {
     "studio": "Eidos-Montréal",
-    "parent": "Square Enix",
-    "require_publisher_match": true
-  },
-  {
-    "studio": "Eidos-Montreal",
     "parent": "Square Enix",
     "require_publisher_match": true
   }

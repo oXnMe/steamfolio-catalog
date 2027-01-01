@@ -140,7 +140,50 @@ async function queryWikidata(appid) {
   };
 }
 
+const LOOKUP_WINDOW_MS = 10_000;
+const LOOKUP_MAX_REQ = 6;
+const LOOKUP_MAX_KEYS = 1024;
+const lookupBuckets = new Map();
+
+function checkLookupRateLimit(request) {
+  const ip =
+    request.headers.get("CF-Connecting-IP") ||
+    request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+    "unknown";
+  const now = Date.now();
+  const cutoff = now - LOOKUP_WINDOW_MS;
+
+  if (lookupBuckets.size >= LOOKUP_MAX_KEYS) {
+    for (const [k, list] of lookupBuckets.entries()) {
+      const recent = list.filter((ts) => ts > cutoff);
+      if (recent.length === 0) lookupBuckets.delete(k);
+      else lookupBuckets.set(k, recent);
+    }
+    if (lookupBuckets.size >= LOOKUP_MAX_KEYS) {
+      lookupBuckets.clear();
+    }
+  }
+
+  const recent = (lookupBuckets.get(ip) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= LOOKUP_MAX_REQ) {
+    const retryAfterSec = Math.max(1, Math.ceil((recent[0] + LOOKUP_WINDOW_MS - now) / 1000));
+    return retryAfterSec;
+  }
+  recent.push(now);
+  lookupBuckets.set(ip, recent);
+  return 0;
+}
+
 export async function onRequestGet({ request }) {
+  const retryAfter = checkLookupRateLimit(request);
+  if (retryAfter > 0) {
+    return jsonResponse(
+      { error: `查询过于频繁，请 ${retryAfter} 秒后再试` },
+      429,
+      { "Retry-After": String(retryAfter) }
+    );
+  }
+
   const url = new URL(request.url);
   const appidStr = (url.searchParams.get("appid") || "").trim();
   if (!/^\d{1,10}$/.test(appidStr)) {

@@ -1,6 +1,9 @@
-import { clearSessionCookie, jsonResponse } from "../../_lib/auth.js";
+import { checkSameOriginPost, clearSessionCookie, jsonResponse } from "../../_lib/auth.js";
 
 export async function onRequestPost({ request }) {
+  const csrfErr = checkSameOriginPost(request);
+  if (csrfErr) return csrfErr;
+
   const url = new URL(request.url);
   return jsonResponse(
     { ok: true },
